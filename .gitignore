@@ -1,3 +1,10 @@
 
 .claude/
 .specify/cache/
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.egg-info/
+.venv/
+venv/
