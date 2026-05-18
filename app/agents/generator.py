@@ -1,10 +1,7 @@
-import httpx
 import json
 from loguru import logger
+from openai import AsyncOpenAI
 from app.config import settings
-
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-MODEL = "meta-llama/llama-3.3-70b-instruct:free"
 
 GENERATOR_SYSTEM_PROMPT = """You are a Generator agent in a RAG pipeline for an AI knowledge system.
 
@@ -42,6 +39,16 @@ def _format_chunks(chunks: list[dict]) -> str:
 async def run_generator(query: str, plan: dict, chunks: list[dict]) -> dict:
     logger.info(f"Generator running. Chunks available: {len(chunks)}")
 
+    token_budget = plan.get("token_budget", 800)
+    if token_budget <= 0:
+        return {
+            "response": "INSUFFICIENT_CONTEXT: token budget is zero or negative.",
+            "citations": [],
+            "confidence": 0.0,
+            "needs_retrieval": False,
+            "retrieval_hint": "",
+        }
+
     context_text = _format_chunks(chunks)
 
     user_message = f"""Query: {query}
@@ -53,30 +60,20 @@ Context Chunks:
 
 Generate a grounded response using only the context above."""
 
-    payload = {
-        "model": MODEL,
-        "max_tokens": plan.get("token_budget", 800),
-        "messages": [
+    client = AsyncOpenAI(
+        api_key=settings.openrouter_api_key,
+        base_url="https://openrouter.ai/api/v1",
+    )
+    response = await client.chat.completions.create(
+        model=settings.generator_model,
+        max_tokens=token_budget,
+        messages=[
             {"role": "system", "content": GENERATOR_SYSTEM_PROMPT},
             {"role": "user", "content": user_message},
         ],
-    }
+    )
 
-    async with httpx.AsyncClient(timeout=45) as client:
-        response = await client.post(
-            OPENROUTER_URL,
-            headers={
-                "Authorization": f"Bearer {settings.openrouter_api_key}",
-                "Content-Type": "application/json",
-            },
-            json=payload,
-        )
-        if response.status_code != 200:
-            logger.error(f"Generator OpenRouter error {response.status_code}: {response.text}")
-            raise Exception(f"OpenRouter error: {response.status_code} - {response.text}")
-        data = response.json()
-
-    raw = data["choices"][0]["message"]["content"].strip()
+    raw = response.choices[0].message.content.strip()
 
     if raw.startswith("```"):
         raw = raw.split("```")[1]

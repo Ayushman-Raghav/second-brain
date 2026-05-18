@@ -1,40 +1,30 @@
-import httpx
 import json
 from loguru import logger
+from openai import AsyncOpenAI
 from app.config import settings
 
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-MODEL = "meta-llama/llama-3.3-70b-instruct:free"
+EVALUATOR_SYSTEM_PROMPT = """You are an Evaluator agent in a RAG pipeline. Critically assess the generated response.
 
-EVALUATOR_SYSTEM_PROMPT = """You are an Evaluator agent in a RAG pipeline. Your job is to critically assess a generated response.
+Score these 3 dimensions:
 
-Evaluate the response on these 4 criteria. Each is scored 0.0 to 1.0:
+1. grounding (float 0.0-1.0): fraction of claims directly traceable to text in the provided chunks.
+   1.0 = every claim grounded. 0.0 = nothing grounded.
 
-1. grounding       - Is every claim traceable to a provided chunk? (0 = hallucinated, 1 = fully grounded)
-2. completeness    - Does the response satisfy the success criteria? (0 = missing key info, 1 = fully addressed)
-3. hallucination   - Are there any invented facts not in context? (0 = heavily hallucinated, 1 = no hallucination)
-4. consistency     - Is the response internally consistent and coherent? (0 = contradictory, 1 = fully consistent)
+2. source_coverage (int): count of distinct source documents that are actually cited in the response.
 
-Hard thresholds for PASS:
-- grounding >= 0.7
-- completeness >= 0.6
-- hallucination >= 0.8
-- consistency >= 0.7
+3. hallucination (float 0.0-1.0): degree of invented facts not present in any chunk.
+   1.0 = zero hallucination (fully safe). 0.0 = heavily hallucinated.
 
-You must respond with ONLY a JSON object in this exact format:
+Respond with ONLY this JSON object:
 {
-  "verdict": "PASS" or "FAIL",
-  "scores": {
-    "grounding": 0.0,
-    "completeness": 0.0,
-    "hallucination": 0.0,
-    "consistency": 0.0
-  },
-  "critique": "Specific explanation of what failed and what needs to be fixed. Empty string if PASS.",
-  "fix_instruction": "Exact instruction to the Generator on how to improve. Empty string if PASS."
+  "grounding": 0.0,
+  "source_coverage": 0,
+  "hallucination": 0.0,
+  "critique": "Specific explanation of failures. Empty string if all dimensions are strong.",
+  "fix_instruction": "Exact instruction to the Generator on how to improve. Empty string if all strong."
 }
 
-Be strict. If in doubt, FAIL. No explanation outside the JSON."""
+Be strict. If in doubt, score conservatively. No explanation outside the JSON."""
 
 
 async def run_evaluator(
@@ -46,14 +36,15 @@ async def run_evaluator(
     logger.info("Evaluator running...")
 
     chunks_summary = "\n".join(
-        [f"[chunk_{i+1}]: {c.get('text', '')[:200]}..." for i, c in enumerate(chunks)]
+        f"[chunk_{i + 1}] (source: {c.get('source', 'unknown')}): {c.get('text', '')[:200]}..."
+        for i, c in enumerate(chunks)
     )
 
     user_message = f"""Original Query: {query}
 
 Success Criteria: {plan.get('success_criteria', '')}
 
-Available Context Chunks (summaries):
+Available Context Chunks:
 {chunks_summary}
 
 Generated Response to evaluate:
@@ -62,38 +53,74 @@ Generated Response to evaluate:
 Cited chunks: {generated.get('citations', [])}
 Confidence claimed: {generated.get('confidence', 0)}
 
-Evaluate this response strictly against the 4 criteria."""
+Evaluate grounding, source_coverage, and hallucination strictly."""
 
-    payload = {
-        "model": MODEL,
-        "max_tokens": 600,
-        "messages": [
+    client = AsyncOpenAI(
+        api_key=settings.openrouter_api_key,
+        base_url="https://openrouter.ai/api/v1",
+    )
+    response = await client.chat.completions.create(
+        model=settings.evaluator_model,
+        max_tokens=600,
+        messages=[
             {"role": "system", "content": EVALUATOR_SYSTEM_PROMPT},
             {"role": "user", "content": user_message},
         ],
-    }
+    )
 
-    async with httpx.AsyncClient(timeout=45) as client:
-        response = await client.post(
-            OPENROUTER_URL,
-            headers={
-                "Authorization": f"Bearer {settings.openrouter_api_key}",
-                "Content-Type": "application/json",
-            },
-            json=payload,
-        )
-        if response.status_code != 200:
-            logger.error(f"Evaluator OpenRouter error {response.status_code}: {response.text}")
-            raise Exception(f"OpenRouter error: {response.status_code} - {response.text}")
-        data = response.json()
-
-    raw = data["choices"][0]["message"]["content"].strip()
-
+    raw = response.choices[0].message.content.strip()
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):
             raw = raw[4:]
+    llm_scores = json.loads(raw.strip())
 
-    result = json.loads(raw.strip())
-    logger.info(f"Evaluator verdict: {result.get('verdict')} | Scores: {result.get('scores')}")
+    # RBAC compliance computed in code — not delegated to the LLM
+    permitted_scopes = plan.get("permitted_scopes", [])
+    citations = generated.get("citations", [])
+    cited_sources: set[str] = set()
+    for c in citations:
+        if c.startswith("chunk_") and c[6:].isdigit():
+            idx = int(c[6:]) - 1
+            if 0 <= idx < len(chunks):
+                cited_sources.add(chunks[idx].get("source", ""))
+    rbac_compliance = (not permitted_scopes) or all(src in permitted_scopes for src in cited_sources)
+
+    grounding = float(llm_scores.get("grounding", 0.0))
+    source_coverage = int(llm_scores.get("source_coverage", 0))
+    hallucination = float(llm_scores.get("hallucination", 0.0))
+    critique = llm_scores.get("critique", "")
+    fix_instruction = llm_scores.get("fix_instruction", "")
+
+    # Hard threshold gates (code-authoritative, not LLM-authoritative)
+    failures: list[str] = []
+    if grounding < settings.eval_grounding_threshold:
+        failures.append(f"grounding {grounding:.2f} < {settings.eval_grounding_threshold}")
+    if source_coverage < settings.eval_source_coverage_min:
+        failures.append(f"source_coverage {source_coverage} < {settings.eval_source_coverage_min}")
+    if not rbac_compliance:
+        out_of_scope = cited_sources - set(permitted_scopes)
+        failures.append(f"RBAC violation: {out_of_scope} not in permitted_scopes")
+    if hallucination < settings.eval_hallucination_threshold:
+        failures.append(f"hallucination {hallucination:.2f} < {settings.eval_hallucination_threshold}")
+
+    verdict = "PASS" if not failures else "FAIL"
+    if failures:
+        if not critique:
+            critique = "Failed: " + "; ".join(failures)
+        if not fix_instruction:
+            fix_instruction = "Address these issues: " + "; ".join(failures)
+
+    result = {
+        "verdict": verdict,
+        "scores": {
+            "grounding": grounding,
+            "source_coverage": source_coverage,
+            "rbac_compliance": rbac_compliance,
+            "hallucination": hallucination,
+        },
+        "critique": critique if verdict == "FAIL" else "",
+        "fix_instruction": fix_instruction if verdict == "FAIL" else "",
+    }
+    logger.info(f"Evaluator verdict: {verdict} | Scores: {result['scores']} | Failures: {failures}")
     return result

@@ -25,6 +25,16 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     openrouter_api_key: str = ""
 
+    # LLM models (override via .env)
+    planner_model: str = "deepseek/deepseek-chat-v3-0324:free"
+    generator_model: str = "meta-llama/llama-3.3-70b-instruct:free"
+    evaluator_model: str = "meta-llama/llama-3.3-70b-instruct:free"
+
+    # Evaluator hard thresholds (version-controlled)
+    eval_grounding_threshold: float = 0.8
+    eval_source_coverage_min: int = 1
+    eval_hallucination_threshold: float = 1.0
+
     class Config:
         env_file = ".env"
         case_sensitive = False
