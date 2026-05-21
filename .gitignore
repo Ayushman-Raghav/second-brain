@@ -8,3 +8,24 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+# turbovec index files — these contain your actual ingested data
+*.tvim
+
+# logs from loguru
+logs/
+*.log
+
+# data you've ingested (don't push sample docs or real docs)
+data/
+
+# test cache
+.pytest_cache/
+
+# build artifacts
+dist/
+build/
+*.egg-info/
+
+# OS files
+Thumbs.db
+.DS_Store

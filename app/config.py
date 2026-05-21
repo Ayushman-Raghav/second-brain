@@ -48,6 +48,10 @@ class Settings(BaseSettings):
     slack_raw_dir: str = ".raw/slack"
     slack_membership_resync_interval: int = 3600  # seconds
 
+    # Notion connector
+    notion_api_key: str = ""
+    notion_raw_dir: str = ".raw/notion"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         case_sensitive=False,
