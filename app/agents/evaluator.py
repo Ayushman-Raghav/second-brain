@@ -32,6 +32,7 @@ async def run_evaluator(
     plan: dict,
     chunks: list[dict],
     generated: dict,
+    model: str = "llama-3.1-70b-versatile",
 ) -> dict:
     logger.info("Evaluator running...")
 
@@ -60,7 +61,7 @@ Evaluate grounding, source_coverage, and hallucination strictly."""
         base_url="https://api.groq.com/openai/v1",
     )
     response = await client.chat.completions.create(
-        model=settings.evaluator_model,
+        model=model,
         max_tokens=600,
         messages=[
             {"role": "system", "content": EVALUATOR_SYSTEM_PROMPT},

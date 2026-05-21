@@ -34,7 +34,7 @@ async def run_planner(query: str, user_id: str | None = None) -> dict:
         base_url="https://api.groq.com/openai/v1",
     )
     response = await client.chat.completions.create(
-        model=settings.planner_model,
+        model="llama-3.1-8b-instant",
         max_tokens=400,
         messages=[
             {"role": "system", "content": PLANNER_SYSTEM_PROMPT},

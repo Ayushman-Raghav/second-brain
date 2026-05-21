@@ -36,7 +36,7 @@ def _format_chunks(chunks: list[dict]) -> str:
     return "\n\n".join(formatted)
 
 
-async def run_generator(query: str, plan: dict, chunks: list[dict]) -> dict:
+async def run_generator(query: str, plan: dict, chunks: list[dict], model: str = "llama-3.1-70b-versatile") -> dict:
     logger.info(f"Generator running. Chunks available: {len(chunks)}")
 
     token_budget = plan.get("token_budget", 800)
@@ -65,7 +65,7 @@ Generate a grounded response using only the context above."""
         base_url="https://api.groq.com/openai/v1",
     )
     response = await client.chat.completions.create(
-        model=settings.generator_model,
+        model=model,
         max_tokens=token_budget,
         messages=[
             {"role": "system", "content": GENERATOR_SYSTEM_PROMPT},

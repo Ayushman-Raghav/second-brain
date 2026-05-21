@@ -4,6 +4,7 @@ from loguru import logger
 from app.agents.planner import run_planner
 from app.agents.generator import run_generator
 from app.agents.evaluator import run_evaluator
+from app.agents import model_router
 from app.agents.hot_cache import write_hot_cache
 from app.retrieval.searcher import hybrid_search, update_bm25_corpus
 from app.db.turbovec_store import upsert_chunks
@@ -50,6 +51,26 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
     # ── Step 1: Planner ──────────────────────────────────────────
     plan = await run_planner(query, user_id=user_id)
 
+    # ── Step 1b: Model Routing ────────────────────────────────────
+    assignment = model_router.route(plan.get("complexity", "medium"))
+    logger.info(
+        f"Model routing: complexity={assignment.complexity} | "
+        f"generator={assignment.generator_model} | evaluator={assignment.evaluator_model} | "
+        f"estimated_savings={assignment.estimated_savings_pct}% | reason={assignment.reason}"
+    )
+    trace.append({
+        "step": "model_routing",
+        "attempt": 0,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "tokens_used": 0,
+        "result": (
+            f"complexity:{assignment.complexity} "
+            f"generator:{assignment.generator_model} "
+            f"evaluator:{assignment.evaluator_model}"
+        ),
+        "critique": f"estimated_savings:{assignment.estimated_savings_pct}% reason:{assignment.reason}",
+    })
+
     # ── Step 2: Hybrid Retrieval ─────────────────────────────────
     chunks = hybrid_search(
         query=plan.get("expanded_query", query),
@@ -70,7 +91,7 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
         if critique:
             generator_query = f"{query}\n\n[Previous attempt failed. Critique: {critique}]"
 
-        generated = await run_generator(generator_query, plan, chunks)
+        generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
         trace.append({
             "step": "generation",
             "attempt": attempt,
@@ -80,7 +101,7 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
             "critique": "",
         })
 
-        evaluation = await run_evaluator(query, plan, chunks, generated)
+        evaluation = await run_evaluator(query, plan, chunks, generated, model=assignment.evaluator_model)
         trace.append({
             "step": "evaluation",
             "attempt": attempt,

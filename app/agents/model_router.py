@@ -1,0 +1,53 @@
+from dataclasses import dataclass
+
+SMALL = "llama-3.1-8b-instant"
+MID = "llama-3.1-70b-versatile"
+LARGE = "llama-3.3-70b-versatile"
+
+# Relative cost per token vs LARGE baseline (approximation)
+_COST = {SMALL: 0.1, MID: 0.8, LARGE: 1.0}
+_BASELINE_COST = 3 * _COST[LARGE]  # all three agents on LARGE
+
+
+@dataclass
+class ModelAssignment:
+    planner_model: str
+    generator_model: str
+    evaluator_model: str
+    complexity: str
+    reason: str
+    estimated_savings_pct: float
+
+
+def route(complexity: str) -> ModelAssignment:
+    """Route agents to models based on query complexity.
+
+    Planner is always SMALL regardless of complexity.
+    """
+    c = (complexity or "medium").lower()
+
+    if c == "simple":
+        gen_model = SMALL
+        eval_model = SMALL
+        reason = "simple — all agents on 8B instant"
+    elif c == "complex":
+        gen_model = LARGE
+        eval_model = MID
+        reason = "complex — Generator on 70B-versatile, Evaluator on 70B, Planner on 8B"
+    else:  # medium or unknown
+        c = "medium"
+        gen_model = MID
+        eval_model = SMALL
+        reason = "medium — Generator on 70B, Evaluator on 8B instant"
+
+    routed_cost = _COST[SMALL] + _COST[gen_model] + _COST[eval_model]
+    savings_pct = round((_BASELINE_COST - routed_cost) / _BASELINE_COST * 100, 1)
+
+    return ModelAssignment(
+        planner_model=SMALL,
+        generator_model=gen_model,
+        evaluator_model=eval_model,
+        complexity=c,
+        reason=reason,
+        estimated_savings_pct=savings_pct,
+    )
