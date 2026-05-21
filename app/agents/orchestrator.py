@@ -1,4 +1,5 @@
 import hashlib
+import time
 from datetime import datetime, timezone
 from loguru import logger
 from app.agents.planner import run_planner
@@ -14,6 +15,7 @@ from app.db.turbovec_store import upsert_chunks
 from app.db import trace_store
 from app.ingestion.embedder import embed_texts
 from app.ingestion.file_connector import stable_chunk_id
+from app.evaluation.benchmark_runner import run_benchmarks
 from app.config import settings
 
 MAX_RETRIES = 2
@@ -46,6 +48,7 @@ def _file_answer(query: str, answer: str, source_provenance: list[str]) -> None:
 
 async def run_pipeline(query: str, user_id: str | None = None) -> dict:
     logger.info(f"Pipeline started for query: {query} user_id={user_id!r}")
+    _start = time.monotonic()
     trace: list[dict] = []
 
     from app.auth.permissions import get_allowed_chunk_ids
@@ -178,6 +181,28 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
         "tokens_used": 0,
         "result": f"gate:{'pass' if gate_pass else 'reject'} composite:{composite_score}",
         "critique": f"freshness:{freshness} source_type:{SourceType.generated.value}",
+    })
+
+    # ── Step 4c: Benchmarks ───────────────────────────────────────
+    latency_ms = (time.monotonic() - _start) * 1000
+    bm = run_benchmarks(
+        query=query,
+        response=generated,
+        retrieved_chunks=chunks,
+        latency_ms=latency_ms,
+        complexity=plan.get("complexity", "medium"),
+        source_type=SourceType.generated.value,
+    )
+    trace.append({
+        "step": "benchmark",
+        "attempt": attempt,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "tokens_used": 0,
+        "result": (
+            f"recall@5:{bm.recall_at_5} faithfulness:{bm.faithfulness} "
+            f"hallucination:{bm.hallucination_rate} citation:{bm.citation_correctness}"
+        ),
+        "critique": f"latency:{latency_ms:.0f}ms complexity:{bm.complexity_tier}",
     })
 
     trace.append({
