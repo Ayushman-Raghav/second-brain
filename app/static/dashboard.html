@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Second Brain — Observability</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0f1117;
+      --surface: #1a1d27;
+      --border:  #2a2d3a;
+      --text:    #e2e8f0;
+      --muted:   #8892a4;
+      --pass:    #34d399;
+      --fail:    #f87171;
+      --accent:  #818cf8;
+      --accent2: #38bdf8;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+    #refresh-badge {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 10px;
+    }
+
+    /* ── Stat cards ─────────────────────────────────────────────── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .card-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 6px; }
+    .card-value { font-size: 26px; font-weight: 700; color: var(--text); }
+    .card-value.pass  { color: var(--pass); }
+    .card-value.fail  { color: var(--fail); }
+    .card-value.accent { color: var(--accent); }
+
+    /* ── Chart ──────────────────────────────────────────────────── */
+    .chart-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+    .chart-wrap h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 14px; }
+    .chart-wrap canvas { max-height: 180px; }
+
+    /* ── Table ──────────────────────────────────────────────────── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .table-wrap h2 {
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.5px; color: var(--muted);
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+    }
+    td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.025); }
+
+    .badge {
+      display: inline-block; border-radius: 4px; padding: 1px 7px;
+      font-size: 11px; font-weight: 600;
+    }
+    .badge-pass { background: rgba(52,211,153,0.15); color: var(--pass); }
+    .badge-fail { background: rgba(248,113,113,0.15); color: var(--fail); }
+
+    .sources { font-size: 11px; color: var(--muted); max-width: 220px; word-break: break-all; }
+    .ts      { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+    #empty-state {
+      text-align: center; color: var(--muted); padding: 40px;
+      font-size: 13px; display: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Second Brain &mdash; Observability</h1>
+  <span id="refresh-badge">Auto-refresh in <span id="countdown">10</span>s</span>
+</header>
+
+<div class="cards">
+  <div class="card">
+    <div class="card-label">Total Queries</div>
+    <div class="card-value accent" id="stat-total">—</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Pass Rate</div>
+    <div class="card-value" id="stat-pass-rate">—</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Avg Confidence</div>
+    <div class="card-value" id="stat-confidence">—</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Avg Attempts</div>
+    <div class="card-value" id="stat-attempts">—</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Avg Grounding</div>
+    <div class="card-value" id="stat-grounding">—</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Avg Hallucination</div>
+    <div class="card-value" id="stat-hallucination">—</div>
+  </div>
+</div>
+
+<div class="chart-wrap">
+  <h2>Confidence — last 20 queries (newest right)</h2>
+  <canvas id="conf-chart"></canvas>
+</div>
+
+<div class="table-wrap">
+  <h2>Recent Traces</h2>
+  <div id="empty-state">No traces yet. Send a query to /api/v1/ask to get started.</div>
+  <table id="trace-table">
+    <thead>
+      <tr>
+        <th>Query</th>
+        <th>Verdict</th>
+        <th>Confidence</th>
+        <th>Attempts</th>
+        <th>Sources</th>
+        <th>Timestamp</th>
+      </tr>
+    </thead>
+    <tbody id="trace-body"></tbody>
+  </table>
+</div>
+
+<script>
+  const BASE = '/api/v1/observability';
+  let chart = null;
+
+  // ── Chart setup ────────────────────────────────────────────────
+  function initChart() {
+    const ctx = document.getElementById('conf-chart').getContext('2d');
+    chart = new Chart(ctx, {
+      type: 'line',
+      data: { labels: [], datasets: [{
+        label: 'Confidence',
+        data: [],
+        borderColor: '#818cf8',
+        backgroundColor: 'rgba(129,140,248,0.12)',
+        pointBackgroundColor: '#818cf8',
+        pointRadius: 3,
+        tension: 0.3,
+        fill: true,
+      }]},
+      options: {
+        animation: false,
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: '#8892a4', font: { size: 10 } }, grid: { color: '#2a2d3a' } },
+          y: {
+            min: 0, max: 1,
+            ticks: { color: '#8892a4', font: { size: 10 } },
+            grid: { color: '#2a2d3a' },
+          },
+        },
+      },
+    });
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────
+  function pct(v) { return (v * 100).toFixed(1) + '%'; }
+  function fixed2(v) { return parseFloat(v).toFixed(2); }
+  function trunc(s, n) { return s.length > n ? s.slice(0, n) + '…' : s; }
+  function shortTs(iso) {
+    const d = new Date(iso);
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  // ── Fetch + render stats ───────────────────────────────────────
+  async function refreshStats() {
+    try {
+      const r = await fetch(BASE + '/stats');
+      if (!r.ok) return;
+      const s = await r.json();
+
+      const passRate = s.pass_rate;
+      const prEl = document.getElementById('stat-pass-rate');
+      prEl.textContent = pct(passRate);
+      prEl.className = 'card-value ' + (passRate >= 0.7 ? 'pass' : 'fail');
+
+      document.getElementById('stat-total').textContent       = s.total_queries;
+      document.getElementById('stat-confidence').textContent  = fixed2(s.avg_confidence);
+      document.getElementById('stat-attempts').textContent    = fixed2(s.avg_attempts);
+      document.getElementById('stat-grounding').textContent   = fixed2(s.avg_grounding);
+      document.getElementById('stat-hallucination').textContent = fixed2(s.avg_hallucination);
+    } catch (_) {}
+  }
+
+  // ── Fetch + render traces ──────────────────────────────────────
+  async function refreshTraces() {
+    try {
+      const r = await fetch(BASE + '/traces?limit=50');
+      if (!r.ok) return;
+      const { traces } = await r.json();
+
+      const empty = document.getElementById('empty-state');
+      const table = document.getElementById('trace-table');
+      if (!traces || traces.length === 0) {
+        empty.style.display = 'block';
+        table.style.display = 'none';
+        return;
+      }
+      empty.style.display = 'none';
+      table.style.display = 'table';
+
+      // Table rows
+      const tbody = document.getElementById('trace-body');
+      tbody.innerHTML = traces.map(t => {
+        const badge = t.passed
+          ? '<span class="badge badge-pass">PASS</span>'
+          : '<span class="badge badge-fail">FAIL</span>';
+        const srcs = (t.source_provenance || []).slice(0, 3).join(', ') || '—';
+        return `<tr>
+          <td title="${escHtml(t.query)}">${escHtml(trunc(t.query, 60))}</td>
+          <td>${badge}</td>
+          <td>${fixed2(t.confidence)}</td>
+          <td>${t.attempt_count}</td>
+          <td class="sources" title="${escHtml((t.source_provenance||[]).join(', '))}">${escHtml(trunc(srcs, 40))}</td>
+          <td class="ts">${shortTs(t.timestamp)}</td>
+        </tr>`;
+      }).join('');
+
+      // Chart — last 20, reverse so newest is on the right
+      const slice = traces.slice(0, 20).reverse();
+      chart.data.labels   = slice.map(t => shortTs(t.timestamp));
+      chart.data.datasets[0].data = slice.map(t => t.confidence);
+      chart.update('none');
+    } catch (_) {}
+  }
+
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ── Auto-refresh countdown ─────────────────────────────────────
+  let remaining = 10;
+  function tick() {
+    document.getElementById('countdown').textContent = remaining;
+    if (remaining === 0) {
+      refresh();
+      remaining = 10;
+    } else {
+      remaining--;
+    }
+  }
+
+  function refresh() {
+    refreshStats();
+    refreshTraces();
+  }
+
+  // ── Boot ───────────────────────────────────────────────────────
+  initChart();
+  refresh();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>

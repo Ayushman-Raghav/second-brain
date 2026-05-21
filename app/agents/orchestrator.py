@@ -7,6 +7,7 @@ from app.agents.evaluator import run_evaluator
 from app.agents.hot_cache import write_hot_cache
 from app.retrieval.searcher import hybrid_search, update_bm25_corpus
 from app.db.turbovec_store import upsert_chunks
+from app.db import trace_store
 from app.ingestion.embedder import embed_texts
 from app.ingestion.file_connector import stable_chunk_id
 from app.config import settings
@@ -154,5 +155,8 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
     grounding = evaluation.get("scores", {}).get("grounding", 0.0)
     if passed and grounding >= settings.eval_grounding_threshold:
         _file_answer(query, result["answer"], source_provenance)
+
+    # ── Step 6: Observability ────────────────────────────────────
+    trace_store.log_trace(query, result)
 
     return result

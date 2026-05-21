@@ -1,11 +1,14 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from loguru import logger
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from app.config import settings
 from app.api.routes import router
 from app.api.connector_routes import router as connector_router
+from app.api.observability_routes import router as observability_router
 
 
 @asynccontextmanager
@@ -34,6 +37,11 @@ app.add_middleware(
 
 app.include_router(router, prefix="/api/v1")
 app.include_router(connector_router, prefix="/api/v1")
+app.include_router(observability_router, prefix="/api/v1")
+
+_static_dir = Path(__file__).parent / "static"
+_static_dir.mkdir(exist_ok=True)
+app.mount("/dashboard", StaticFiles(directory=str(_static_dir), html=True), name="dashboard")
 
 
 @app.get("/")

@@ -1,16 +1,17 @@
 # Hot Cache
-**Written**: 2026-05-21T10:55:59.877259+00:00
-**Status**: PASS | Confidence: 0.90
+**Written**: 2026-05-21T13:19:49.415018+00:00
+**Status**: FAIL | Confidence: 0.80
 
 ## Last Query
-why did we choose turbovec over Qdrant?
+what are the next steps for the project?
 
 ## Key Findings
-The decision to choose turbovec over Qdrant was made due to its ability to enforce Role-Based Access Control (RBAC) inside the SIMD search kernel, ensuring that documents outside a user's permission set are never scored or seen by the Large Language Model (LLM) [chunk_3], [chunk_4]. Additionally, turbovec compresses vectors to 4-bit, resulting in an 8x memory reduction [chunk_4]. This choice was made to improve RBAC performance, as noted in the meeting notes from May 2026 [chunk_3].
+The next steps for the project include building the agent pipeline with three agents in sequence: Planner, Generator, and Evaluator [chunk_2]. The Generator will be migrated from raw HTTP to the openai SDK and will enforce grounding citations against the planner's permitted_scopes [chunk_5]. The Evaluator will adopt the four spec-mandated hard thresholds with values moved to config [chunk_5]. The team also plans to add observability and full pipeline traces, and prioritize the next connector, which is Google Drive [chunk_3].
 
 ## Sources Cited
-- notion/367cadf5-ffbf-80b8-b47e-d76698d5030b
 - notion/367cadf5-ffbf-80f7-bdf2-e0b35003eea7
+- notion/367cadf5-ffbf-80b8-b47e-d76698d5030b
+- plan.md
 
 ## Open Threads
 (none)
