@@ -4,16 +4,16 @@ from loguru import logger
 from contextlib import asynccontextmanager
 
 from app.config import settings
-from app.db.qdrant_store import get_client, init_collection
 from app.api.routes import router
+from app.api.connector_routes import router as connector_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info(f"Starting {settings.app_name}")
-    client = get_client()
-    init_collection(client)
-    logger.info("Qdrant ready")
+    from app.db.turbovec_store import get_index
+    get_index()
+    logger.info("Turbovec index ready")
     yield
     logger.info("Shutting down")
 
@@ -33,6 +33,7 @@ app.add_middleware(
 )
 
 app.include_router(router, prefix="/api/v1")
+app.include_router(connector_router, prefix="/api/v1")
 
 
 @app.get("/")

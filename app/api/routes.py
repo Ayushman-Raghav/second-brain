@@ -6,10 +6,20 @@ import tempfile
 from loguru import logger
 
 from app.config import settings
-from app.db.qdrant_store import get_client, upsert_chunks, delete_by_source, init_collection
-from app.ingestion.file_connector import extract_text, stable_chunk_id, scan_directory
+from app.db.turbovec_store import upsert_chunks, delete_by_source, get_index
+from app.ingestion.file_connector import (
+    extract_text, stable_chunk_id, scan_directory, read_frontmatter,
+)
 from app.ingestion.chunker import chunk_text
 from app.ingestion.embedder import embed_texts
+from app.ingestion.manifest import (
+    compute_file_hash,
+    is_unchanged,
+    load_manifest,
+    save_manifest,
+    record_ingestion,
+    purge_stale_entries,
+)
 from app.retrieval.searcher import hybrid_search, update_bm25_corpus, clear_bm25_corpus
 from app.agents.orchestrator import run_pipeline
 
@@ -20,6 +30,7 @@ router = APIRouter()
 
 class IngestDirRequest(BaseModel):
     directory: str | None = None
+    force: bool = False
 
 
 class SearchRequest(BaseModel):
@@ -30,12 +41,35 @@ class SearchRequest(BaseModel):
 
 class AskRequest(BaseModel):
     query: str
+    user_id: str | None = None
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
-def _ingest_file(path: Path, client, source_name: str | None = None) -> dict:
-    source = source_name or path.name
+def _ingest_file(
+    path: Path,
+    source_name: str | None = None,
+    force: bool = False,
+    manifest: dict | None = None,
+) -> dict:
+    # Prefer an explicit override; for markdown files fall back to frontmatter source.
+    if source_name is not None:
+        source = source_name
+        fm: dict = {}
+    elif path.suffix.lower() == ".md":
+        fm = read_frontmatter(path)
+        source = fm.get("source") or path.name
+    else:
+        fm = {}
+        source = path.name
+
+    if manifest is not None and not force:
+        if is_unchanged(path, manifest):
+            logger.info(f"Skipping '{source}': unchanged since last ingest")
+            return {"source": source, "chunks_stored": 0, "status": "skipped - unchanged"}
+
+    file_hash = compute_file_hash(path) if manifest is not None else None
+
     text = extract_text(path)
     if not text:
         return {"source": source, "chunks_stored": 0, "status": "skipped - no text"}
@@ -46,17 +80,43 @@ def _ingest_file(path: Path, client, source_name: str | None = None) -> dict:
 
     vectors = embed_texts([c["text"] for c in chunks])
 
+    # Derive Slack metadata from frontmatter if present
+    source_type = "slack" if fm.get("channel_id") else "document"
+    slack_meta: dict | None = None
+    if fm.get("channel_id"):
+        slack_meta = {
+            "channel_id": fm.get("channel_id", ""),
+            "channel": fm.get("channel", ""),
+            "thread_ts": fm.get("thread_ts", ""),
+            "message_ts": fm.get("message_ts", ""),
+            "author": fm.get("author", ""),
+            "timestamp": fm.get("timestamp", ""),
+            "members": fm.get("members", []),
+        }
+
     for i, chunk in enumerate(chunks):
         chunk["id"] = stable_chunk_id(source, chunk["chunk_index"])
         chunk["vector"] = vectors[i]
         chunk["file_type"] = path.suffix.lower().lstrip(".")
+        chunk["source_type"] = source_type
+        if slack_meta:
+            chunk["slack_meta"] = slack_meta
 
-    delete_by_source(client, source)
-    stored = upsert_chunks(client, chunks)
+    delete_by_source(source)
+    stored = upsert_chunks(chunks)
     update_bm25_corpus([
-        {"text": c["text"], "source": source, "chunk_index": c["chunk_index"]}
+        {
+            "text": c["text"],
+            "source": source,
+            "chunk_index": c["chunk_index"],
+            "source_type": source_type,
+        }
         for c in chunks
     ])
+
+    if manifest is not None and file_hash is not None:
+        chunk_ids = [int(c["id"]) for c in chunks]
+        record_ingestion(path, file_hash, chunk_ids, manifest, source=source)
 
     logger.info(f"Ingested '{source}': {stored} chunks")
     return {"source": source, "chunks_stored": stored, "status": "ok"}
@@ -71,8 +131,7 @@ async def ingest_uploaded_file(file: UploadFile = File(...)):
         shutil.copyfileobj(file.file, tmp)
         tmp_path = Path(tmp.name)
     try:
-        client = get_client()
-        return _ingest_file(tmp_path, client, source_name=file.filename)
+        return _ingest_file(tmp_path, source_name=file.filename)
     finally:
         tmp_path.unlink(missing_ok=True)
 
@@ -83,17 +142,24 @@ async def ingest_directory(body: IngestDirRequest = IngestDirRequest()):
     files = scan_directory(directory)
     if not files:
         raise HTTPException(status_code=404, detail=f"No supported files found in {directory}")
-    client = get_client()
-    return [_ingest_file(path, client) for path in files]
+
+    manifest = load_manifest()
+
+    # Remove chunks for files that existed before but have since been deleted.
+    cleaned = purge_stale_entries(manifest, Path(directory).resolve())
+    if cleaned:
+        logger.info(f"Purged stale sources: {cleaned}")
+
+    results = [_ingest_file(path, force=body.force, manifest=manifest) for path in files]
+    save_manifest(manifest)
+    return {"ingested": results, "cleaned_up": cleaned}
 
 
 @router.post("/search", tags=["Retrieval"])
 async def search(body: SearchRequest):
     if not body.query.strip():
         raise HTTPException(status_code=400, detail="Query cannot be empty")
-    client = get_client()
     results = hybrid_search(
-        qdrant_client=client,
         query=body.query,
         top_k=body.top_k,
         use_bm25=body.use_bm25,
@@ -109,24 +175,24 @@ async def ask(body: AskRequest):
     """
     if not body.query.strip():
         raise HTTPException(status_code=400, detail="Query cannot be empty")
-    result = await run_pipeline(body.query)
+    result = await run_pipeline(body.query, user_id=body.user_id)
     return result
 
 
 @router.get("/health", tags=["System"])
 async def health():
     try:
-        client = get_client()
-        collections = [c.name for c in client.get_collections().collections]
-        return {"status": "ok", "qdrant": "connected", "collections": collections}
+        index = get_index()
+        return {"status": "ok", "store": "turbovec", "vectors": len(index)}
     except Exception as e:
-        raise HTTPException(status_code=503, detail=f"Qdrant unavailable: {e}")
+        raise HTTPException(status_code=503, detail=f"Store unavailable: {e}")
 
 
 @router.delete("/collection/reset", tags=["System"])
 async def reset_collection():
-    client = get_client()
-    client.delete_collection(settings.qdrant_collection)
-    init_collection(client)
+    import app.db.turbovec_store as tvs
+    tvs._index = None
+    tvs._payload_store.clear()
+    tvs._source_to_ids.clear()
     clear_bm25_corpus()
-    return {"status": "reset complete", "collection": settings.qdrant_collection}
+    return {"status": "reset complete", "store": "turbovec"}

@@ -1,24 +1,59 @@
+import hashlib
 from datetime import datetime, timezone
 from loguru import logger
 from app.agents.planner import run_planner
 from app.agents.generator import run_generator
 from app.agents.evaluator import run_evaluator
-from app.retrieval.searcher import hybrid_search
+from app.agents.hot_cache import write_hot_cache
+from app.retrieval.searcher import hybrid_search, update_bm25_corpus
+from app.db.turbovec_store import upsert_chunks
+from app.ingestion.embedder import embed_texts
+from app.ingestion.file_connector import stable_chunk_id
+from app.config import settings
 
 MAX_RETRIES = 2
 
 
-async def run_pipeline(query: str) -> dict:
-    logger.info(f"Pipeline started for query: {query}")
+def _file_answer(query: str, answer: str, source_provenance: list[str]) -> None:
+    qhash = hashlib.sha256(query.encode()).hexdigest()[:16]
+    source = f"answer::{qhash}"
+    text = f"Q: {query}\nA: {answer}"
+    chunk_id = stable_chunk_id(source, 0)
+    vectors = embed_texts([text])
+    chunk = {
+        "id": chunk_id,
+        "vector": vectors[0],
+        "text": text,
+        "source": source,
+        "chunk_index": 0,
+        "file_type": "answer",
+        "source_type": "answer",
+    }
+    upsert_chunks([chunk])
+    update_bm25_corpus([{
+        "text": text,
+        "source": source,
+        "chunk_index": 0,
+        "source_type": "answer",
+    }])
+    logger.info(f"Filed answer ingested: {source}")
+
+
+async def run_pipeline(query: str, user_id: str | None = None) -> dict:
+    logger.info(f"Pipeline started for query: {query} user_id={user_id!r}")
     trace: list[dict] = []
 
+    from app.auth.permissions import get_allowed_chunk_ids
+    allowlist = get_allowed_chunk_ids(user_id)
+
     # ── Step 1: Planner ──────────────────────────────────────────
-    plan = await run_planner(query)
+    plan = await run_planner(query, user_id=user_id)
 
     # ── Step 2: Hybrid Retrieval ─────────────────────────────────
     chunks = hybrid_search(
         query=plan.get("expanded_query", query),
         top_k=6,
+        allowlist=allowlist,
     )
     logger.info(f"Retrieved {len(chunks)} chunks")
 
@@ -95,7 +130,7 @@ async def run_pipeline(query: str) -> dict:
     for event in trace:
         logger.info({"trace_event": event})
 
-    return {
+    result = {
         "answer": generated.get("response", ""),
         "citations": generated.get("citations", []),
         "confidence": generated.get("confidence", 0),
@@ -112,3 +147,12 @@ async def run_pipeline(query: str) -> dict:
         "chunks_used": len(chunks),
         "trace": trace,
     }
+
+    # ── Step 5: Persistence ──────────────────────────────────────
+    write_hot_cache(query, result)
+
+    grounding = evaluation.get("scores", {}).get("grounding", 0.0)
+    if passed and grounding >= settings.eval_grounding_threshold:
+        _file_answer(query, result["answer"], source_provenance)
+
+    return result

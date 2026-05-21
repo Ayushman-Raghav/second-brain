@@ -1,4 +1,5 @@
 import hashlib
+import re
 from pathlib import Path
 from loguru import logger
 
@@ -10,6 +11,51 @@ from bs4 import BeautifulSoup
 
 SUPPORTED_EXTENSIONS = {".pdf", ".md", ".txt", ".docx"}
 
+# Matches the YAML block between the opening and closing `---` delimiters.
+_FM_RE = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*\r?\n", re.DOTALL)
+
+
+def parse_frontmatter(text: str) -> dict:
+    """Return a flat dict of YAML frontmatter key/value pairs.
+
+    Supports scalar values and simple YAML lists (two-space-indented ``- item``
+    entries).  Complex YAML (nested mappings, multi-line scalars) is not
+    supported — Slack-generated files only need scalar + list.
+    """
+    m = _FM_RE.match(text)
+    if not m:
+        return {}
+    result: dict = {}
+    current_key: str | None = None
+    for line in m.group(1).splitlines():
+        if line.startswith("  - ") and current_key is not None and isinstance(result.get(current_key), list):
+            result[current_key].append(line[4:].strip())
+        elif ":" in line and not line.startswith(" "):
+            key, _, val = line.partition(":")
+            key = key.strip()
+            val = val.strip()
+            if val:
+                result[key] = val
+                current_key = key
+            else:
+                result[key] = []
+                current_key = key
+    return result
+
+
+def read_frontmatter(path: Path) -> dict:
+    """Read and parse YAML frontmatter from a file path (returns {} if absent)."""
+    try:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        return parse_frontmatter(text)
+    except Exception:
+        return {}
+
+
+def strip_frontmatter(text: str) -> str:
+    """Remove the leading frontmatter block (if any) and return the body."""
+    return _FM_RE.sub("", text, count=1)
+
 
 def _extract_pdf(path: Path) -> str:
     doc = fitz.open(str(path))
@@ -20,7 +66,8 @@ def _extract_pdf(path: Path) -> str:
 
 def _extract_markdown(path: Path) -> str:
     raw = path.read_text(encoding="utf-8", errors="ignore")
-    html = markdown.markdown(raw)
+    body = strip_frontmatter(raw)
+    html = markdown.markdown(body)
     return BeautifulSoup(html, "html.parser").get_text(separator="\n")
 
 

@@ -61,8 +61,8 @@ Context Chunks:
 Generate a grounded response using only the context above."""
 
     client = AsyncOpenAI(
-        api_key=settings.openrouter_api_key,
-        base_url="https://openrouter.ai/api/v1",
+        api_key=settings.groq_api_key,
+        base_url="https://api.groq.com/openai/v1",
     )
     response = await client.chat.completions.create(
         model=settings.generator_model,

@@ -3,6 +3,7 @@ import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from app.agents.evaluator import run_evaluator
+import app.agents.evaluator as ev
 
 PLAN = {"success_criteria": "Answer completely.", "permitted_scopes": []}
 CHUNKS = [
@@ -82,7 +83,8 @@ async def test_evaluator_rbac_fail():
 
 
 @pytest.mark.asyncio
-async def test_evaluator_hallucination_fail():
+async def test_evaluator_hallucination_fail(monkeypatch):
+    monkeypatch.setattr(ev.settings, "eval_hallucination_threshold", 1.0)
     scores = {
         "grounding": 0.9, "source_coverage": 2, "hallucination": 0.6,
         "critique": "Hallucinated facts.", "fix_instruction": "Remove unsupported claims.",

@@ -56,8 +56,8 @@ Confidence claimed: {generated.get('confidence', 0)}
 Evaluate grounding, source_coverage, and hallucination strictly."""
 
     client = AsyncOpenAI(
-        api_key=settings.openrouter_api_key,
-        base_url="https://openrouter.ai/api/v1",
+        api_key=settings.groq_api_key,
+        base_url="https://api.groq.com/openai/v1",
     )
     response = await client.chat.completions.create(
         model=settings.evaluator_model,
