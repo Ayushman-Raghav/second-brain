@@ -44,25 +44,28 @@
   },
   ".raw\\notion\\367cadf5_ffbf_807c_8ae5_e44f87634419.md": {
     "hash": "e65429972b58f7effdcfd949c5a45c5df9a94d5d6c4add4dc53cc019b7348f02",
-    "ingested_at": "2026-05-21T10:44:50.333864+00:00",
+    "ingested_at": "2026-05-21T14:25:09.245449+00:00",
     "chunk_ids": [
       2575848783799190615
     ],
     "source": "notion/367cadf5-ffbf-807c-8ae5-e44f87634419"
   },
   ".raw\\notion\\367cadf5_ffbf_80b8_b47e_d76698d5030b.md": {
-    "hash": "67009f79ab48a32b924fabf41845e9c69db5f9ed4d4618dcb220149e5173ef7d",
-    "ingested_at": "2026-05-21T10:55:24.007826+00:00",
+    "hash": "36cf501cd87fd0e44b1b2e97c5acf0e1a7a9637508752f851603a3adb9a5bd6f",
+    "ingested_at": "2026-05-21T14:25:09.415281+00:00",
     "chunk_ids": [
-      7362533004422522326
+      7362533004422522326,
+      8001944040490004255
     ],
     "source": "notion/367cadf5-ffbf-80b8-b47e-d76698d5030b"
   },
   ".raw\\notion\\367cadf5_ffbf_80f7_bdf2_e0b35003eea7.md": {
-    "hash": "5784bfa0d455ea554834499cc54e26fd646589127f2c7a5d6fadd4b23a5d4a80",
-    "ingested_at": "2026-05-21T10:55:24.170150+00:00",
+    "hash": "5356845fbaa40e4a09ef1647300afd0338ed28e2402e7e0fe694daee24a3af1b",
+    "ingested_at": "2026-05-21T14:25:09.598524+00:00",
     "chunk_ids": [
-      4464101502322890321
+      4464101502322890321,
+      7557192095262626072,
+      6787715715502406436
     ],
     "source": "notion/367cadf5-ffbf-80f7-bdf2-e0b35003eea7"
   }
