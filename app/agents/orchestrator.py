@@ -6,6 +6,9 @@ from app.agents.generator import run_generator
 from app.agents.evaluator import run_evaluator
 from app.agents import model_router
 from app.agents.hot_cache import write_hot_cache
+from app.memory.guardrails import (
+    ConfidenceGate, CompositeConfidence, DecayEngine, SourceType,
+)
 from app.retrieval.searcher import hybrid_search, update_bm25_corpus
 from app.db.turbovec_store import upsert_chunks
 from app.db import trace_store
@@ -141,6 +144,42 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
         if f"chunk_{i + 1}" in cited
     ))
 
+    grounding = evaluation.get("scores", {}).get("grounding", 0.0)
+
+    # ── Step 4b: Guardrails ───────────────────────────────────────
+    gate = ConfidenceGate()
+    decay = DecayEngine()
+    guardrails_ts = datetime.now(timezone.utc).isoformat()
+    prototype = {
+        "source_type": SourceType.generated.value,
+        "ingested_at": guardrails_ts,
+    }
+    freshness = decay.freshness_score(prototype)
+    citations = generated.get("citations", [])
+    composite_score = CompositeConfidence(
+        retrieval_score=min(len(chunks) / 6, 1.0) if chunks else 0.0,
+        citation_density=min(len(citations) / max(len(chunks), 1), 1.0),
+        evaluator_score=grounding,
+        freshness_score=freshness,
+        source_agreement=(
+            min(evaluation.get("scores", {}).get("source_coverage", 0) / len(chunks), 1.0)
+            if chunks else 0.0
+        ),
+    ).composite()
+    gate_pass = passed and gate.should_ingest(prototype, composite_score)
+    logger.info(
+        f"Guardrails: composite={composite_score} gate={'pass' if gate_pass else 'reject'} "
+        f"freshness={freshness} source_type={SourceType.generated.value}"
+    )
+    trace.append({
+        "step": "guardrails",
+        "attempt": attempt,
+        "timestamp": guardrails_ts,
+        "tokens_used": 0,
+        "result": f"gate:{'pass' if gate_pass else 'reject'} composite:{composite_score}",
+        "critique": f"freshness:{freshness} source_type:{SourceType.generated.value}",
+    })
+
     trace.append({
         "step": "outcome",
         "attempt": attempt,
@@ -173,8 +212,7 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
     # ── Step 5: Persistence ──────────────────────────────────────
     write_hot_cache(query, result)
 
-    grounding = evaluation.get("scores", {}).get("grounding", 0.0)
-    if passed and grounding >= settings.eval_grounding_threshold:
+    if gate_pass and grounding >= settings.eval_grounding_threshold:
         _file_answer(query, result["answer"], source_provenance)
 
     # ── Step 6: Observability ────────────────────────────────────

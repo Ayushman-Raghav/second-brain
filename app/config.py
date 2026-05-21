@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     # Filed answer RRF boost factor
     filed_answer_boost: float = 1.5
 
+    # Retrieval score boost for authoritative source chunks
+    authoritative_source_boost: float = 1.3
+
     # RBAC
     rbac_default_policy: str = "allow"  # "allow" or "deny"
 

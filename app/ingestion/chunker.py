@@ -24,6 +24,7 @@ def chunk_text(text: str, source: str) -> list[dict]:
                 "text": chunk_str,
                 "source": source,
                 "chunk_index": len(chunks),
+                "source_type": "authoritative",
             })
 
         if end == len(words):

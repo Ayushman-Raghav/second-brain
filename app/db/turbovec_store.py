@@ -93,6 +93,8 @@ def upsert_chunks(chunks: list[dict]) -> int:
             "file_type": chunk["file_type"],
             "source_type": chunk.get("source_type", "document"),
         }
+        if chunk.get("ingested_at"):
+            entry["ingested_at"] = chunk["ingested_at"]
         if chunk.get("slack_meta"):
             entry["slack_meta"] = chunk["slack_meta"]
         _payload_store[cid] = entry
@@ -147,13 +149,18 @@ def search_vectors(
         payload = _payload_store.get(int(id_))
         if payload is None:
             continue
+        adjusted_score = float(score)
+        if payload.get("source_type") == "authoritative":
+            adjusted_score = adjusted_score * settings.authoritative_source_boost
         result: dict = {
             "text": payload["text"],
             "source": payload["source"],
-            "score": round(float(score), 4),
+            "score": round(adjusted_score, 4),
             "chunk_index": payload["chunk_index"],
             "source_type": payload.get("source_type", "document"),
         }
+        if payload.get("ingested_at"):
+            result["ingested_at"] = payload["ingested_at"]
         if payload.get("slack_meta"):
             result["slack_meta"] = payload["slack_meta"]
         results.append(result)
