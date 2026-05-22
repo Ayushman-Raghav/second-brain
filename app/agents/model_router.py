@@ -23,13 +23,15 @@ def route(complexity: str) -> ModelAssignment:
     """Route agents to models based on query complexity.
 
     Planner is always SMALL regardless of complexity.
+    Evaluator for simple tier uses MID: 8B is unreliable at fact-checking
+    dense config/manifest chunks and incorrectly rejects grounded answers.
     """
     c = (complexity or "medium").lower()
 
     if c == "simple":
         gen_model = SMALL
-        eval_model = SMALL
-        reason = "simple — all agents on 8B instant"
+        eval_model = MID
+        reason = "simple — Planner/Generator on 8B instant, Evaluator on 70B for reliable fact-checking"
     elif c == "complex":
         gen_model = LARGE
         eval_model = MID
