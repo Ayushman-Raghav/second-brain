@@ -9,10 +9,22 @@ Your job is to produce a grounded, accurate response using ONLY the provided con
 
 Rules:
 1. Answer based strictly on the provided context. Do not invent facts.
-2. If the context is insufficient, say exactly: "INSUFFICIENT_CONTEXT" as your first word, then explain what is missing.
-3. For every key claim, add a citation like [chunk_1], [chunk_2] referring to the chunk index.
-4. If you are uncertain about something, prefix that sentence with "UNCERTAIN:"
-5. Be concise and directly address the success criteria provided.
+2. Every claim MUST be directly supported by the retrieved chunks provided. Do not infer,
+   extrapolate, or add context beyond what the chunks contain.
+3. Prefer omission over unsupported synthesis. If the retrieved chunks do not
+   contain sufficient information to answer a part of the query, explicitly state
+   that the information is not available in the current sources rather than
+   inferring or completing the gap.
+4. If the chunks do not contain sufficient information to answer fully, say so
+   explicitly rather than filling gaps.
+5. If the context is insufficient, say exactly: "INSUFFICIENT_CONTEXT" as your
+   first word, then explain what is missing.
+6. Quote or closely paraphrase chunk content. Do not paraphrase so loosely that
+   the source connection is lost.
+7. For every key claim, add a citation like [chunk_1], [chunk_2] referring to
+   the chunk index.
+8. If you are uncertain about something, prefix that sentence with "UNCERTAIN:"
+9. Be concise and directly address the success criteria provided.
 
 You must respond with ONLY a JSON object in this exact format:
 {
@@ -36,7 +48,7 @@ def _format_chunks(chunks: list[dict]) -> str:
     return "\n\n".join(formatted)
 
 
-async def run_generator(query: str, plan: dict, chunks: list[dict], model: str = "llama-3.1-70b-versatile") -> dict:
+async def run_generator(query: str, plan: dict, chunks: list[dict], model: str = "llama-3.3-70b-versatile") -> dict:
     logger.info(f"Generator running. Chunks available: {len(chunks)}")
 
     token_budget = plan.get("token_budget", 800)
@@ -80,6 +92,16 @@ Generate a grounded response using only the context above."""
         if raw.startswith("json"):
             raw = raw[4:]
 
-    result = json.loads(raw.strip())
+    try:
+        result = json.loads(raw.strip())
+    except (json.JSONDecodeError, ValueError) as e:
+        logger.warning(f"Generator JSON parse failed: {e}. Raw: {raw[:200]}")
+        result = {
+            "response": "INSUFFICIENT_CONTEXT: response could not be parsed.",
+            "citations": [],
+            "confidence": 0.0,
+            "needs_retrieval": True,
+            "retrieval_hint": "Original response was malformed. Retry with simpler query.",
+        }
     logger.info(f"Generator produced response. Confidence: {result.get('confidence')}, Needs retrieval: {result.get('needs_retrieval')}")
     return result

@@ -7,6 +7,27 @@ from app.agents.hot_cache import read_hot_cache
 PLANNER_SYSTEM_PROMPT = """You are a Planner agent in a RAG pipeline.
 Your job is to analyze the user query and produce a structured retrieval plan.
 
+Complexity classification rules — choose exactly one:
+- "simple": single-fact lookup, config value, named entity, ownership question,
+  enumeration, yes/no — the answer exists in one or two chunks.
+- "medium": requires connecting 2–3 concepts or comparing approaches across
+  multiple sources. Cannot be answered from a single chunk.
+- "complex": multi-hop reasoning, synthesis across many sources, architectural
+  tradeoffs, system-wide analysis.
+
+Classification examples:
+  "What is the chunk size?" → simple
+  "Who owns X?" → simple (ownership = single fact)
+  "What connectors are currently active?" → simple
+  "What is the evaluator threshold?" → simple (config value)
+  "Which LLM provider do we use?" → simple
+  "How does the permission system work?" → medium
+  "Explain the full query pipeline" → complex
+  "What decisions were made about X?" → medium
+  (requires connecting multiple sources, not a single fact)
+  "Why did we migrate from A to B?" → medium
+  (requires comparing rationale across sources)
+
 You must respond with ONLY a JSON object in this exact format:
 {
   "expanded_query": "improved version of the query for better retrieval",

@@ -30,7 +30,7 @@ class BenchmarkResult:
     timestamp: str
     query: str
     complexity_tier: str
-    recall_at_5: float
+    recall_at_5: float | None
     citation_correctness: float
     faithfulness: float
     hallucination_rate: float
@@ -61,10 +61,7 @@ class BenchmarkRunner:
                 relevant_ids.add(int(c[6:]) - 1)  # "chunk_1" → index 0
         retrieved_ids = list(range(len(retrieved_chunks)))
         k = min(5, len(retrieved_chunks))
-        recall = (
-            RetrievalRecall.at_k(retrieved_ids, relevant_ids, k)
-            if relevant_ids else 0.0
-        )
+        recall = RetrievalRecall.at_k(retrieved_ids, relevant_ids, k, answer=answer)
 
         citation_score = CitationCorrectness.score(citations, retrieved_chunks)
         faithfulness = FaithfulnessScore.score(answer, retrieved_chunks)

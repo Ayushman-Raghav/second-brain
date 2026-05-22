@@ -36,13 +36,18 @@ class RetrievalRecall:
         retrieved_ids: Sequence,
         relevant_ids: Sequence,
         k: int,
-    ) -> float:
+        answer: str = "",
+    ) -> float | None:
         """Recall@K — fraction of relevant items found in the top-K retrieved.
 
-        Returns 0.0 when relevant_ids is empty (undefined recall).
+        Returns None when relevant_ids is empty and the answer signals
+        INSUFFICIENT_CONTEXT (recall is undefined/unanswerable in that case).
+        Returns 0.0 when relevant_ids is empty for any other reason.
         """
         relevant_set = set(relevant_ids)
         if not relevant_set:
+            if answer.startswith("INSUFFICIENT_CONTEXT"):
+                return None
             return 0.0
         top_k_set = set(list(retrieved_ids)[:k])
         hits = top_k_set & relevant_set

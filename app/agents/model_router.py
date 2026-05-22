@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 SMALL = "llama-3.1-8b-instant"
-MID = "llama-3.1-70b-versatile"
+MID = "llama-3.3-70b-versatile"
 LARGE = "llama-3.3-70b-versatile"
 
 # Relative cost per token vs LARGE baseline (approximation)

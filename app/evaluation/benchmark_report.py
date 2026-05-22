@@ -42,9 +42,10 @@ def _load(path: str = DEFAULT_BENCHMARK_PATH) -> list[dict]:
 
 
 def _avg(records: list[dict], field: str) -> float:
-    if not records:
+    values = [r.get(field) for r in records if r.get(field) is not None]
+    if not values:
         return 0.0
-    return round(sum(r.get(field, 0.0) for r in records) / len(records), 4)
+    return round(sum(values) / len(values), 4)
 
 
 def build_report(
