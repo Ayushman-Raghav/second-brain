@@ -23,8 +23,9 @@ def route(complexity: str) -> ModelAssignment:
     """Route agents to models based on query complexity.
 
     Planner is always SMALL regardless of complexity.
-    Evaluator for simple tier uses MID: 8B is unreliable at fact-checking
-    dense config/manifest chunks and incorrectly rejects grounded answers.
+    Evaluator for simple and medium tiers uses MID: 8B is unreliable at
+    fact-checking dense technical chunks and incorrectly rejects grounded
+    answers that paraphrase source text.
     """
     c = (complexity or "medium").lower()
 
@@ -39,8 +40,8 @@ def route(complexity: str) -> ModelAssignment:
     else:  # medium or unknown
         c = "medium"
         gen_model = MID
-        eval_model = SMALL
-        reason = "medium — Generator on 70B, Evaluator on 8B instant"
+        eval_model = MID
+        reason = "medium — Planner on 8B instant, Generator/Evaluator on 70B for reliable fact-checking"
 
     routed_cost = _COST[SMALL] + _COST[gen_model] + _COST[eval_model]
     savings_pct = round((_BASELINE_COST - routed_cost) / _BASELINE_COST * 100, 1)
