@@ -1,4 +1,5 @@
 import json
+from collections.abc import AsyncGenerator
 from loguru import logger
 from openai import AsyncOpenAI
 from app.config import settings
@@ -105,3 +106,91 @@ Generate a grounded response using only the context above."""
         }
     logger.info(f"Generator produced response. Confidence: {result.get('confidence')}, Needs retrieval: {result.get('needs_retrieval')}")
     return result
+
+
+async def run_generator_stream(
+    query: str,
+    plan: dict,
+    chunks: list[dict],
+    model: str = "llama-3.3-70b-versatile",
+) -> AsyncGenerator[str, None]:
+    """Stream generator tokens as they arrive, then yield a METADATA sentinel.
+
+    Every non-empty token from the model is yielded verbatim.  After the
+    stream closes, the accumulated text is parsed as JSON and a final
+    "METADATA: {json}" token is yielded so the caller can extract
+    citations, confidence, etc. without a second LLM call.
+    """
+    logger.info(f"Generator stream running. Chunks available: {len(chunks)}")
+
+    token_budget = plan.get("token_budget", 800)
+    if token_budget <= 0:
+        meta = {
+            "response": "INSUFFICIENT_CONTEXT: token budget is zero or negative.",
+            "citations": [],
+            "confidence": 0.0,
+            "needs_retrieval": False,
+            "retrieval_hint": "",
+        }
+        yield f"METADATA: {json.dumps(meta)}"
+        return
+
+    context_text = _format_chunks(chunks)
+    user_message = f"""Query: {query}
+
+Success Criteria: {plan.get('success_criteria', 'Provide a complete and accurate answer.')}
+
+Context Chunks:
+{context_text}
+
+Generate a grounded response using only the context above."""
+
+    client = AsyncOpenAI(
+        api_key=settings.groq_api_key,
+        base_url="https://api.groq.com/openai/v1",
+    )
+
+    accumulated: list[str] = []
+
+    stream = await client.chat.completions.create(
+        model=model,
+        max_tokens=token_budget,
+        messages=[
+            {"role": "system", "content": GENERATOR_SYSTEM_PROMPT},
+            {"role": "user", "content": user_message},
+        ],
+        stream=True,
+    )
+    async for chunk in stream:
+        delta = chunk.choices[0].delta.content
+        if delta:
+            accumulated.append(delta)
+            yield delta
+
+    raw = "".join(accumulated).strip()
+    if raw.startswith("```"):
+        raw = raw.split("```")[1]
+        if raw.startswith("json"):
+            raw = raw[4:]
+
+    try:
+        result = json.loads(raw.strip())
+    except (json.JSONDecodeError, ValueError) as e:
+        logger.warning(f"Generator stream JSON parse failed: {e}. Raw: {raw[:200]}")
+        result = {
+            "response": raw,
+            "citations": [],
+            "confidence": 0.0,
+            "needs_retrieval": True,
+            "retrieval_hint": "Stream response could not be parsed.",
+        }
+
+    meta = {
+        "response": result.get("response", raw),
+        "citations": result.get("citations", []),
+        "confidence": result.get("confidence", 0.0),
+        "needs_retrieval": result.get("needs_retrieval", False),
+        "retrieval_hint": result.get("retrieval_hint", ""),
+    }
+    logger.info(f"Generator stream complete. confidence={meta['confidence']}")
+    yield f"METADATA: {json.dumps(meta)}"

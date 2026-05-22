@@ -1,9 +1,12 @@
+import asyncio
 import hashlib
+import json
 import time
+from collections.abc import AsyncGenerator
 from datetime import datetime, timezone
 from loguru import logger
 from app.agents.planner import run_planner
-from app.agents.generator import run_generator
+from app.agents.generator import run_generator, run_generator_stream
 from app.agents.evaluator import run_evaluator
 from app.agents import model_router
 from app.agents.hot_cache import write_hot_cache
@@ -244,3 +247,139 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
     trace_store.log_trace(query, result)
 
     return result
+
+
+# ── Streaming pipeline ────────────────────────────────────────────────────────
+
+async def _post_stream_eval(
+    query: str,
+    plan: dict,
+    chunks: list[dict],
+    generated: dict,
+    assignment,
+    start_time: float,
+) -> None:
+    """Run evaluator, guardrails, benchmarks, and persistence after streaming ends."""
+    try:
+        evaluation = await run_evaluator(
+            query, plan, chunks, generated, model=assignment.evaluator_model
+        )
+
+        passed = evaluation["verdict"] == "PASS"
+        failure_flag = not passed
+
+        cited = set(generated.get("citations", []))
+        source_provenance = list(dict.fromkeys(
+            chunk["source"]
+            for i, chunk in enumerate(chunks)
+            if f"chunk_{i + 1}" in cited
+        ))
+
+        grounding = evaluation.get("scores", {}).get("grounding", 0.0)
+
+        gate = ConfidenceGate()
+        decay = DecayEngine()
+        guardrails_ts = datetime.now(timezone.utc).isoformat()
+        prototype = {
+            "source_type": SourceType.generated.value,
+            "ingested_at": guardrails_ts,
+        }
+        freshness = decay.freshness_score(prototype)
+        citations = generated.get("citations", [])
+        composite_score = CompositeConfidence(
+            retrieval_score=min(len(chunks) / 6, 1.0) if chunks else 0.0,
+            citation_density=min(len(citations) / max(len(chunks), 1), 1.0),
+            evaluator_score=grounding,
+            freshness_score=freshness,
+            source_agreement=(
+                min(evaluation.get("scores", {}).get("source_coverage", 0) / len(chunks), 1.0)
+                if chunks else 0.0
+            ),
+        ).composite()
+        gate_pass = passed and gate.should_ingest(prototype, composite_score)
+
+        latency_ms = (time.monotonic() - start_time) * 1000
+        bm = run_benchmarks(
+            query=query,
+            response=generated,
+            retrieved_chunks=chunks,
+            latency_ms=latency_ms,
+            complexity=plan.get("complexity", "medium"),
+            source_type=SourceType.generated.value,
+        )
+
+        result = {
+            "answer": generated.get("response", ""),
+            "citations": citations,
+            "confidence": generated.get("confidence", 0),
+            "passed": passed,
+            "failure_flag": failure_flag,
+            "critique": "" if passed else evaluation.get("critique", ""),
+            "source_provenance": source_provenance,
+            "plan": plan,
+            "evaluation": {
+                "verdict": evaluation.get("verdict"),
+                "scores": evaluation.get("scores"),
+                "critique": evaluation.get("critique") if failure_flag else "",
+            },
+            "chunks_used": len(chunks),
+        }
+
+        write_hot_cache(query, result)
+
+        if gate_pass and grounding >= settings.eval_grounding_threshold:
+            _file_answer(query, result["answer"], source_provenance)
+
+        trace_store.log_trace(query, result)
+        logger.info(
+            f"Post-stream eval complete. passed={passed} "
+            f"recall@5={bm.recall_at_5} composite={composite_score}"
+        )
+    except Exception as exc:
+        logger.error(f"Post-stream eval failed: {exc}")
+
+
+async def run_streaming_pipeline(
+    query: str,
+    user_id: str | None = None,
+) -> AsyncGenerator[str, None]:
+    """Streaming variant of run_pipeline.
+
+    Yields raw generator tokens as they arrive, then a METADATA sentinel.
+    Planner, retrieval, evaluator, and persistence run outside the token
+    stream so the client sees output immediately.
+    """
+    logger.info(f"Streaming pipeline started. query={query!r} user_id={user_id!r}")
+    start_time = time.monotonic()
+
+    from app.auth.permissions import get_allowed_chunk_ids
+    allowlist = get_allowed_chunk_ids(user_id)
+
+    plan = await run_planner(query, user_id=user_id)
+    assignment = model_router.route(plan.get("complexity", "medium"))
+    logger.info(
+        f"Stream routing: complexity={assignment.complexity} "
+        f"generator={assignment.generator_model} evaluator={assignment.evaluator_model}"
+    )
+
+    chunks = hybrid_search(
+        query=plan.get("expanded_query", query),
+        top_k=6,
+        allowlist=allowlist,
+    )
+    logger.info(f"Stream: retrieved {len(chunks)} chunks")
+
+    generated: dict = {}
+    async for token in run_generator_stream(
+        query, plan, chunks, model=assignment.generator_model
+    ):
+        if token.startswith("METADATA:"):
+            try:
+                generated = json.loads(token[9:].strip())
+            except (json.JSONDecodeError, ValueError):
+                generated = {}
+        yield token
+
+    asyncio.create_task(
+        _post_stream_eval(query, plan, chunks, generated, assignment, start_time)
+    )

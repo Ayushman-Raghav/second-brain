@@ -1,4 +1,5 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, UploadFile, File, HTTPException, Query
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from pathlib import Path
 import shutil
@@ -21,7 +22,7 @@ from app.ingestion.manifest import (
     purge_stale_entries,
 )
 from app.retrieval.searcher import hybrid_search, update_bm25_corpus, clear_bm25_corpus
-from app.agents.orchestrator import run_pipeline
+from app.agents.orchestrator import run_pipeline, run_streaming_pipeline
 
 router = APIRouter()
 
@@ -165,6 +166,31 @@ async def search(body: SearchRequest):
         use_bm25=body.use_bm25,
     )
     return {"query": body.query, "results": results, "total": len(results)}
+
+
+@router.get("/ask/stream", tags=["Agents"])
+async def ask_stream(
+    query: str = Query(..., description="The question to ask"),
+    user_id: str | None = Query(default=None),
+):
+    """Stream generator tokens via Server-Sent Events.
+
+    Planner and retrieval run first (non-streaming), then tokens from the
+    generator are forwarded as SSE data events.  A METADATA event carries
+    citations/confidence when the stream closes.  The evaluator runs in the
+    background after the final [DONE] event so the client is not blocked.
+
+    Compatible with browser EventSource and curl -N.
+    """
+    if not query.strip():
+        raise HTTPException(status_code=400, detail="Query cannot be empty")
+
+    async def event_stream():
+        async for token in run_streaming_pipeline(query, user_id=user_id):
+            yield f"data: {token}\n\n"
+        yield "data: [DONE]\n\n"
+
+    return StreamingResponse(event_stream(), media_type="text/event-stream")
 
 
 @router.post("/ask", tags=["Agents"])
