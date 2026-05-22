@@ -1,6 +1,8 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from app.config import settings
+
 router = APIRouter(prefix="/connectors", tags=["Connectors"])
 
 
@@ -103,3 +105,88 @@ def notion_resync_members(body: NotionResyncMembersRequest = NotionResyncMembers
         return {"status": "ok", "members_fetched": len(members)}
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Notion API error: {exc}")
+
+
+# ── GitHub connector ──────────────────────────────────────────────────────────
+
+class GitHubSyncRequest(BaseModel):
+    repos: list[str] | None = None
+    days_back: int = 90
+    max_prs: int = 100
+
+
+@router.post("/github/sync")
+def github_sync(body: GitHubSyncRequest = GitHubSyncRequest()):
+    """Ingest README, merged PRs, and recent commits from GitHub repositories.
+
+    Chunks are embedded and stored directly in turbovec (no raw files written).
+    Only runs if GITHUB_TOKEN is configured.  Repos default to GITHUB_REPOS
+    from settings but can be overridden per-call via the request body.
+    """
+    if not settings.github_token:
+        raise HTTPException(
+            status_code=400,
+            detail="GITHUB_TOKEN is not configured. Set it in .env or environment.",
+        )
+
+    repos = body.repos or settings.github_repos
+    if not repos:
+        raise HTTPException(
+            status_code=400,
+            detail="No repos specified. Pass repos in the request body or set GITHUB_REPOS.",
+        )
+
+    try:
+        from app.ingestion.github_connector import ingest as github_ingest
+    except ImportError as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+    try:
+        gh_chunks = github_ingest({
+            "github_token": settings.github_token,
+            "repos": repos,
+            "days_back": body.days_back,
+            "max_prs": body.max_prs,
+        })
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"GitHub API error: {exc}")
+
+    if not gh_chunks:
+        return {"status": "ok", "chunks_stored": 0, "repos": repos}
+
+    from app.ingestion.chunker import chunk_text
+    from app.ingestion.embedder import embed_texts
+    from app.ingestion.file_connector import stable_chunk_id
+    from app.db.turbovec_store import upsert_chunks, delete_by_source
+    from app.retrieval.searcher import update_bm25_corpus
+
+    all_sub: list[dict] = []
+    for gh in gh_chunks:
+        for sc in chunk_text(gh["content"], gh["source"]):
+            sc["source_type"] = gh["source_type"]
+            sc["members"] = gh["members"]
+            sc["github_meta"] = gh["metadata"]
+            all_sub.append(sc)
+
+    vectors = embed_texts([c["text"] for c in all_sub])
+
+    seen_sources: set[str] = set()
+    for i, chunk in enumerate(all_sub):
+        if chunk["source"] not in seen_sources:
+            delete_by_source(chunk["source"])
+            seen_sources.add(chunk["source"])
+        chunk["id"] = stable_chunk_id(chunk["source"], chunk["chunk_index"])
+        chunk["vector"] = vectors[i]
+
+    stored = upsert_chunks(all_sub)
+    update_bm25_corpus([
+        {
+            "text": c["text"],
+            "source": c["source"],
+            "chunk_index": c["chunk_index"],
+            "source_type": c["source_type"],
+        }
+        for c in all_sub
+    ])
+
+    return {"status": "ok", "chunks_stored": stored, "repos": repos}

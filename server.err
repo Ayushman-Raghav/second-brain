@@ -1,0 +1,1568 @@
+INFO:     Started server process [16972]
+INFO:     Waiting for application startup.
+2026-05-22 07:47:28.142 | INFO     | app.main:lifespan:17 - Starting Second Brain
+2026-05-22 07:47:28.367 | INFO     | app.db.turbovec_store:_load_payload:34 - Loaded payload store: 22 entries, 12 sources
+2026-05-22 07:47:28.367 | INFO     | app.db.turbovec_store:get_index:49 - Loaded index from indices\main.tvim
+2026-05-22 07:47:28.367 | INFO     | app.main:lifespan:20 - Turbovec index ready
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-05-22 07:48:03.365 | INFO     | app.ingestion.file_connector:scan_directory:111 - Found 4 supported files in ./data/sample_docs
+2026-05-22 07:48:03.409 | INFO     | app.api.routes:_ingest_file:68 - Skipping 'data-model.md': unchanged since last ingest
+2026-05-22 07:48:03.431 | INFO     | app.api.routes:_ingest_file:68 - Skipping 'plan.md': unchanged since last ingest
+2026-05-22 07:48:03.447 | INFO     | app.api.routes:_ingest_file:68 - Skipping 'spec.md': unchanged since last ingest
+2026-05-22 07:48:03.464 | INFO     | app.api.routes:_ingest_file:68 - Skipping 'vector-store.md': unchanged since last ingest
+2026-05-22 07:48:03.464 | DEBUG    | app.ingestion.manifest:save_manifest:37 - Manifest saved: 8 entries
+2026-05-22 07:48:30.597 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: What is the auth system we use? user_id='benchmark_user'
+2026-05-22 07:48:30.601 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:48:30.601 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: What is the auth system we use? user_id='benchmark_user'
+2026-05-22 07:48:33.167 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-56900820-efcf-4e16-a793-c460e56dfca4', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "auth system used in context",\n  "search_terms": ["auth system"],\n  "success_criteria": "identification of the auth system used by the organization or application",\n  "token_budget": 600,\n  "complexity": "simple"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432510, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_03e8423237', usage=CompletionUsage(completion_tokens=58, prompt_tokens=243, total_tokens=301, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.024935725, prompt_time=0.016153306, completion_time=0.095676839, total_time=0.111830145), usage_breakdown=None, x_groq={'id': 'req_01ks772n56fxzrgwdm0wewk0ev', 'seed': 1343310864})
+2026-05-22 07:48:33.167 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'auth system used in context', 'search_terms': ['auth system'], 'success_criteria': 'identification of the auth system used by the organization or application', 'token_budget': 600, 'complexity': 'simple'}
+2026-05-22 07:48:33.167 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=simple | generator=llama-3.1-8b-instant | evaluator=llama-3.1-8b-instant | estimated_savings=90.0% | reason=simple — all agents on 8B instant
+2026-05-22 07:48:33.176 | INFO     | app.ingestion.embedder:get_model:9 - Loading embedding model: all-MiniLM-L6-v2
+2026-05-22 07:48:35.609 | INFO     | app.ingestion.embedder:get_model:11 - Embedding model loaded
+2026-05-22 07:48:35.843 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:48:35.843 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:48:35.843 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:48:36.824 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.4, Needs retrieval: True
+2026-05-22 07:48:36.831 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+2026-05-22 07:48:37.547 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.5, 'source_coverage': 0, 'rbac_compliance': True, 'hallucination': 0.0} | Failures: ['grounding 0.50 < 0.6', 'source_coverage 0 < 1', 'hallucination 0.00 < 0.5']
+2026-05-22 07:48:37.549 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 1. Critique: The response correctly identifies RBAC as the relevant concept related to auth system, but fails to provide concrete information about the auth system used. It introduces the fact that the Evaluator checks permitted_scopes post-generation, which is not present in the context.
+2026-05-22 07:48:37.549 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 2/3
+2026-05-22 07:48:37.549 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:48:44.815 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.9, Needs retrieval: False
+2026-05-22 07:48:44.815 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+2026-05-22 07:48:53.729 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.5, 'source_coverage': 2, 'rbac_compliance': True, 'hallucination': 0.0} | Failures: ['grounding 0.50 < 0.6', 'hallucination 0.00 < 0.5']
+2026-05-22 07:48:53.735 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 2. Critique: The response correctly cites two chunks but fails to utilize the information in 'chunk_6' which mentions 'Secure Single Onboard' (SSO), which aligns with the auth system. The auth system mentioned in the prompt is not explicitly identified but the response correctly mentions 'Role-Based Access Control' enforced by 'turbovec', which aligns with possible auth systems.
+2026-05-22 07:48:53.735 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 3/3
+2026-05-22 07:48:53.735 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:49:16.968 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.9, Needs retrieval: False
+2026-05-22 07:49:16.968 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+2026-05-22 07:49:31.816 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.4, 'source_coverage': 3, 'rbac_compliance': True, 'hallucination': 0.6} | Failures: ['grounding 0.40 < 0.6']
+2026-05-22 07:49:31.816 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 3. Critique: Incorrect interpretation of 'turbovec' as the authentication system used by the organization or application. Only 'SSO' is correctly identified among multiple sources.
+2026-05-22 07:49:31.816 | WARNING  | app.agents.orchestrator:run_pipeline:137 - Max retries reached. Returning best attempt.
+2026-05-22 07:49:31.816 | INFO     | app.agents.orchestrator:run_pipeline:173 - Guardrails: composite=0.67 gate=reject freshness=1.0 source_type=generated
+2026-05-22 07:49:31.823 | INFO     | app.evaluation.benchmark_runner:run:86 - Benchmark: recall@5=0.6667 citation=1.0 faithfulness=0.7234 hallucination=0.3596 latency=61219ms complexity=simple
+2026-05-22 07:49:31.823 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'model_routing', 'attempt': 0, 'timestamp': '2026-05-22T06:48:33.176054+00:00', 'tokens_used': 0, 'result': 'complexity:simple generator:llama-3.1-8b-instant evaluator:llama-3.1-8b-instant', 'critique': 'estimated_savings:90.0% reason:simple — all agents on 8B instant'}}
+2026-05-22 07:49:31.823 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'generation', 'attempt': 1, 'timestamp': '2026-05-22T06:48:36.831608+00:00', 'tokens_used': 0, 'result': 'confidence:0.4', 'critique': ''}}
+2026-05-22 07:49:31.823 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'evaluation', 'attempt': 1, 'timestamp': '2026-05-22T06:48:37.549239+00:00', 'tokens_used': 0, 'result': 'FAIL', 'critique': 'The response correctly identifies RBAC as the relevant concept related to auth system, but fails to provide concrete information about the auth system used. It introduces the fact that the Evaluator checks permitted_scopes post-generation, which is not present in the context.'}}
+2026-05-22 07:49:31.831 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'retry', 'attempt': 1, 'timestamp': '2026-05-22T06:48:37.549239+00:00', 'tokens_used': 0, 'result': 'retry', 'critique': 'The response correctly identifies RBAC as the relevant concept related to auth system, but fails to provide concrete information about the auth system used. It introduces the fact that the Evaluator checks permitted_scopes post-generation, which is not present in the context.'}}
+2026-05-22 07:49:31.831 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'generation', 'attempt': 2, 'timestamp': '2026-05-22T06:48:44.815575+00:00', 'tokens_used': 0, 'result': 'confidence:0.9', 'critique': ''}}
+2026-05-22 07:49:31.831 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'evaluation', 'attempt': 2, 'timestamp': '2026-05-22T06:48:53.729621+00:00', 'tokens_used': 0, 'result': 'FAIL', 'critique': "The response correctly cites two chunks but fails to utilize the information in 'chunk_6' which mentions 'Secure Single Onboard' (SSO), which aligns with the auth system. The auth system mentioned in the prompt is not explicitly identified but the response correctly mentions 'Role-Based Access Control' enforced by 'turbovec', which aligns with possible auth systems."}}
+2026-05-22 07:49:31.831 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'retry', 'attempt': 2, 'timestamp': '2026-05-22T06:48:53.735692+00:00', 'tokens_used': 0, 'result': 'retry', 'critique': "The response correctly cites two chunks but fails to utilize the information in 'chunk_6' which mentions 'Secure Single Onboard' (SSO), which aligns with the auth system. The auth system mentioned in the prompt is not explicitly identified but the response correctly mentions 'Role-Based Access Control' enforced by 'turbovec', which aligns with possible auth systems."}}
+2026-05-22 07:49:31.831 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'generation', 'attempt': 3, 'timestamp': '2026-05-22T06:49:16.968937+00:00', 'tokens_used': 0, 'result': 'confidence:0.9', 'critique': ''}}
+2026-05-22 07:49:31.831 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'evaluation', 'attempt': 3, 'timestamp': '2026-05-22T06:49:31.816332+00:00', 'tokens_used': 0, 'result': 'FAIL', 'critique': "Incorrect interpretation of 'turbovec' as the authentication system used by the organization or application. Only 'SSO' is correctly identified among multiple sources."}}
+2026-05-22 07:49:31.831 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'guardrails', 'attempt': 3, 'timestamp': '2026-05-22T06:49:31.816332+00:00', 'tokens_used': 0, 'result': 'gate:reject composite:0.67', 'critique': 'freshness:1.0 source_type:generated'}}
+2026-05-22 07:49:31.831 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'benchmark', 'attempt': 3, 'timestamp': '2026-05-22T06:49:31.823847+00:00', 'tokens_used': 0, 'result': 'recall@5:0.6667 faithfulness:0.7234 hallucination:0.3596 citation:1.0', 'critique': 'latency:61219ms complexity:simple'}}
+2026-05-22 07:49:31.831 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'outcome', 'attempt': 3, 'timestamp': '2026-05-22T06:49:31.823847+00:00', 'tokens_used': 0, 'result': 'exhausted', 'critique': "Incorrect interpretation of 'turbovec' as the authentication system used by the organization or application. Only 'SSO' is correctly identified among multiple sources."}}
+2026-05-22 07:49:31.831 | DEBUG    | app.agents.hot_cache:write_hot_cache:45 - Hot cache written to indices\hot.md
+2026-05-22 07:49:31.869 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: Who owns the ingestion pipeline? user_id='benchmark_user'
+2026-05-22 07:49:31.869 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:49:31.870 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: Who owns the ingestion pipeline? user_id='benchmark_user'
+2026-05-22 07:49:34.455 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-d27c2ad0-7338-4e18-a75f-a817d103d494', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "ownership of ingestion pipeline",\n  "search_terms": ["ingestion pipeline", "ownership"],\n  "success_criteria": "identification of pipeline owner or responsible team or individual",\n  "token_budget": 600,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432572, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_6a1eabf260', usage=CompletionUsage(completion_tokens=59, prompt_tokens=419, total_tokens=478, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.017881047, prompt_time=0.024774129, completion_time=0.084670681, total_time=0.10944481), usage_breakdown=None, x_groq={'id': 'req_01ks774h4be7b9xdnr359y2jkb', 'seed': 158344666})
+2026-05-22 07:49:34.455 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'ownership of ingestion pipeline', 'search_terms': ['ingestion pipeline', 'ownership'], 'success_criteria': 'identification of pipeline owner or responsible team or individual', 'token_budget': 600, 'complexity': 'medium'}
+2026-05-22 07:49:34.455 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:49:34.502 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:49:34.502 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:49:34.502 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:49:35.207 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: What vector database are we using? user_id='benchmark_user'
+2026-05-22 07:49:35.215 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:49:35.215 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: What vector database are we using? user_id='benchmark_user'
+2026-05-22 07:49:39.801 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-592ada16-559e-4c4a-8b73-d3a7a198aab6', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "vector database used in system architecture",\n  "search_terms": [\n    "vector database",\n    "system architecture",\n    "turbovec",\n    "SIMD search kernel",\n    "Large Language Model",\n    "SSO"\n  ],\n  "success_criteria": "identify and describe vector database used in the system",\n  "token_budget": 700,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432577, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_03e8423237', usage=CompletionUsage(completion_tokens=90, prompt_tokens=420, total_tokens=510, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.018309246, prompt_time=0.027963024, completion_time=0.126220146, total_time=0.15418317), usage_breakdown=None, x_groq={'id': 'req_01ks774pa4fvkt5bpgz0cb5xtf', 'seed': 1833812693})
+2026-05-22 07:49:39.801 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'vector database used in system architecture', 'search_terms': ['vector database', 'system architecture', 'turbovec', 'SIMD search kernel', 'Large Language Model', 'SSO'], 'success_criteria': 'identify and describe vector database used in the system', 'token_budget': 700, 'complexity': 'medium'}
+2026-05-22 07:49:39.801 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:49:39.832 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:49:39.833 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:49:39.833 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:49:40.267 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: What is the chunk size configured? user_id='benchmark_user'
+2026-05-22 07:49:40.267 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:49:40.267 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: What is the chunk size configured? user_id='benchmark_user'
+2026-05-22 07:49:49.020 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-87fd614f-eff6-4d99-a7e1-2ec268d6d0d3', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "chunk size configuration of the simd search engine",\n  "search_terms": ["chunk", "size", "configuration", "simd", "search", "engine"],\n  "success_criteria": "answer must contain chunk size value used by simd search engine",\n  "token_budget": 700,\n  "complexity": "simple"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432586, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_03e8423237', usage=CompletionUsage(completion_tokens=75, prompt_tokens=420, total_tokens=495, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.01967659, prompt_time=0.031990292, completion_time=0.12040473, total_time=0.152395022), usage_breakdown=None, x_groq={'id': 'req_01ks774z7gfwdard6mxhasfzrv', 'seed': 1591869409})
+2026-05-22 07:49:49.023 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'chunk size configuration of the simd search engine', 'search_terms': ['chunk', 'size', 'configuration', 'simd', 'search', 'engine'], 'success_criteria': 'answer must contain chunk size value used by simd search engine', 'token_budget': 700, 'complexity': 'simple'}
+2026-05-22 07:49:49.023 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=simple | generator=llama-3.1-8b-instant | evaluator=llama-3.1-8b-instant | estimated_savings=90.0% | reason=simple — all agents on 8B instant
+2026-05-22 07:49:49.120 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:49:49.120 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:49:49.127 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:50:02.947 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.85, Needs retrieval: True
+2026-05-22 07:50:02.947 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+2026-05-22 07:50:11.957 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.0, 'source_coverage': 1, 'rbac_compliance': True, 'hallucination': 0.0} | Failures: ['grounding 0.00 < 0.6', 'hallucination 0.00 < 0.5']
+2026-05-22 07:50:11.961 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 1. Critique: None of the claims in the generated response are directly traceable to the provided context. Instead, the generator made an inference that may or may not be accurate.
+2026-05-22 07:50:11.963 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 2/3
+2026-05-22 07:50:11.964 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:50:29.773 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.95, Needs retrieval: False
+2026-05-22 07:50:29.773 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+2026-05-22 07:50:38.581 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.0, 'source_coverage': 2, 'rbac_compliance': True, 'hallucination': 0.0} | Failures: ['grounding 0.00 < 0.6', 'hallucination 0.00 < 0.5']
+2026-05-22 07:50:38.581 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 2. Critique: The generated response does not directly mention the chunk size value used by the simd search engine. The mention of chunk size in the provided chunks is about how chunks are stored, not the size of the chunks.
+2026-05-22 07:50:38.587 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 3/3
+2026-05-22 07:50:38.589 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:50:56.702 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.85, Needs retrieval: False
+2026-05-22 07:50:56.702 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+2026-05-22 07:51:05.815 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.3, 'source_coverage': 3, 'rbac_compliance': True, 'hallucination': 0.5} | Failures: ['grounding 0.30 < 0.6']
+2026-05-22 07:51:05.815 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 3. Critique: The generator does not directly answer the question about chunk size. It partially addresses it, saying the number of dimensions is 384, but does not directly cite any chunk providing the actual chunk size value. Chunks [chunk_3] is not relevant, and [chunk_5] does not mention chunk size. [chunk_6] has relevant context about turbovec, but the generator invents the information about 'specific amount of bytes each chunk takes up,' and it is not present in any provided chunk.
+2026-05-22 07:51:05.815 | WARNING  | app.agents.orchestrator:run_pipeline:137 - Max retries reached. Returning best attempt.
+2026-05-22 07:51:05.815 | INFO     | app.agents.orchestrator:run_pipeline:173 - Guardrails: composite=0.64 gate=reject freshness=1.0 source_type=generated
+2026-05-22 07:51:05.829 | INFO     | app.evaluation.benchmark_runner:run:86 - Benchmark: recall@5=0.6667 citation=1.0 faithfulness=0.4231 hallucination=0.75 latency=85563ms complexity=simple
+2026-05-22 07:51:05.830 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'model_routing', 'attempt': 0, 'timestamp': '2026-05-22T06:49:49.023046+00:00', 'tokens_used': 0, 'result': 'complexity:simple generator:llama-3.1-8b-instant evaluator:llama-3.1-8b-instant', 'critique': 'estimated_savings:90.0% reason:simple — all agents on 8B instant'}}
+2026-05-22 07:51:05.830 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'generation', 'attempt': 1, 'timestamp': '2026-05-22T06:50:02.947545+00:00', 'tokens_used': 0, 'result': 'confidence:0.85', 'critique': ''}}
+2026-05-22 07:51:05.830 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'evaluation', 'attempt': 1, 'timestamp': '2026-05-22T06:50:11.961534+00:00', 'tokens_used': 0, 'result': 'FAIL', 'critique': 'None of the claims in the generated response are directly traceable to the provided context. Instead, the generator made an inference that may or may not be accurate.'}}
+2026-05-22 07:51:05.830 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'retry', 'attempt': 1, 'timestamp': '2026-05-22T06:50:11.963456+00:00', 'tokens_used': 0, 'result': 'retry', 'critique': 'None of the claims in the generated response are directly traceable to the provided context. Instead, the generator made an inference that may or may not be accurate.'}}
+2026-05-22 07:51:05.830 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'generation', 'attempt': 2, 'timestamp': '2026-05-22T06:50:29.773262+00:00', 'tokens_used': 0, 'result': 'confidence:0.95', 'critique': ''}}
+2026-05-22 07:51:05.830 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'evaluation', 'attempt': 2, 'timestamp': '2026-05-22T06:50:38.581163+00:00', 'tokens_used': 0, 'result': 'FAIL', 'critique': 'The generated response does not directly mention the chunk size value used by the simd search engine. The mention of chunk size in the provided chunks is about how chunks are stored, not the size of the chunks.'}}
+2026-05-22 07:51:05.830 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'retry', 'attempt': 2, 'timestamp': '2026-05-22T06:50:38.587372+00:00', 'tokens_used': 0, 'result': 'retry', 'critique': 'The generated response does not directly mention the chunk size value used by the simd search engine. The mention of chunk size in the provided chunks is about how chunks are stored, not the size of the chunks.'}}
+2026-05-22 07:51:05.837 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'generation', 'attempt': 3, 'timestamp': '2026-05-22T06:50:56.702118+00:00', 'tokens_used': 0, 'result': 'confidence:0.85', 'critique': ''}}
+2026-05-22 07:51:05.837 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'evaluation', 'attempt': 3, 'timestamp': '2026-05-22T06:51:05.815597+00:00', 'tokens_used': 0, 'result': 'FAIL', 'critique': "The generator does not directly answer the question about chunk size. It partially addresses it, saying the number of dimensions is 384, but does not directly cite any chunk providing the actual chunk size value. Chunks [chunk_3] is not relevant, and [chunk_5] does not mention chunk size. [chunk_6] has relevant context about turbovec, but the generator invents the information about 'specific amount of bytes each chunk takes up,' and it is not present in any provided chunk."}}
+2026-05-22 07:51:05.837 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'guardrails', 'attempt': 3, 'timestamp': '2026-05-22T06:51:05.815597+00:00', 'tokens_used': 0, 'result': 'gate:reject composite:0.64', 'critique': 'freshness:1.0 source_type:generated'}}
+2026-05-22 07:51:05.837 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'benchmark', 'attempt': 3, 'timestamp': '2026-05-22T06:51:05.830705+00:00', 'tokens_used': 0, 'result': 'recall@5:0.6667 faithfulness:0.4231 hallucination:0.75 citation:1.0', 'critique': 'latency:85563ms complexity:simple'}}
+2026-05-22 07:51:05.837 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'outcome', 'attempt': 3, 'timestamp': '2026-05-22T06:51:05.830705+00:00', 'tokens_used': 0, 'result': 'exhausted', 'critique': "The generator does not directly answer the question about chunk size. It partially addresses it, saying the number of dimensions is 384, but does not directly cite any chunk providing the actual chunk size value. Chunks [chunk_3] is not relevant, and [chunk_5] does not mention chunk size. [chunk_6] has relevant context about turbovec, but the generator invents the information about 'specific amount of bytes each chunk takes up,' and it is not present in any provided chunk."}}
+2026-05-22 07:51:05.837 | DEBUG    | app.agents.hot_cache:write_hot_cache:45 - Hot cache written to indices\hot.md
+2026-05-22 07:51:05.853 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: Which LLM provider do we use? user_id='benchmark_user'
+2026-05-22 07:51:05.853 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:51:05.853 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: Which LLM provider do we use? user_id='benchmark_user'
+2026-05-22 07:51:10.732 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-3306fcb9-965e-4e69-a793-68d287e48899', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "LLM provider currently being used for MiniLM-L6-v2 embeddings",\n  "search_terms": [\n    "LLM",\n    "provider",\n    "currently",\n    "used",\n    "MiniLM-L6-v2",\n    "embeddings"\n  ],\n  "success_criteria": "the name or description of the LLM provider",\n  "token_budget": 1000,\n  "complexity": "simple"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432668, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_d9492c3c54', usage=CompletionUsage(completion_tokens=96, prompt_tokens=332, total_tokens=428, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.045150058, prompt_time=0.064770591, completion_time=0.215443942, total_time=0.280214533), usage_breakdown=None, x_groq={'id': 'req_01ks777ewne7bv4e2x8k359e9t', 'seed': 1677909351})
+2026-05-22 07:51:10.732 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'LLM provider currently being used for MiniLM-L6-v2 embeddings', 'search_terms': ['LLM', 'provider', 'currently', 'used', 'MiniLM-L6-v2', 'embeddings'], 'success_criteria': 'the name or description of the LLM provider', 'token_budget': 1000, 'complexity': 'simple'}
+2026-05-22 07:51:10.732 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=simple | generator=llama-3.1-8b-instant | evaluator=llama-3.1-8b-instant | estimated_savings=90.0% | reason=simple — all agents on 8B instant
+2026-05-22 07:51:10.780 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:51:10.780 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:51:10.782 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:51:28.656 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.85, Needs retrieval: False
+2026-05-22 07:51:28.656 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+2026-05-22 07:51:37.564 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.25, 'source_coverage': 1, 'rbac_compliance': True, 'hallucination': 0.35} | Failures: ['grounding 0.25 < 0.6', 'hallucination 0.35 < 0.5']
+2026-05-22 07:51:37.564 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 1. Critique: The generated response is partially grounded in provided text, but introduces the LLM model name as `Groq` which is not found in the chunks. It also mentions `llama-3.3-70b-versatile` which seems to be an external model not provided. Furthermore, the claim of better performance and security seems to be an interpretation of the provided chunks.
+2026-05-22 07:51:37.564 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 2/3
+2026-05-22 07:51:37.564 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:51:57.636 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.9, Needs retrieval: False
+2026-05-22 07:51:57.636 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+2026-05-22 07:52:06.546 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.25, 'source_coverage': 3, 'rbac_compliance': True, 'hallucination': 0.25} | Failures: ['grounding 0.25 < 0.6', 'hallucination 0.25 < 0.5']
+2026-05-22 07:52:06.555 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 2. Critique: Some claims have limited grounding, and only two of three cited chunks actually contain the described information. The other chunk was misreferenced. Additionally, some information in the generated response does not exist in the cited chunks.
+2026-05-22 07:52:06.555 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 3/3
+2026-05-22 07:52:06.555 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:52:24.464 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.9, Needs retrieval: False
+2026-05-22 07:52:24.464 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+2026-05-22 07:52:34.297 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.5, 'source_coverage': 2, 'rbac_compliance': True, 'hallucination': 0.33} | Failures: ['grounding 0.50 < 0.6', 'hallucination 0.33 < 0.5']
+2026-05-22 07:52:34.297 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 3. Critique: Grounding is partial because it misinterprets dimensions, the chunk_3 is about 'the platform uses turbovec as its vector store.' It does not contain dimensions or embeddings. The response also adds new information not present in the available chunks, specifically about chunk_2 being about the data model.
+2026-05-22 07:52:34.297 | WARNING  | app.agents.orchestrator:run_pipeline:137 - Max retries reached. Returning best attempt.
+2026-05-22 07:52:34.305 | INFO     | app.agents.orchestrator:run_pipeline:173 - Guardrails: composite=0.65 gate=reject freshness=1.0 source_type=generated
+2026-05-22 07:52:34.305 | INFO     | app.evaluation.benchmark_runner:run:86 - Benchmark: recall@5=1.0 citation=1.0 faithfulness=0.92 hallucination=0.104 latency=88453ms complexity=simple
+2026-05-22 07:52:34.305 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'model_routing', 'attempt': 0, 'timestamp': '2026-05-22T06:51:10.732447+00:00', 'tokens_used': 0, 'result': 'complexity:simple generator:llama-3.1-8b-instant evaluator:llama-3.1-8b-instant', 'critique': 'estimated_savings:90.0% reason:simple — all agents on 8B instant'}}
+2026-05-22 07:52:34.305 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'generation', 'attempt': 1, 'timestamp': '2026-05-22T06:51:28.656461+00:00', 'tokens_used': 0, 'result': 'confidence:0.85', 'critique': ''}}
+2026-05-22 07:52:34.313 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'evaluation', 'attempt': 1, 'timestamp': '2026-05-22T06:51:37.564917+00:00', 'tokens_used': 0, 'result': 'FAIL', 'critique': 'The generated response is partially grounded in provided text, but introduces the LLM model name as `Groq` which is not found in the chunks. It also mentions `llama-3.3-70b-versatile` which seems to be an external model not provided. Furthermore, the claim of better performance and security seems to be an interpretation of the provided chunks.'}}
+2026-05-22 07:52:34.313 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'retry', 'attempt': 1, 'timestamp': '2026-05-22T06:51:37.564917+00:00', 'tokens_used': 0, 'result': 'retry', 'critique': 'The generated response is partially grounded in provided text, but introduces the LLM model name as `Groq` which is not found in the chunks. It also mentions `llama-3.3-70b-versatile` which seems to be an external model not provided. Furthermore, the claim of better performance and security seems to be an interpretation of the provided chunks.'}}
+2026-05-22 07:52:34.315 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'generation', 'attempt': 2, 'timestamp': '2026-05-22T06:51:57.636601+00:00', 'tokens_used': 0, 'result': 'confidence:0.9', 'critique': ''}}
+2026-05-22 07:52:34.316 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'evaluation', 'attempt': 2, 'timestamp': '2026-05-22T06:52:06.555364+00:00', 'tokens_used': 0, 'result': 'FAIL', 'critique': 'Some claims have limited grounding, and only two of three cited chunks actually contain the described information. The other chunk was misreferenced. Additionally, some information in the generated response does not exist in the cited chunks.'}}
+2026-05-22 07:52:34.316 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'retry', 'attempt': 2, 'timestamp': '2026-05-22T06:52:06.555364+00:00', 'tokens_used': 0, 'result': 'retry', 'critique': 'Some claims have limited grounding, and only two of three cited chunks actually contain the described information. The other chunk was misreferenced. Additionally, some information in the generated response does not exist in the cited chunks.'}}
+2026-05-22 07:52:34.316 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'generation', 'attempt': 3, 'timestamp': '2026-05-22T06:52:24.464520+00:00', 'tokens_used': 0, 'result': 'confidence:0.9', 'critique': ''}}
+2026-05-22 07:52:34.316 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'evaluation', 'attempt': 3, 'timestamp': '2026-05-22T06:52:34.297580+00:00', 'tokens_used': 0, 'result': 'FAIL', 'critique': "Grounding is partial because it misinterprets dimensions, the chunk_3 is about 'the platform uses turbovec as its vector store.' It does not contain dimensions or embeddings. The response also adds new information not present in the available chunks, specifically about chunk_2 being about the data model."}}
+2026-05-22 07:52:34.322 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'guardrails', 'attempt': 3, 'timestamp': '2026-05-22T06:52:34.305612+00:00', 'tokens_used': 0, 'result': 'gate:reject composite:0.65', 'critique': 'freshness:1.0 source_type:generated'}}
+2026-05-22 07:52:34.322 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'benchmark', 'attempt': 3, 'timestamp': '2026-05-22T06:52:34.305612+00:00', 'tokens_used': 0, 'result': 'recall@5:1.0 faithfulness:0.92 hallucination:0.104 citation:1.0', 'critique': 'latency:88453ms complexity:simple'}}
+2026-05-22 07:52:34.325 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'outcome', 'attempt': 3, 'timestamp': '2026-05-22T06:52:34.305612+00:00', 'tokens_used': 0, 'result': 'exhausted', 'critique': "Grounding is partial because it misinterprets dimensions, the chunk_3 is about 'the platform uses turbovec as its vector store.' It does not contain dimensions or embeddings. The response also adds new information not present in the available chunks, specifically about chunk_2 being about the data model."}}
+2026-05-22 07:52:34.325 | DEBUG    | app.agents.hot_cache:write_hot_cache:45 - Hot cache written to indices\hot.md
+2026-05-22 07:52:34.341 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: What connectors are currently active? user_id='benchmark_user'
+2026-05-22 07:52:34.341 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:52:34.341 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: What connectors are currently active? user_id='benchmark_user'
+2026-05-22 07:52:37.984 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-bc51183a-d9cb-484b-9194-02c4bb41e1ff', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "active LLM providers, currently deployed connectors",\n  "search_terms": ["connectors", "active", "currently"],\n  "success_criteria": "list of currently active connectors, preferably with status or deployment details",\n  "token_budget": 700,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432755, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_03e8423237', usage=CompletionUsage(completion_tokens=68, prompt_tokens=317, total_tokens=385, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.018152983, prompt_time=0.017745492, completion_time=0.110860388, total_time=0.12860588), usage_breakdown=None, x_groq={'id': 'req_01ks77a4a1eyf89k796c52bzav', 'seed': 1803626708})
+2026-05-22 07:52:37.993 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'active LLM providers, currently deployed connectors', 'search_terms': ['connectors', 'active', 'currently'], 'success_criteria': 'list of currently active connectors, preferably with status or deployment details', 'token_budget': 700, 'complexity': 'medium'}
+2026-05-22 07:52:37.993 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:52:38.049 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:52:38.049 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:52:38.049 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:52:40.532 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: What is the evaluator threshold? user_id='benchmark_user'
+2026-05-22 07:52:40.532 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:52:40.532 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: What is the evaluator threshold? user_id='benchmark_user'
+2026-05-22 07:52:42.174 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-2c2a520f-25c4-40d9-a5c9-5aa19e71a5b9', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "Evaluator threshold definition and usage in the search pipeline",\n  "search_terms": ["evaluator", "threshold"],\n  "success_criteria": "a complete answer must specify or describe the evaluator threshold, including any relevant context or configuration",\n  "token_budget": 700,\n  "complexity": "simple"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432759, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_6a1eabf260', usage=CompletionUsage(completion_tokens=71, prompt_tokens=317, total_tokens=388, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.019551286, prompt_time=0.018585468, completion_time=0.131703942, total_time=0.15028941), usage_breakdown=None, x_groq={'id': 'req_01ks77a8dbenxvtn4p0vam7yv6', 'seed': 1951696709})
+2026-05-22 07:52:42.182 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'Evaluator threshold definition and usage in the search pipeline', 'search_terms': ['evaluator', 'threshold'], 'success_criteria': 'a complete answer must specify or describe the evaluator threshold, including any relevant context or configuration', 'token_budget': 700, 'complexity': 'simple'}
+2026-05-22 07:52:42.182 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=simple | generator=llama-3.1-8b-instant | evaluator=llama-3.1-8b-instant | estimated_savings=90.0% | reason=simple — all agents on 8B instant
+2026-05-22 07:52:42.206 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:52:42.206 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:52:42.206 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:53:26.126 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.9, Needs retrieval: False
+2026-05-22 07:53:26.129 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+2026-05-22 07:53:35.018 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.0, 'source_coverage': 0, 'rbac_compliance': True, 'hallucination': 0.0} | Failures: ['grounding 0.00 < 0.6', 'source_coverage 0 < 1', 'hallucination 0.00 < 0.5']
+2026-05-22 07:53:35.018 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 1. Critique: The response contains invented facts not present in any chunk. The claim about config.py and .env file is not grounded. No sources in chunks are cited.
+2026-05-22 07:53:35.018 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 2/3
+2026-05-22 07:53:35.025 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:54:19.354 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.85, Needs retrieval: False
+2026-05-22 07:54:19.354 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+2026-05-22 07:54:28.164 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.17, 'source_coverage': 1, 'rbac_compliance': True, 'hallucination': 0.83} | Failures: ['grounding 0.17 < 0.6']
+2026-05-22 07:54:28.164 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 2. Critique: The generated response fails to ground its claim about RBAC compliance and hallucinates thresholds for `eval_source_coverage_min` and `evaluator_model` which are not listed in any of the provided chunks.
+2026-05-22 07:54:28.164 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 3/3
+2026-05-22 07:54:28.164 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:54:40.564 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: What decisions were made about the retrieval architecture? user_id='benchmark_user'
+2026-05-22 07:54:40.564 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:54:40.564 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: What decisions were made about the retrieval architecture? user_id='benchmark_user'
+2026-05-22 07:54:41.273 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-0b2c5aae-940a-47d3-844d-6121c587e8b0', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "decisions related to retrieval architecture",\n  "search_terms": ["retrieval architecture", "decisions", "made", "turbovec", "LLM"],\n  "success_criteria": "identification of key factors influencing retrieval architecture decisions",\n  "token_budget": 1200,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432878, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_4848f70c04', usage=CompletionUsage(completion_tokens=75, prompt_tokens=320, total_tokens=395, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.045854304, prompt_time=0.022104959, completion_time=0.118325595, total_time=0.140430554), usage_breakdown=None, x_groq={'id': 'req_01ks77dwncff29h7xcmh1vazjm', 'seed': 1489117264})
+2026-05-22 07:54:41.273 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'decisions related to retrieval architecture', 'search_terms': ['retrieval architecture', 'decisions', 'made', 'turbovec', 'LLM'], 'success_criteria': 'identification of key factors influencing retrieval architecture decisions', 'token_budget': 1200, 'complexity': 'medium'}
+2026-05-22 07:54:41.273 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:54:41.313 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:54:41.313 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:54:41.313 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:54:41.721 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: How does the permission system work across connectors? user_id='benchmark_user'
+2026-05-22 07:54:41.721 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:54:41.721 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: How does the permission system work across connectors? user_id='benchmark_user'
+2026-05-22 07:54:42.295 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-ebd5f625-4ece-4456-b109-b2623bf8883b', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "permission system across connectors LLM",\n  "search_terms": ["permission system", "connectors", "LLM"],\n  "success_criteria": "information about permission system and connectors in LLM",\n  "token_budget": 600,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432880, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_e09ee421cf', usage=CompletionUsage(completion_tokens=65, prompt_tokens=320, total_tokens=385, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.044470324, prompt_time=0.022758447, completion_time=0.099130019, total_time=0.121888466), usage_breakdown=None, x_groq={'id': 'req_01ks77dxq6f5mstbs0gghxfs9g', 'seed': 1720622926})
+2026-05-22 07:54:42.295 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'permission system across connectors LLM', 'search_terms': ['permission system', 'connectors', 'LLM'], 'success_criteria': 'information about permission system and connectors in LLM', 'token_budget': 600, 'complexity': 'medium'}
+2026-05-22 07:54:42.303 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:54:42.311 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:54:42.311 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:54:42.311 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:54:42.710 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: What were the reasons for migrating from Qdrant to turbovec? user_id='benchmark_user'
+2026-05-22 07:54:42.710 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:54:42.710 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: What were the reasons for migrating from Qdrant to turbovec? user_id='benchmark_user'
+2026-05-22 07:54:43.426 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-39c74742-e867-4d32-91b3-1b61f888c6cb', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "reasons behind migration from Qdrant to turbovec, context LLM provider",\n  "search_terms": [\n    "Qdrant",\n    "turbovec",\n    "migration",\n    "reasons",\n    "LLM"\n  ],\n  "success_criteria": "list or description of reasons for switching from Qdrant to turbovec as LLM provider",\n  "token_budget": 800,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432881, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_6a1eabf260', usage=CompletionUsage(completion_tokens=101, prompt_tokens=325, total_tokens=426, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.018307244, prompt_time=0.020021478, completion_time=0.13850204, total_time=0.158523518), usage_breakdown=None, x_groq={'id': 'req_01ks77dyqdf5q858s1xpeft38z', 'seed': 602543681})
+2026-05-22 07:54:43.426 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'reasons behind migration from Qdrant to turbovec, context LLM provider', 'search_terms': ['Qdrant', 'turbovec', 'migration', 'reasons', 'LLM'], 'success_criteria': 'list or description of reasons for switching from Qdrant to turbovec as LLM provider', 'token_budget': 800, 'complexity': 'medium'}
+2026-05-22 07:54:43.426 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:54:43.458 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:54:43.460 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:54:43.460 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:54:43.849 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: How does the model router decide which model to use? user_id='benchmark_user'
+2026-05-22 07:54:43.849 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:54:43.857 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: How does the model router decide which model to use? user_id='benchmark_user'
+2026-05-22 07:54:44.557 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-527ce553-c9c3-4d37-a6d1-912844ca70f5', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "How does the model router decide which Large Language Model (LLM) to use?",\n  "search_terms": ["model router", "decision", "LLM", "routing", "selection"],\n  "success_criteria": "description of the model router\'s process for selecting an LLM based on input parameters such as RBAC requirements or performance metrics",\n  "token_budget": 800,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432882, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_4848f70c04', usage=CompletionUsage(completion_tokens=95, prompt_tokens=322, total_tokens=417, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.044715958, prompt_time=0.019599666, completion_time=0.134421188, total_time=0.154020854), usage_breakdown=None, x_groq={'id': 'req_01ks77dzt8fa1re3zneb6k6e48', 'seed': 1209560517})
+2026-05-22 07:54:44.560 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'How does the model router decide which Large Language Model (LLM) to use?', 'search_terms': ['model router', 'decision', 'LLM', 'routing', 'selection'], 'success_criteria': "description of the model router's process for selecting an LLM based on input parameters such as RBAC requirements or performance metrics", 'token_budget': 800, 'complexity': 'medium'}
+2026-05-22 07:54:44.560 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:54:44.576 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:54:44.576 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:54:44.576 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:54:45.008 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: What are the known limitations of the current system? user_id='benchmark_user'
+2026-05-22 07:54:45.008 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:54:45.008 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: What are the known limitations of the current system? user_id='benchmark_user'
+2026-05-22 07:54:47.722 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-202ca8f9-cd18-41e8-b425-ceb89fa4b588', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "system limitations current LLM provider turbovec",\n  "search_terms": [\n    "limitations",\n    "current",\n    "turbovec",\n    "system",\n    "performance",\n    "security"\n  ],\n  "success_criteria": "identify and list known limitations of the current system with turbovec LLM provider",\n  "token_budget": 400,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432885, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_e09ee421cf', usage=CompletionUsage(completion_tokens=90, prompt_tokens=321, total_tokens=411, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.067489646, prompt_time=0.029914219, completion_time=0.135719469, total_time=0.165633688), usage_breakdown=None, x_groq={'id': 'req_01ks77e2y4faf80853wgep6z1p', 'seed': 762290377})
+2026-05-22 07:54:47.730 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'system limitations current LLM provider turbovec', 'search_terms': ['limitations', 'current', 'turbovec', 'system', 'performance', 'security'], 'success_criteria': 'identify and list known limitations of the current system with turbovec LLM provider', 'token_budget': 400, 'complexity': 'medium'}
+2026-05-22 07:54:47.731 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:54:47.739 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:54:47.747 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:54:47.748 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:54:48.132 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: How is observability implemented across the pipeline? user_id='benchmark_user'
+2026-05-22 07:54:48.132 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:54:48.132 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: How is observability implemented across the pipeline? user_id='benchmark_user'
+2026-05-22 07:54:51.823 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-e489a79e-1e84-43d7-920d-36a276874482', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "how is observability implemented in the RAG pipeline",\n  "search_terms": ["observability", "RAG", "pipeline"],\n  "success_criteria": "provide information about monitoring, logging and metrics within the pipeline components",\n  "token_budget": 500,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432889, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_4848f70c04', usage=CompletionUsage(completion_tokens=71, prompt_tokens=320, total_tokens=391, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.044716712, prompt_time=0.017770791, completion_time=0.108501032, total_time=0.126271823), usage_breakdown=None, x_groq={'id': 'req_01ks77e707f6ps5b22y7z4zt3g', 'seed': 1574220166})
+2026-05-22 07:54:51.823 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'how is observability implemented in the RAG pipeline', 'search_terms': ['observability', 'RAG', 'pipeline'], 'success_criteria': 'provide information about monitoring, logging and metrics within the pipeline components', 'token_budget': 500, 'complexity': 'medium'}
+2026-05-22 07:54:51.823 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:54:51.839 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:54:51.839 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:54:51.839 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:54:52.255 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: Explain the full query pipeline from auth to response user_id='benchmark_user'
+2026-05-22 07:54:52.257 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:54:52.257 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: Explain the full query pipeline from auth to response user_id='benchmark_user'
+2026-05-22 07:54:56.022 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-37c24b94-1076-4e1a-b327-033bb55e616f', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "Describe the query pipeline architecture from authentication to final response generation",\n  "search_terms": ["query pipeline", "authentication", "response generation"],\n  "success_criteria": "Detailed explanation of data flow through RAG, including user intent analysis, entity recognition, and answer validation",\n  "token_budget": 1000,\n  "complexity": "complex"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432893, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_d9492c3c54', usage=CompletionUsage(completion_tokens=81, prompt_tokens=320, total_tokens=401, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.044972763, prompt_time=0.052842737, completion_time=0.193726414, total_time=0.246569151), usage_breakdown=None, x_groq={'id': 'req_01ks77eazzfbdrs360vkasbnrg', 'seed': 1037866896})
+2026-05-22 07:54:56.022 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'Describe the query pipeline architecture from authentication to final response generation', 'search_terms': ['query pipeline', 'authentication', 'response generation'], 'success_criteria': 'Detailed explanation of data flow through RAG, including user intent analysis, entity recognition, and answer validation', 'token_budget': 1000, 'complexity': 'complex'}
+2026-05-22 07:54:56.022 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=complex | generator=llama-3.3-70b-versatile | evaluator=llama-3.1-70b-versatile | estimated_savings=36.7% | reason=complex — Generator on 70B-versatile, Evaluator on 70B, Planner on 8B
+2026-05-22 07:54:56.135 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:54:56.135 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:54:56.135 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:54:57.761 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.8, Needs retrieval: False
+2026-05-22 07:54:57.761 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 110, in run_pipeline
+    evaluation = await run_evaluator(query, plan, chunks, generated, model=assignment.evaluator_model)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\evaluator.py", line 63, in run_evaluator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:54:58.181 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: What are the tradeoffs between our current chunking strategy and alternatives? user_id='benchmark_user'
+2026-05-22 07:54:58.182 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:54:58.182 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: What are the tradeoffs between our current chunking strategy and alternatives? user_id='benchmark_user'
+2026-05-22 07:54:59.805 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-4fe24e0b-a011-42e2-9d59-1f77d8e728bf', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "tradeoffs between current chunking strategy and alternatives in turbovec LLM provider",\n  "search_terms": ["tradeoffs", "chunking", "strategy", "alternatives", "turbovec", "LLM", "provider"],\n  "success_criteria": "identify pros and cons of current chunking strategy compared to other options",\n  "token_budget": 1000,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432897, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_6a1eabf260', usage=CompletionUsage(completion_tokens=94, prompt_tokens=325, total_tokens=419, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.019028009, prompt_time=0.019497986, completion_time=0.123976414, total_time=0.1434744), usage_breakdown=None, x_groq={'id': 'req_01ks77eetdfbybakmgqkd58yt7', 'seed': 919398547})
+2026-05-22 07:54:59.805 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'tradeoffs between current chunking strategy and alternatives in turbovec LLM provider', 'search_terms': ['tradeoffs', 'chunking', 'strategy', 'alternatives', 'turbovec', 'LLM', 'provider'], 'success_criteria': 'identify pros and cons of current chunking strategy compared to other options', 'token_budget': 1000, 'complexity': 'medium'}
+2026-05-22 07:54:59.805 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:54:59.827 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:54:59.827 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:54:59.827 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:55:00.229 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: How do the memory guardrails interact with the retrieval scoring layer? user_id='benchmark_user'
+2026-05-22 07:55:00.230 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:55:00.231 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: How do the memory guardrails interact with the retrieval scoring layer? user_id='benchmark_user'
+2026-05-22 07:55:05.031 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-5bf7cfa0-3aa9-41ee-84cc-bd81aa33f88c', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "memory guardrails interaction with retrieval scoring layer in our system",\n  "search_terms": ["memory guardrails", "retrieval scoring layer", "interaction"],\n  "success_criteria": "complete explanation of how memory guardrails and retrieval scoring layer co-operate",\n  "token_budget": 1000,\n  "complexity": "complex"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432902, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_d9492c3c54', usage=CompletionUsage(completion_tokens=79, prompt_tokens=324, total_tokens=403, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.060735315, prompt_time=0.043935876, completion_time=0.164364004, total_time=0.20829988), usage_breakdown=None, x_groq={'id': 'req_01ks77ekrtfcptyrh8c6prq3h8', 'seed': 873689715})
+2026-05-22 07:55:05.031 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'memory guardrails interaction with retrieval scoring layer in our system', 'search_terms': ['memory guardrails', 'retrieval scoring layer', 'interaction'], 'success_criteria': 'complete explanation of how memory guardrails and retrieval scoring layer co-operate', 'token_budget': 1000, 'complexity': 'complex'}
+2026-05-22 07:55:05.031 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=complex | generator=llama-3.3-70b-versatile | evaluator=llama-3.1-70b-versatile | estimated_savings=36.7% | reason=complex — Generator on 70B-versatile, Evaluator on 70B, Planner on 8B
+2026-05-22 07:55:05.130 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:55:05.130 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:55:05.130 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:55:06.455 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.9, Needs retrieval: False
+2026-05-22 07:55:06.469 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 110, in run_pipeline
+    evaluation = await run_evaluator(query, plan, chunks, generated, model=assignment.evaluator_model)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\evaluator.py", line 63, in run_evaluator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:55:06.867 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: What would need to change to support multi-tenant isolation? user_id='benchmark_user'
+2026-05-22 07:55:06.867 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:55:06.867 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: What would need to change to support multi-tenant isolation? user_id='benchmark_user'
+2026-05-22 07:55:08.617 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-c189f92f-3f05-41ec-9135-6a8dccf1687f', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "multi-tenant isolation requirements for LLM provider",\n  "search_terms": ["multi-tenant isolation", "LLM provider", "turbovec", "RBAC", "SIMD search kernel"],\n  "success_criteria": "identification of configurations required to support multi-tenant isolation",\n  "token_budget": 800,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432906, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_e09ee421cf', usage=CompletionUsage(completion_tokens=83, prompt_tokens=323, total_tokens=406, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.046312636, prompt_time=0.029192641, completion_time=0.101004721, total_time=0.130197362), usage_breakdown=None, x_groq={'id': 'req_01ks77eqanf979knbswrsgefg1', 'seed': 37967035})
+2026-05-22 07:55:08.617 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'multi-tenant isolation requirements for LLM provider', 'search_terms': ['multi-tenant isolation', 'LLM provider', 'turbovec', 'RBAC', 'SIMD search kernel'], 'success_criteria': 'identification of configurations required to support multi-tenant isolation', 'token_budget': 800, 'complexity': 'medium'}
+2026-05-22 07:55:08.617 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:55:08.633 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:55:08.633 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:55:08.633 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:55:09.051 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: Compare the faithfulness implications of simple vs complex query routing user_id='benchmark_user'
+2026-05-22 07:55:09.051 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:55:09.051 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: Compare the faithfulness implications of simple vs complex query routing user_id='benchmark_user'
+2026-05-22 07:55:12.744 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-bb63e8fd-b5bd-435c-b359-4bbcd94ff5a4', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "faithfulness implications of simple versus complex query routing compared",\n  "search_terms": ["simple", "complex", "query", "routing", "faithfulness"],\n  "success_criteria": "explanation of how query complexity affects answer faithfulness with examples or metrics",\n  "token_budget": 400,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432910, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_e09ee421cf', usage=CompletionUsage(completion_tokens=78, prompt_tokens=322, total_tokens=400, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.124320459, prompt_time=0.025375758, completion_time=0.192097641, total_time=0.217473399), usage_breakdown=None, x_groq={'id': 'req_01ks77evcgfdrane2dsyvb3b9e', 'seed': 1193783192})
+2026-05-22 07:55:12.757 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'faithfulness implications of simple versus complex query routing compared', 'search_terms': ['simple', 'complex', 'query', 'routing', 'faithfulness'], 'success_criteria': 'explanation of how query complexity affects answer faithfulness with examples or metrics', 'token_budget': 400, 'complexity': 'medium'}
+2026-05-22 07:55:12.757 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:55:12.853 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:55:12.853 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:55:12.853 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:55:13.257 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: What is the relationship between source decay, composite confidence, and retrieval weighting? user_id='benchmark_user'
+2026-05-22 07:55:13.257 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:55:13.260 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: What is the relationship between source decay, composite confidence, and retrieval weighting? user_id='benchmark_user'
+2026-05-22 07:55:16.852 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-c1afc027-98ce-4c81-8efd-8ad2a56215b4', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "source decay, composite confidence, retrieval weighting relationship",\n  "search_terms": ["source decay", "composite confidence", "retrieval weighting"],\n  "success_criteria": "explanation of how source decay affects composite confidence and retrieval weighting",\n  "token_budget": 1000,\n  "complexity": "complex"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432914, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_03e8423237', usage=CompletionUsage(completion_tokens=74, prompt_tokens=326, total_tokens=400, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.018082386, prompt_time=0.018441033, completion_time=0.080156299, total_time=0.098597332), usage_breakdown=None, x_groq={'id': 'req_01ks77ezh4feavp1wce53gr8m8', 'seed': 1482558830})
+2026-05-22 07:55:16.852 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'source decay, composite confidence, retrieval weighting relationship', 'search_terms': ['source decay', 'composite confidence', 'retrieval weighting'], 'success_criteria': 'explanation of how source decay affects composite confidence and retrieval weighting', 'token_budget': 1000, 'complexity': 'complex'}
+2026-05-22 07:55:16.852 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=complex | generator=llama-3.3-70b-versatile | evaluator=llama-3.1-70b-versatile | estimated_savings=36.7% | reason=complex — Generator on 70B-versatile, Evaluator on 70B, Planner on 8B
+2026-05-22 07:55:16.877 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:55:16.878 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:55:16.879 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:55:18.548 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.6, Needs retrieval: True
+2026-05-22 07:55:18.548 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 110, in run_pipeline
+    evaluation = await run_evaluator(query, plan, chunks, generated, model=assignment.evaluator_model)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\evaluator.py", line 63, in run_evaluator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:55:18.914 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: How should the knowledge promotion pipeline handle contradictions between authoritative and generated sources? user_id='benchmark_user'
+2026-05-22 07:55:18.914 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='benchmark_user' policy=allow allowed_chunks=21
+2026-05-22 07:55:18.914 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: How should the knowledge promotion pipeline handle contradictions between authoritative and generated sources? user_id='benchmark_user'
+2026-05-22 07:55:20.706 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-855fd03e-bb03-4fe6-896e-457ac050cb4d', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "knowledge promotion pipeline, authoritative sources vs generated sources, contradictions handling",\n  "search_terms": ["knowledge promotion", "authoritative sources", "generated sources", "contradictions handling"],\n  "success_criteria": "proposed framework or strategy for addressing contradictions between authoritative and generated knowledge in the pipeline",\n  "token_budget": 900,\n  "complexity": "complex"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432918, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_4848f70c04', usage=CompletionUsage(completion_tokens=85, prompt_tokens=325, total_tokens=410, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.044849131, prompt_time=0.018228153, completion_time=0.129240096, total_time=0.147468249), usage_breakdown=None, x_groq={'id': 'req_01ks77f37dfb8stfdvj0wwxktb', 'seed': 2099958465})
+2026-05-22 07:55:20.715 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'knowledge promotion pipeline, authoritative sources vs generated sources, contradictions handling', 'search_terms': ['knowledge promotion', 'authoritative sources', 'generated sources', 'contradictions handling'], 'success_criteria': 'proposed framework or strategy for addressing contradictions between authoritative and generated knowledge in the pipeline', 'token_budget': 900, 'complexity': 'complex'}
+2026-05-22 07:55:20.717 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=complex | generator=llama-3.3-70b-versatile | evaluator=llama-3.1-70b-versatile | estimated_savings=36.7% | reason=complex — Generator on 70B-versatile, Evaluator on 70B, Planner on 8B
+2026-05-22 07:55:20.741 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:55:20.746 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:55:20.746 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:55:22.199 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.9, Needs retrieval: False
+2026-05-22 07:55:22.199 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 110, in run_pipeline
+    evaluation = await run_evaluator(query, plan, chunks, generated, model=assignment.evaluator_model)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\evaluator.py", line 63, in run_evaluator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:55:36.970 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: Who owns the ingestion pipeline? user_id='test'
+2026-05-22 07:55:36.970 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='test' policy=allow allowed_chunks=21
+2026-05-22 07:55:36.970 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: Who owns the ingestion pipeline? user_id='test'
+2026-05-22 07:55:37.693 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-e777ab4d-a2b8-4469-9bd6-3ac8e35e0a4a', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "Who is the owner or responsible group person for ingest pipeline",\n  "search_terms": ["ingestion pipeline", "owner", "responsible"],\n  "success_criteria": "mention of pipeline owner name or team name with clear description of their role",\n  "token_budget": 600,\n  "complexity": "simple"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432935, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_4848f70c04', usage=CompletionUsage(completion_tokens=75, prompt_tokens=317, total_tokens=392, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.045050698, prompt_time=0.036832097, completion_time=0.133573994, total_time=0.170406091), usage_breakdown=None, x_groq={'id': 'req_01ks77fkp5fpw9fkswav1a56z3', 'seed': 896913392})
+2026-05-22 07:55:37.693 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'Who is the owner or responsible group person for ingest pipeline', 'search_terms': ['ingestion pipeline', 'owner', 'responsible'], 'success_criteria': 'mention of pipeline owner name or team name with clear description of their role', 'token_budget': 600, 'complexity': 'simple'}
+2026-05-22 07:55:37.693 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=simple | generator=llama-3.1-8b-instant | evaluator=llama-3.1-8b-instant | estimated_savings=90.0% | reason=simple — all agents on 8B instant
+2026-05-22 07:55:37.718 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:55:37.718 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:55:37.719 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:55:50.702 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.85, Needs retrieval: False
+2026-05-22 07:55:50.702 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `llama-3.1-8b-instant` in organization `org_01krzzdaxxebm8azmak58re9d3` service tier `on_demand` on tokens per minute (TPM): Limit 6000, Used 5167, Requested 4557. Please try again in 37.24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+2026-05-22 07:56:00.520 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.0, 'source_coverage': 0, 'rbac_compliance': True, 'hallucination': 0.0} | Failures: ['grounding 0.00 < 0.6', 'source_coverage 0 < 1', 'hallucination 0.00 < 0.5']
+2026-05-22 07:56:00.536 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 1. Critique: The response mentions 'Development Team', which is not present in any of the provided chunks. Furthermore, the statement about 'four spec-mandated hard thresholds' is unrelated to the provided chunks and the question. No clear mention or description of the actual pipeline owner.
+2026-05-22 07:56:00.536 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 2/3
+2026-05-22 07:56:00.536 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:56:14.702 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: Who owns the ingestion pipeline? user_id='test'
+2026-05-22 07:56:14.702 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='test' policy=allow allowed_chunks=21
+2026-05-22 07:56:14.702 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: Who owns the ingestion pipeline? user_id='test'
+2026-05-22 07:56:15.393 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-92dc2872-e8f3-42b7-beae-6aeb330d3a82', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "ownership of the ingestion pipeline for LLM provider data",\n  "search_terms": ["ingestion pipeline", "ownership", "LLM provider"],\n  "success_criteria": "the person or team responsible for maintaining and updating the ingestion pipeline",\n  "token_budget": 800,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779432973, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_e09ee421cf', usage=CompletionUsage(completion_tokens=73, prompt_tokens=317, total_tokens=390, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.110996262, prompt_time=0.02856744, completion_time=0.118999942, total_time=0.147567382), usage_breakdown=None, x_groq={'id': 'req_01ks77grj9ftzthqy0mpak909j', 'seed': 1524383803})
+2026-05-22 07:56:15.393 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'ownership of the ingestion pipeline for LLM provider data', 'search_terms': ['ingestion pipeline', 'ownership', 'LLM provider'], 'success_criteria': 'the person or team responsible for maintaining and updating the ingestion pipeline', 'token_budget': 800, 'complexity': 'medium'}
+2026-05-22 07:56:15.393 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:56:15.418 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:56:15.418 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:56:15.418 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:56:31.655 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.9, Needs retrieval: False
+2026-05-22 07:56:31.655 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+2026-05-22 07:56:39.439 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.0, 'source_coverage': 0, 'rbac_compliance': True, 'hallucination': 1.0} | Failures: ['grounding 0.00 < 0.6', 'source_coverage 0 < 1']
+2026-05-22 07:56:39.439 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 2. Critique: The pipeline owner name or team name with a clear description of their role is not mentioned in any chunk.
+2026-05-22 07:56:39.439 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 3/3
+2026-05-22 07:56:39.439 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+2026-05-22 07:56:47.410 | INFO     | app.agents.orchestrator:run_pipeline:50 - Pipeline started for query: Who owns the ingestion pipeline? user_id='test'
+2026-05-22 07:56:47.410 | DEBUG    | app.auth.permissions:get_allowed_chunk_ids:74 - RBAC: user='test' policy=allow allowed_chunks=21
+2026-05-22 07:56:47.410 | INFO     | app.agents.planner:run_planner:23 - Planner running for query: Who owns the ingestion pipeline? user_id='test'
+2026-05-22 07:56:48.045 | DEBUG    | app.agents.planner:run_planner:45 - Planner raw response: ChatCompletion(id='chatcmpl-0de91c4f-b59f-4f0f-81be-612e17c0e81f', choices=[Choice(finish_reason='stop', index=0, logprobs=None, message=ChatCompletionMessage(content='{\n  "expanded_query": "ownership structure of ingestion pipeline within the current organization",\n  "search_terms": ["ingestion pipeline", "ownership structure", "company"],\n  "success_criteria": "identifying the person or department responsible for managing the ingestion pipeline",\n  "token_budget": 700,\n  "complexity": "medium"\n}', refusal=None, role='assistant', annotations=None, audio=None, function_call=None, tool_calls=None))], created=1779433005, model='llama-3.1-8b-instant', object='chat.completion', service_tier='on_demand', system_fingerprint='fp_03e8423237', usage=CompletionUsage(completion_tokens=71, prompt_tokens=317, total_tokens=388, completion_tokens_details=None, prompt_tokens_details=None, queue_time=0.019358731, prompt_time=0.036952191, completion_time=0.112576064, total_time=0.149528255), usage_breakdown=None, x_groq={'id': 'req_01ks77hrh7ftjs2ndw7a12vjwg', 'seed': 770820354})
+2026-05-22 07:56:48.053 | INFO     | app.agents.planner:run_planner:58 - Planner produced plan: {'expanded_query': 'ownership structure of ingestion pipeline within the current organization', 'search_terms': ['ingestion pipeline', 'ownership structure', 'company'], 'success_criteria': 'identifying the person or department responsible for managing the ingestion pipeline', 'token_budget': 700, 'complexity': 'medium'}
+2026-05-22 07:56:48.054 | INFO     | app.agents.orchestrator:run_pipeline:62 - Model routing: complexity=medium | generator=llama-3.1-70b-versatile | evaluator=llama-3.1-8b-instant | estimated_savings=66.7% | reason=medium — Generator on 70B, Evaluator on 8B instant
+2026-05-22 07:56:48.069 | INFO     | app.agents.orchestrator:run_pipeline:86 - Retrieved 6 chunks
+2026-05-22 07:56:48.069 | INFO     | app.agents.orchestrator:run_pipeline:94 - Generator attempt 1/3
+2026-05-22 07:56:48.069 | INFO     | app.agents.generator:run_generator:40 - Generator running. Chunks available: 6
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 399, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 70, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\applications.py", line 113, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 187, in __call__
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\errors.py", line 165, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 715, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 735, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 288, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 76, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 62, in wrapped_app
+    raise exc
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\_exception_handler.py", line 51, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\starlette\routing.py", line 73, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 301, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\fastapi\routing.py", line 212, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\api\routes.py", line 178, in ask
+    result = await run_pipeline(body.query, user_id=body.user_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\orchestrator.py", line 100, in run_pipeline
+    generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\app\agents\generator.py", line 67, in run_generator
+    response = await client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2739, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1931, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ragha\Desktop\second-brain\venv\Lib\site-packages\openai\_base_client.py", line 1716, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': 'The model `llama-3.1-70b-versatile` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendation on which model to use instead.', 'type': 'invalid_request_error', 'code': 'model_decommissioned'}}
+2026-05-22 07:57:09.547 | INFO     | app.agents.generator:run_generator:84 - Generator produced response. Confidence: 0.6, Needs retrieval: True
+2026-05-22 07:57:09.554 | INFO     | app.agents.evaluator:run_evaluator:37 - Evaluator running...
+2026-05-22 07:57:20.508 | INFO     | app.agents.evaluator:run_evaluator:126 - Evaluator verdict: FAIL | Scores: {'grounding': 0.0, 'source_coverage': 0, 'rbac_compliance': True, 'hallucination': 0.0} | Failures: ['grounding 0.00 < 0.6', 'source_coverage 0 < 1', 'hallucination 0.00 < 0.5']
+2026-05-22 07:57:20.508 | WARNING  | app.agents.orchestrator:run_pipeline:125 - Evaluator FAIL on attempt 3. Critique: The response attempts to link the Agentic Harness Loop to the Second Brain Project team. However, this is speculative and not directly grounded in the provided context chunks. The text does not provide any clear description of the pipeline owner or team, and the connection made is not explicitly stated.
+2026-05-22 07:57:20.508 | WARNING  | app.agents.orchestrator:run_pipeline:137 - Max retries reached. Returning best attempt.
+2026-05-22 07:57:20.508 | INFO     | app.agents.orchestrator:run_pipeline:173 - Guardrails: composite=0.4667 gate=reject freshness=1.0 source_type=generated
+2026-05-22 07:57:20.508 | INFO     | app.evaluation.benchmark_runner:run:86 - Benchmark: recall@5=0.5 citation=1.0 faithfulness=0.6 hallucination=0.52 latency=103546ms complexity=simple
+2026-05-22 07:57:20.508 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'model_routing', 'attempt': 0, 'timestamp': '2026-05-22T06:55:37.701996+00:00', 'tokens_used': 0, 'result': 'complexity:simple generator:llama-3.1-8b-instant evaluator:llama-3.1-8b-instant', 'critique': 'estimated_savings:90.0% reason:simple — all agents on 8B instant'}}
+2026-05-22 07:57:20.508 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'generation', 'attempt': 1, 'timestamp': '2026-05-22T06:55:50.702934+00:00', 'tokens_used': 0, 'result': 'confidence:0.85', 'critique': ''}}
+2026-05-22 07:57:20.508 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'evaluation', 'attempt': 1, 'timestamp': '2026-05-22T06:56:00.520918+00:00', 'tokens_used': 0, 'result': 'FAIL', 'critique': "The response mentions 'Development Team', which is not present in any of the provided chunks. Furthermore, the statement about 'four spec-mandated hard thresholds' is unrelated to the provided chunks and the question. No clear mention or description of the actual pipeline owner."}}
+2026-05-22 07:57:20.508 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'retry', 'attempt': 1, 'timestamp': '2026-05-22T06:56:00.536799+00:00', 'tokens_used': 0, 'result': 'retry', 'critique': "The response mentions 'Development Team', which is not present in any of the provided chunks. Furthermore, the statement about 'four spec-mandated hard thresholds' is unrelated to the provided chunks and the question. No clear mention or description of the actual pipeline owner."}}
+2026-05-22 07:57:20.508 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'generation', 'attempt': 2, 'timestamp': '2026-05-22T06:56:31.655352+00:00', 'tokens_used': 0, 'result': 'confidence:0.9', 'critique': ''}}
+2026-05-22 07:57:20.508 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'evaluation', 'attempt': 2, 'timestamp': '2026-05-22T06:56:39.439335+00:00', 'tokens_used': 0, 'result': 'FAIL', 'critique': 'The pipeline owner name or team name with a clear description of their role is not mentioned in any chunk.'}}
+2026-05-22 07:57:20.508 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'retry', 'attempt': 2, 'timestamp': '2026-05-22T06:56:39.439335+00:00', 'tokens_used': 0, 'result': 'retry', 'critique': 'The pipeline owner name or team name with a clear description of their role is not mentioned in any chunk.'}}
+2026-05-22 07:57:20.508 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'generation', 'attempt': 3, 'timestamp': '2026-05-22T06:57:09.554604+00:00', 'tokens_used': 0, 'result': 'confidence:0.6', 'critique': ''}}
+2026-05-22 07:57:20.508 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'evaluation', 'attempt': 3, 'timestamp': '2026-05-22T06:57:20.508376+00:00', 'tokens_used': 0, 'result': 'FAIL', 'critique': 'The response attempts to link the Agentic Harness Loop to the Second Brain Project team. However, this is speculative and not directly grounded in the provided context chunks. The text does not provide any clear description of the pipeline owner or team, and the connection made is not explicitly stated.'}}
+2026-05-22 07:57:20.523 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'guardrails', 'attempt': 3, 'timestamp': '2026-05-22T06:57:20.508376+00:00', 'tokens_used': 0, 'result': 'gate:reject composite:0.4667', 'critique': 'freshness:1.0 source_type:generated'}}
+2026-05-22 07:57:20.524 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'benchmark', 'attempt': 3, 'timestamp': '2026-05-22T06:57:20.508376+00:00', 'tokens_used': 0, 'result': 'recall@5:0.5 faithfulness:0.6 hallucination:0.52 citation:1.0', 'critique': 'latency:103546ms complexity:simple'}}
+2026-05-22 07:57:20.524 | INFO     | app.agents.orchestrator:run_pipeline:217 - {'trace_event': {'step': 'outcome', 'attempt': 3, 'timestamp': '2026-05-22T06:57:20.508376+00:00', 'tokens_used': 0, 'result': 'exhausted', 'critique': 'The response attempts to link the Agentic Harness Loop to the Second Brain Project team. However, this is speculative and not directly grounded in the provided context chunks. The text does not provide any clear description of the pipeline owner or team, and the connection made is not explicitly stated.'}}
+2026-05-22 07:57:20.524 | DEBUG    | app.agents.hot_cache:write_hot_cache:45 - Hot cache written to indices\hot.md

@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -54,6 +55,17 @@ class Settings(BaseSettings):
     # Notion connector
     notion_api_key: str = ""
     notion_raw_dir: str = ".raw/notion"
+
+    # GitHub connector
+    github_token: str = ""
+    github_repos: list[str] = []
+
+    @field_validator("github_repos", mode="before")
+    @classmethod
+    def _parse_github_repos(cls, v: object) -> object:
+        if isinstance(v, str) and v:
+            return [r.strip() for r in v.split(",") if r.strip()]
+        return v
 
     model_config = SettingsConfigDict(
         env_file=".env",

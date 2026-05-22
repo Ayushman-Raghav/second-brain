@@ -1,0 +1,572 @@
+﻿[
+    {
+        "latency_ms":  63341.571200000006,
+        "query":  "What is the auth system we use?",
+        "error":  null,
+        "tier":  "simple",
+        "response":  {
+                         "answer":  "The authentication system used is turbovec, which enforces Role-Based Access Control (RBAC) inside the SIMD search kernel to ensure documents outside a user\u0027s permission set are never scored or seen by the Large Language Model (LLM) [chunk_2], [chunk_3], [chunk_6]. This is further backed by the mention of Secure Single Onboard (SSO) in \u0027chunk_6\u0027. Furthermore, it is integrated with connectors, such as Slack and Notion, which follow the same pattern, and also utilize the YAML frontmatter for RBAC [chunk_6].",
+                         "citations":  [
+                                           "chunk_2",
+                                           "chunk_3",
+                                           "chunk_6"
+                                       ],
+                         "confidence":  0.9,
+                         "passed":  false,
+                         "failure_flag":  true,
+                         "critique":  "Incorrect interpretation of \u0027turbovec\u0027 as the authentication system used by the organization or application. Only \u0027SSO\u0027 is correctly identified among multiple sources.",
+                         "source_provenance":  [
+                                                   "notion/367cadf5-ffbf-80b8-b47e-d76698d5030b",
+                                                   "answer::c25b8e90139632b5",
+                                                   "notion/367cadf5-ffbf-80f7-bdf2-e0b35003eea7"
+                                               ],
+                         "plan":  {
+                                      "expanded_query":  "auth system used in context",
+                                      "search_terms":  [
+                                                           "auth system"
+                                                       ],
+                                      "success_criteria":  "identification of the auth system used by the organization or application",
+                                      "token_budget":  600,
+                                      "complexity":  "simple"
+                                  },
+                         "evaluation":  {
+                                            "verdict":  "FAIL",
+                                            "scores":  {
+                                                           "grounding":  0.4,
+                                                           "source_coverage":  3,
+                                                           "rbac_compliance":  true,
+                                                           "hallucination":  0.6
+                                                       },
+                                            "critique":  "Incorrect interpretation of \u0027turbovec\u0027 as the authentication system used by the organization or application. Only \u0027SSO\u0027 is correctly identified among multiple sources."
+                                        },
+                         "chunks_used":  6,
+                         "trace":  [
+                                       {
+                                           "step":  "model_routing",
+                                           "attempt":  0,
+                                           "timestamp":  "2026-05-22T06:48:33.176054+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "complexity:simple generator:llama-3.1-8b-instant evaluator:llama-3.1-8b-instant",
+                                           "critique":  "estimated_savings:90.0% reason:simple â all agents on 8B instant"
+                                       },
+                                       {
+                                           "step":  "generation",
+                                           "attempt":  1,
+                                           "timestamp":  "2026-05-22T06:48:36.831608+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "confidence:0.4",
+                                           "critique":  ""
+                                       },
+                                       {
+                                           "step":  "evaluation",
+                                           "attempt":  1,
+                                           "timestamp":  "2026-05-22T06:48:37.549239+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "FAIL",
+                                           "critique":  "The response correctly identifies RBAC as the relevant concept related to auth system, but fails to provide concrete information about the auth system used. It introduces the fact that the Evaluator checks permitted_scopes post-generation, which is not present in the context."
+                                       },
+                                       {
+                                           "step":  "retry",
+                                           "attempt":  1,
+                                           "timestamp":  "2026-05-22T06:48:37.549239+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "retry",
+                                           "critique":  "The response correctly identifies RBAC as the relevant concept related to auth system, but fails to provide concrete information about the auth system used. It introduces the fact that the Evaluator checks permitted_scopes post-generation, which is not present in the context."
+                                       },
+                                       {
+                                           "step":  "generation",
+                                           "attempt":  2,
+                                           "timestamp":  "2026-05-22T06:48:44.815575+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "confidence:0.9",
+                                           "critique":  ""
+                                       },
+                                       {
+                                           "step":  "evaluation",
+                                           "attempt":  2,
+                                           "timestamp":  "2026-05-22T06:48:53.729621+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "FAIL",
+                                           "critique":  "The response correctly cites two chunks but fails to utilize the information in \u0027chunk_6\u0027 which mentions \u0027Secure Single Onboard\u0027 (SSO), which aligns with the auth system. The auth system mentioned in the prompt is not explicitly identified but the response correctly mentions \u0027Role-Based Access Control\u0027 enforced by \u0027turbovec\u0027, which aligns with possible auth systems."
+                                       },
+                                       {
+                                           "step":  "retry",
+                                           "attempt":  2,
+                                           "timestamp":  "2026-05-22T06:48:53.735692+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "retry",
+                                           "critique":  "The response correctly cites two chunks but fails to utilize the information in \u0027chunk_6\u0027 which mentions \u0027Secure Single Onboard\u0027 (SSO), which aligns with the auth system. The auth system mentioned in the prompt is not explicitly identified but the response correctly mentions \u0027Role-Based Access Control\u0027 enforced by \u0027turbovec\u0027, which aligns with possible auth systems."
+                                       },
+                                       {
+                                           "step":  "generation",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:49:16.968937+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "confidence:0.9",
+                                           "critique":  ""
+                                       },
+                                       {
+                                           "step":  "evaluation",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:49:31.816332+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "FAIL",
+                                           "critique":  "Incorrect interpretation of \u0027turbovec\u0027 as the authentication system used by the organization or application. Only \u0027SSO\u0027 is correctly identified among multiple sources."
+                                       },
+                                       {
+                                           "step":  "guardrails",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:49:31.816332+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "gate:reject composite:0.67",
+                                           "critique":  "freshness:1.0 source_type:generated"
+                                       },
+                                       {
+                                           "step":  "benchmark",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:49:31.823847+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "recall@5:0.6667 faithfulness:0.7234 hallucination:0.3596 citation:1.0",
+                                           "critique":  "latency:61219ms complexity:simple"
+                                       },
+                                       {
+                                           "step":  "outcome",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:49:31.823847+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "exhausted",
+                                           "critique":  "Incorrect interpretation of \u0027turbovec\u0027 as the authentication system used by the organization or application. Only \u0027SSO\u0027 is correctly identified among multiple sources."
+                                       }
+                                   ]
+                     },
+        "idx":  1
+    },
+    {
+        "latency_ms":  0,
+        "query":  "Who owns the ingestion pipeline?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "simple",
+        "response":  null,
+        "idx":  2
+    },
+    {
+        "latency_ms":  0,
+        "query":  "What vector database are we using?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "simple",
+        "response":  null,
+        "idx":  3
+    },
+    {
+        "latency_ms":  85582.444100000008,
+        "query":  "What is the chunk size configured?",
+        "error":  null,
+        "tier":  "simple",
+        "response":  {
+                         "answer":  "The chunk size value used by SIMD search engine is 384-dimensional, which is the number of dimensions of the MiniLM-L6-v2 embeddings used by the turbovec IdMapIndex. However, the total size of each chunk, specifically how many bytes a chunk takes up, is not specified. [chunk_3], [chunk_5], [chunk_6]",
+                         "citations":  [
+                                           "chunk_3",
+                                           "chunk_5",
+                                           "chunk_6"
+                                       ],
+                         "confidence":  0.85,
+                         "passed":  false,
+                         "failure_flag":  true,
+                         "critique":  "The generator does not directly answer the question about chunk size. It partially addresses it, saying the number of dimensions is 384, but does not directly cite any chunk providing the actual chunk size value. Chunks [chunk_3] is not relevant, and [chunk_5] does not mention chunk size. [chunk_6] has relevant context about turbovec, but the generator invents the information about \u0027specific amount of bytes each chunk takes up,\u0027 and it is not present in any provided chunk.",
+                         "source_provenance":  [
+                                                   "answer::050579eeae87a043",
+                                                   "data-model.md",
+                                                   "vector-store.md"
+                                               ],
+                         "plan":  {
+                                      "expanded_query":  "chunk size configuration of the simd search engine",
+                                      "search_terms":  [
+                                                           "chunk",
+                                                           "size",
+                                                           "configuration",
+                                                           "simd",
+                                                           "search",
+                                                           "engine"
+                                                       ],
+                                      "success_criteria":  "answer must contain chunk size value used by simd search engine",
+                                      "token_budget":  700,
+                                      "complexity":  "simple"
+                                  },
+                         "evaluation":  {
+                                            "verdict":  "FAIL",
+                                            "scores":  {
+                                                           "grounding":  0.3,
+                                                           "source_coverage":  3,
+                                                           "rbac_compliance":  true,
+                                                           "hallucination":  0.5
+                                                       },
+                                            "critique":  "The generator does not directly answer the question about chunk size. It partially addresses it, saying the number of dimensions is 384, but does not directly cite any chunk providing the actual chunk size value. Chunks [chunk_3] is not relevant, and [chunk_5] does not mention chunk size. [chunk_6] has relevant context about turbovec, but the generator invents the information about \u0027specific amount of bytes each chunk takes up,\u0027 and it is not present in any provided chunk."
+                                        },
+                         "chunks_used":  6,
+                         "trace":  [
+                                       {
+                                           "step":  "model_routing",
+                                           "attempt":  0,
+                                           "timestamp":  "2026-05-22T06:49:49.023046+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "complexity:simple generator:llama-3.1-8b-instant evaluator:llama-3.1-8b-instant",
+                                           "critique":  "estimated_savings:90.0% reason:simple â all agents on 8B instant"
+                                       },
+                                       {
+                                           "step":  "generation",
+                                           "attempt":  1,
+                                           "timestamp":  "2026-05-22T06:50:02.947545+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "confidence:0.85",
+                                           "critique":  ""
+                                       },
+                                       {
+                                           "step":  "evaluation",
+                                           "attempt":  1,
+                                           "timestamp":  "2026-05-22T06:50:11.961534+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "FAIL",
+                                           "critique":  "None of the claims in the generated response are directly traceable to the provided context. Instead, the generator made an inference that may or may not be accurate."
+                                       },
+                                       {
+                                           "step":  "retry",
+                                           "attempt":  1,
+                                           "timestamp":  "2026-05-22T06:50:11.963456+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "retry",
+                                           "critique":  "None of the claims in the generated response are directly traceable to the provided context. Instead, the generator made an inference that may or may not be accurate."
+                                       },
+                                       {
+                                           "step":  "generation",
+                                           "attempt":  2,
+                                           "timestamp":  "2026-05-22T06:50:29.773262+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "confidence:0.95",
+                                           "critique":  ""
+                                       },
+                                       {
+                                           "step":  "evaluation",
+                                           "attempt":  2,
+                                           "timestamp":  "2026-05-22T06:50:38.581163+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "FAIL",
+                                           "critique":  "The generated response does not directly mention the chunk size value used by the simd search engine. The mention of chunk size in the provided chunks is about how chunks are stored, not the size of the chunks."
+                                       },
+                                       {
+                                           "step":  "retry",
+                                           "attempt":  2,
+                                           "timestamp":  "2026-05-22T06:50:38.587372+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "retry",
+                                           "critique":  "The generated response does not directly mention the chunk size value used by the simd search engine. The mention of chunk size in the provided chunks is about how chunks are stored, not the size of the chunks."
+                                       },
+                                       {
+                                           "step":  "generation",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:50:56.702118+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "confidence:0.85",
+                                           "critique":  ""
+                                       },
+                                       {
+                                           "step":  "evaluation",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:51:05.815597+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "FAIL",
+                                           "critique":  "The generator does not directly answer the question about chunk size. It partially addresses it, saying the number of dimensions is 384, but does not directly cite any chunk providing the actual chunk size value. Chunks [chunk_3] is not relevant, and [chunk_5] does not mention chunk size. [chunk_6] has relevant context about turbovec, but the generator invents the information about \u0027specific amount of bytes each chunk takes up,\u0027 and it is not present in any provided chunk."
+                                       },
+                                       {
+                                           "step":  "guardrails",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:51:05.815597+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "gate:reject composite:0.64",
+                                           "critique":  "freshness:1.0 source_type:generated"
+                                       },
+                                       {
+                                           "step":  "benchmark",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:51:05.830705+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "recall@5:0.6667 faithfulness:0.4231 hallucination:0.75 citation:1.0",
+                                           "critique":  "latency:85563ms complexity:simple"
+                                       },
+                                       {
+                                           "step":  "outcome",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:51:05.830705+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "exhausted",
+                                           "critique":  "The generator does not directly answer the question about chunk size. It partially addresses it, saying the number of dimensions is 384, but does not directly cite any chunk providing the actual chunk size value. Chunks [chunk_3] is not relevant, and [chunk_5] does not mention chunk size. [chunk_6] has relevant context about turbovec, but the generator invents the information about \u0027specific amount of bytes each chunk takes up,\u0027 and it is not present in any provided chunk."
+                                       }
+                                   ]
+                     },
+        "idx":  4
+    },
+    {
+        "latency_ms":  88480.02840000001,
+        "query":  "Which LLM provider do we use?",
+        "error":  null,
+        "tier":  "simple",
+        "response":  {
+                         "answer":  "We use turbovec as our Large Language Model (LLM) provider, with a 384-dimensional all-MiniLM-L6-v2 embeddings [chunk_3]. This decision was made to improve performance and security with Role-Based Access Control (RBAC) enforced inside the SIMD search kernel [chunk_1].",
+                         "citations":  [
+                                           "chunk_1",
+                                           "chunk_3"
+                                       ],
+                         "confidence":  0.9,
+                         "passed":  false,
+                         "failure_flag":  true,
+                         "critique":  "Grounding is partial because it misinterprets dimensions, the chunk_3 is about \u0027the platform uses turbovec as its vector store.\u0027 It does not contain dimensions or embeddings. The response also adds new information not present in the available chunks, specifically about chunk_2 being about the data model.",
+                         "source_provenance":  [
+                                                   "answer::c25b8e90139632b5",
+                                                   "vector-store.md"
+                                               ],
+                         "plan":  {
+                                      "expanded_query":  "LLM provider currently being used for MiniLM-L6-v2 embeddings",
+                                      "search_terms":  [
+                                                           "LLM",
+                                                           "provider",
+                                                           "currently",
+                                                           "used",
+                                                           "MiniLM-L6-v2",
+                                                           "embeddings"
+                                                       ],
+                                      "success_criteria":  "the name or description of the LLM provider",
+                                      "token_budget":  1000,
+                                      "complexity":  "simple"
+                                  },
+                         "evaluation":  {
+                                            "verdict":  "FAIL",
+                                            "scores":  {
+                                                           "grounding":  0.5,
+                                                           "source_coverage":  2,
+                                                           "rbac_compliance":  true,
+                                                           "hallucination":  0.33
+                                                       },
+                                            "critique":  "Grounding is partial because it misinterprets dimensions, the chunk_3 is about \u0027the platform uses turbovec as its vector store.\u0027 It does not contain dimensions or embeddings. The response also adds new information not present in the available chunks, specifically about chunk_2 being about the data model."
+                                        },
+                         "chunks_used":  6,
+                         "trace":  [
+                                       {
+                                           "step":  "model_routing",
+                                           "attempt":  0,
+                                           "timestamp":  "2026-05-22T06:51:10.732447+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "complexity:simple generator:llama-3.1-8b-instant evaluator:llama-3.1-8b-instant",
+                                           "critique":  "estimated_savings:90.0% reason:simple â all agents on 8B instant"
+                                       },
+                                       {
+                                           "step":  "generation",
+                                           "attempt":  1,
+                                           "timestamp":  "2026-05-22T06:51:28.656461+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "confidence:0.85",
+                                           "critique":  ""
+                                       },
+                                       {
+                                           "step":  "evaluation",
+                                           "attempt":  1,
+                                           "timestamp":  "2026-05-22T06:51:37.564917+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "FAIL",
+                                           "critique":  "The generated response is partially grounded in provided text, but introduces the LLM model name as `Groq` which is not found in the chunks. It also mentions `llama-3.3-70b-versatile` which seems to be an external model not provided. Furthermore, the claim of better performance and security seems to be an interpretation of the provided chunks."
+                                       },
+                                       {
+                                           "step":  "retry",
+                                           "attempt":  1,
+                                           "timestamp":  "2026-05-22T06:51:37.564917+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "retry",
+                                           "critique":  "The generated response is partially grounded in provided text, but introduces the LLM model name as `Groq` which is not found in the chunks. It also mentions `llama-3.3-70b-versatile` which seems to be an external model not provided. Furthermore, the claim of better performance and security seems to be an interpretation of the provided chunks."
+                                       },
+                                       {
+                                           "step":  "generation",
+                                           "attempt":  2,
+                                           "timestamp":  "2026-05-22T06:51:57.636601+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "confidence:0.9",
+                                           "critique":  ""
+                                       },
+                                       {
+                                           "step":  "evaluation",
+                                           "attempt":  2,
+                                           "timestamp":  "2026-05-22T06:52:06.555364+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "FAIL",
+                                           "critique":  "Some claims have limited grounding, and only two of three cited chunks actually contain the described information. The other chunk was misreferenced. Additionally, some information in the generated response does not exist in the cited chunks."
+                                       },
+                                       {
+                                           "step":  "retry",
+                                           "attempt":  2,
+                                           "timestamp":  "2026-05-22T06:52:06.555364+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "retry",
+                                           "critique":  "Some claims have limited grounding, and only two of three cited chunks actually contain the described information. The other chunk was misreferenced. Additionally, some information in the generated response does not exist in the cited chunks."
+                                       },
+                                       {
+                                           "step":  "generation",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:52:24.464520+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "confidence:0.9",
+                                           "critique":  ""
+                                       },
+                                       {
+                                           "step":  "evaluation",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:52:34.297580+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "FAIL",
+                                           "critique":  "Grounding is partial because it misinterprets dimensions, the chunk_3 is about \u0027the platform uses turbovec as its vector store.\u0027 It does not contain dimensions or embeddings. The response also adds new information not present in the available chunks, specifically about chunk_2 being about the data model."
+                                       },
+                                       {
+                                           "step":  "guardrails",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:52:34.305612+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "gate:reject composite:0.65",
+                                           "critique":  "freshness:1.0 source_type:generated"
+                                       },
+                                       {
+                                           "step":  "benchmark",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:52:34.305612+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "recall@5:1.0 faithfulness:0.92 hallucination:0.104 citation:1.0",
+                                           "critique":  "latency:88453ms complexity:simple"
+                                       },
+                                       {
+                                           "step":  "outcome",
+                                           "attempt":  3,
+                                           "timestamp":  "2026-05-22T06:52:34.305612+00:00",
+                                           "tokens_used":  0,
+                                           "result":  "exhausted",
+                                           "critique":  "Grounding is partial because it misinterprets dimensions, the chunk_3 is about \u0027the platform uses turbovec as its vector store.\u0027 It does not contain dimensions or embeddings. The response also adds new information not present in the available chunks, specifically about chunk_2 being about the data model."
+                                       }
+                                   ]
+                     },
+        "idx":  5
+    },
+    {
+        "latency_ms":  0,
+        "query":  "What connectors are currently active?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "simple",
+        "response":  null,
+        "idx":  6
+    },
+    {
+        "latency_ms":  0,
+        "query":  "What is the evaluator threshold?",
+        "error":  "The operation has timed out",
+        "tier":  "simple",
+        "response":  null,
+        "idx":  7
+    },
+    {
+        "latency_ms":  0,
+        "query":  "What decisions were made about the retrieval architecture?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "medium",
+        "response":  null,
+        "idx":  8
+    },
+    {
+        "latency_ms":  0,
+        "query":  "How does the permission system work across connectors?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "medium",
+        "response":  null,
+        "idx":  9
+    },
+    {
+        "latency_ms":  0,
+        "query":  "What were the reasons for migrating from Qdrant to turbovec?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "medium",
+        "response":  null,
+        "idx":  10
+    },
+    {
+        "latency_ms":  0,
+        "query":  "How does the model router decide which model to use?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "medium",
+        "response":  null,
+        "idx":  11
+    },
+    {
+        "latency_ms":  0,
+        "query":  "What are the known limitations of the current system?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "medium",
+        "response":  null,
+        "idx":  12
+    },
+    {
+        "latency_ms":  0,
+        "query":  "How is observability implemented across the pipeline?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "medium",
+        "response":  null,
+        "idx":  13
+    },
+    {
+        "latency_ms":  0,
+        "query":  "Explain the full query pipeline from auth to response",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "complex",
+        "response":  null,
+        "idx":  14
+    },
+    {
+        "latency_ms":  0,
+        "query":  "What are the tradeoffs between our current chunking strategy and alternatives?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "complex",
+        "response":  null,
+        "idx":  15
+    },
+    {
+        "latency_ms":  0,
+        "query":  "How do the memory guardrails interact with the retrieval scoring layer?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "complex",
+        "response":  null,
+        "idx":  16
+    },
+    {
+        "latency_ms":  0,
+        "query":  "What would need to change to support multi-tenant isolation?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "complex",
+        "response":  null,
+        "idx":  17
+    },
+    {
+        "latency_ms":  0,
+        "query":  "Compare the faithfulness implications of simple vs complex query routing",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "complex",
+        "response":  null,
+        "idx":  18
+    },
+    {
+        "latency_ms":  0,
+        "query":  "What is the relationship between source decay, composite confidence, and retrieval weighting?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "complex",
+        "response":  null,
+        "idx":  19
+    },
+    {
+        "latency_ms":  0,
+        "query":  "How should the knowledge promotion pipeline handle contradictions between authoritative and generated sources?",
+        "error":  "The remote server returned an error: (500) Internal Server Error.",
+        "tier":  "complex",
+        "response":  null,
+        "idx":  20
+    }
+]
