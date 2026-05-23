@@ -125,6 +125,8 @@ class Settings(BaseSettings):
     ragas_sample_size: int = 10
     ragas_llm_model: str = "groq/llama-3.3-70b-versatile"
     ragas_embedding_model: str = "BAAI/bge-base-en-v1.5"
+    ragas_judge_provider: str = "anthropic"
+    ragas_judge_model: str = "claude-haiku-4-5-20251001"
 
     @field_validator("github_repos", mode="before")
     @classmethod

@@ -1,7 +1,10 @@
 """RAGAS-based evaluation for the retrieval pipeline.
 
-Uses faithfulness, answer_relevancy, context_recall, and context_precision
-against a Groq LLM and local HuggingFace embeddings so no OpenAI key is needed.
+Uses faithfulness, answer_relevancy, context_recall, and context_precision.
+Judge LLM defaults to Anthropic claude-haiku (ragas_judge_provider=anthropic)
+because Groq/Llama returns malformed claim decomposition in RAGAS 0.2.x,
+producing faithfulness=0.0 and context_precision=0.0. Set ragas_judge_provider
+to "groq" in .env to fall back to Groq.
 """
 from __future__ import annotations
 
@@ -35,7 +38,7 @@ class RagasResult:
 
 
 class RagasEvaluator:
-    """Thin wrapper around ragas.evaluate() using Groq + local embeddings."""
+    """Thin wrapper around ragas.evaluate() using a judge LLM + local embeddings."""
 
     def __init__(self) -> None:
         self._llm = None
@@ -44,15 +47,22 @@ class RagasEvaluator:
     def _build_llm(self):
         if self._llm is not None:
             return self._llm
-        from langchain_groq import ChatGroq
         from ragas.llms import LangchainLLMWrapper
 
-        model_name = settings.ragas_llm_model
-        if model_name.startswith("groq/"):
-            model_name = model_name[len("groq/"):]
+        if settings.ragas_judge_provider == "anthropic":
+            from langchain_anthropic import ChatAnthropic
+            lc_llm = ChatAnthropic(
+                model=settings.ragas_judge_model,
+                api_key=settings.anthropic_api_key,
+            )
+        else:
+            from langchain_groq import ChatGroq
+            model_name = settings.ragas_llm_model
+            if model_name.startswith("groq/"):
+                model_name = model_name[len("groq/"):]
+            api_key = settings.evaluator_api_key or settings.groq_api_key
+            lc_llm = ChatGroq(model=model_name, api_key=api_key)
 
-        api_key = settings.evaluator_api_key or settings.groq_api_key
-        lc_llm = ChatGroq(model=model_name, api_key=api_key)
         self._llm = LangchainLLMWrapper(lc_llm)
         return self._llm
 
