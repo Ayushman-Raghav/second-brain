@@ -1,4 +1,5 @@
 import json
+import re
 from loguru import logger
 from openai import AsyncOpenAI
 from app.config import settings
@@ -56,12 +57,13 @@ Confidence claimed: {generated.get('confidence', 0)}
 
 Evaluate grounding, source_coverage, and hallucination strictly."""
 
+    effective_model = settings.evaluator_model_override if settings.evaluator_model_override else model
     client = AsyncOpenAI(
-        api_key=settings.groq_api_key,
-        base_url="https://api.groq.com/openai/v1",
+        api_key=settings.get_evaluator_api_key,
+        base_url=settings.get_evaluator_base_url,
     )
     response = await client.chat.completions.create(
-        model=model,
+        model=effective_model,
         max_tokens=600,
         messages=[
             {"role": "system", "content": EVALUATOR_SYSTEM_PROMPT},
@@ -69,12 +71,32 @@ Evaluate grounding, source_coverage, and hallucination strictly."""
         ],
     )
 
-    raw = response.choices[0].message.content.strip()
-    if raw.startswith("```"):
-        raw = raw.split("```")[1]
-        if raw.startswith("json"):
-            raw = raw[4:]
-    llm_scores = json.loads(raw.strip())
+    content = response.choices[0].message.content
+    if not content:
+        logger.warning("Evaluator received empty/None content from model — using conservative defaults.")
+        llm_scores = {"grounding": 0.0, "source_coverage": 0, "hallucination": 0.0,
+                      "critique": "Evaluator model returned no content.", "fix_instruction": "Retry."}
+    else:
+        raw = content.strip()
+        if raw.startswith("```"):
+            raw = raw.split("```")[1]
+            if raw.startswith("json"):
+                raw = raw[4:]
+        try:
+            llm_scores = json.loads(raw.strip())
+        except (json.JSONDecodeError, ValueError):
+            m = re.search(r'\{[\s\S]*\}', raw)
+            if m:
+                try:
+                    llm_scores = json.loads(m.group())
+                except (json.JSONDecodeError, ValueError):
+                    llm_scores = {}
+            else:
+                llm_scores = {}
+            if not llm_scores:
+                logger.warning(f"Evaluator JSON parse failed entirely. Raw: {raw[:300]}")
+                llm_scores = {"grounding": 0.0, "source_coverage": 0, "hallucination": 0.0,
+                              "critique": "Evaluator response was unparseable.", "fix_instruction": ""}
 
     # RBAC compliance computed in code — not delegated to the LLM
     permitted_scopes = plan.get("permitted_scopes", [])

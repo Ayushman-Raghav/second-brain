@@ -1,4 +1,5 @@
-from pydantic import field_validator
+from pydantic import Field, field_validator
+from pydantic.aliases import AliasChoices
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -26,11 +27,41 @@ class Settings(BaseSettings):
     openrouter_api_key: str = ""
     xai_api_key: str = ""
     groq_api_key: str = ""
+    cerebras_api_key: str = ""
 
-    # LLM models (override via .env)
+    # LLM provider endpoint (switch by changing .env)
+    llm_base_url: str = "https://api.cerebras.ai/v1"
+
+    # Model strings for each tier
+    # Cerebras: "llama-3.1-8b", "llama-3.3-70b"
+    # Groq:     "llama-3.1-8b-instant", "llama-3.3-70b-versatile"
+    llm_small_model: str = "llama-3.1-8b"
+    llm_mid_model: str = "gpt-oss-120b"
+    llm_large_model: str = "gpt-oss-120b"
+
+    # LLM models (legacy fields — kept for backward compat)
     planner_model: str = "llama-3.3-70b-versatile"
     generator_model: str = "llama-3.3-70b-versatile"
-    evaluator_model: str = "llama-3.3-70b-versatile"
+    evaluator_model_override: str = Field(
+        default="",
+        validation_alias=AliasChoices("evaluator_model_override", "evaluator_model"),
+    )
+
+    # Evaluator split-provider config (overrides generator provider when set)
+    evaluator_api_key: str = ""
+    evaluator_base_url: str = ""
+
+    @property
+    def llm_api_key(self) -> str:
+        return self.cerebras_api_key if self.cerebras_api_key else self.groq_api_key
+
+    @property
+    def get_evaluator_api_key(self) -> str:
+        return self.evaluator_api_key if self.evaluator_api_key else self.llm_api_key
+
+    @property
+    def get_evaluator_base_url(self) -> str:
+        return self.evaluator_base_url if self.evaluator_base_url else self.llm_base_url
 
     # Evaluator hard thresholds (version-controlled)
     eval_grounding_threshold: float = 0.8

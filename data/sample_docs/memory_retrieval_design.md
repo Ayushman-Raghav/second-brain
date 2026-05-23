@@ -1,3 +1,27 @@
+## Summary: How Memory Guardrails Connect to Retrieval Scoring
+
+Memory guardrails and retrieval scoring are directly
+connected through two mechanisms:
+
+1. The authoritative_source_boost (1.3x multiplier) is
+   applied inside the turbovec SIMD search kernel at
+   retrieval time. Chunks tagged as "authoritative" by
+   the guardrails system score 30% higher than "generated"
+   chunks in every search.
+
+2. The composite confidence score (evaluator×0.30,
+   retrieval×0.25, citation×0.20, freshness×0.15,
+   agreement×0.10) gates whether generated content is
+   ingested at all. Content that fails the gate never
+   enters the knowledge base and therefore never affects
+   retrieval scoring.
+
+Result: guardrails determine what enters the knowledge
+base and how it ranks. Retrieval scoring reflects those
+trust decisions at query time.
+
+---
+
 # Memory Guardrails and Retrieval Scoring — Design
 
 ## The Problem: Memory Pollution
