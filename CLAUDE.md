@@ -1,5 +1,148 @@
-<!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan:
-specs/001-agentic-harness-loop/plan.md
-<!-- SPECKIT END -->
+# CLAUDE.md — Second Brain AI Platform
+
+## Read This Before Touching Any Code
+
+This file contains non-negotiable constraints discovered
+during development. Violating them causes silent data 
+corruption or runaway token costs — not loud errors.
+
+---
+
+## turbovec Constraints (CRITICAL)
+
+### 1. IDs must be uint64 — no exceptions
+    ids=np.array([...], dtype=np.uint64)
+    Any other dtype is silently rejected or causes a crash.
+    This applies everywhere: ingestion, search, updates.
+
+### 2. Single-writer rule
+    turbovec does not support concurrent writes.
+    All ingestion must be sequential or queue-serialized.
+    Never call index.add() from two coroutines simultaneously.
+
+### 3. Atomic checkpoint pattern — always use this
+    index.save("index.tvim.tmp")
+    os.replace("index.tvim.tmp", "index.tvim")
+    Never write directly to the live .tvim file.
+    A crash mid-write will corrupt the entire index.
+
+### 4. RBAC allowlist is passed at search time, not index time
+    results = index.search(query_vec, top_k=10, 
+                           allowlist=user_member_ids)
+    Do not filter results after retrieval — pass allowlist
+    into the kernel. Post-retrieval filtering defeats the
+    entire security model.
+
+### 5. Do NOT modify turbovec_store.py
+    Without reading the dtype contract at the top of the 
+    file first. Every function in that file has assumptions
+    that are not obvious from the signatures.
+
+---
+
+## Evaluator Constraints (CRITICAL)
+
+### 6. Retry ceiling is 3 — never remove it
+    The evaluator retries on FAIL up to 3 times.
+    This ceiling is non-negotiable.
+    Removing it causes silent infinite loops that exhaust
+    the entire Groq daily token quota (100K tokens) on 
+    a single query.
+
+### 7. Evaluator thresholds are in .env
+    EVAL_GROUNDING_THRESHOLD=0.6
+    EVAL_HALLUCINATION_THRESHOLD=0.6
+    Do not hardcode these. Do not raise them without 
+    running a benchmark run first — raising thresholds
+    without sufficient corpus causes all queries to FAIL.
+
+---
+
+## Agent Architecture Constraints
+
+### 8. Streaming is additive — never replace blocking variants
+    run_generator_stream() exists alongside run_generator()
+    run_streaming_pipeline() exists alongside run_query()
+    The blocking variants are used by the test suite and
+    by non-streaming clients. Do not modify or remove them.
+
+### 9. Orchestrator is the only wiring point
+    Generator never calls Evaluator directly.
+    Planner never calls Generator directly.
+    All cross-agent calls route through orchestrator.py.
+    This is enforced by design — maintain it.
+
+---
+
+## Model Router
+
+### 10. Three-tier routing
+    simple  → llama-3.1-8b-instant    (Groq)
+    medium  → llama-3.3-70b-versatile (Groq)
+    complex → llama-3.3-70b-versatile (Groq)
+    Planner outputs complexity field — router reads it.
+    Do not route simple queries to 70B — token quota
+    will be exhausted in ~33 queries on free tier.
+
+---
+
+## Ingestion Constraints
+
+### 11. Connector interface contract
+    Every connector must return List[Chunk] with fields:
+    source, content, members, metadata
+    The members field populates the turbovec allowlist.
+    A connector that omits members breaks RBAC silently.
+
+### 12. Chunk size is set in .env
+    CHUNK_SIZE=512
+    CHUNK_OVERLAP=64
+    Do not hardcode. Changing these requires re-ingestion
+    of the entire corpus — document this when changing.
+
+---
+
+## Test Suite
+
+### 13. 140 tests must pass before any commit
+    pytest tests/ -v
+    Required packages: PyGithub, slack-sdk
+    If either is missing: pip install PyGithub slack-sdk
+    Never commit with failing tests.
+
+### 14. Do not modify test files to make tests pass
+    If a test is failing, fix the implementation.
+    Tests define the contract — they are not obstacles.
+
+---
+
+## What Is Built (complete)
+- Planner Agent (planner.py)
+- Generator Agent (generator.py) — blocking + streaming
+- Evaluator Agent (evaluator.py) — PASS/FAIL + critique loop
+- Orchestrator (orchestrator.py) — run_query + run_streaming_pipeline
+- turbovec vector store (turbovec_store.py)
+- BM25 index (bm25_index.py)
+- Cross-encoder reranker (reranker.py)
+- Model Router (model_router.py)
+- Memory Guardrails (guardrails.py)
+- Decay Engine (decay_engine.py)
+- Composite Confidence Scoring
+- Knowledge Promotion Pipeline (knowledge_promotion.py)
+- Evaluation Benchmarks (benchmarks.py)
+- Observability Dashboard (dashboard.py)
+- Slack connector (slack_connector.py)
+- Notion connector (notion_connector.py)
+- GitHub connector (github_connector.py)
+- Auth / RBAC resolver (permissions.py)
+- SSE streaming endpoint (GET /api/v1/ask/stream)
+- Blocking endpoint (POST /api/v1/ask)
+
+## What Is NOT Built Yet
+- Retrieval regression tests (no permission leakage 
+  simulation, no recall regression, no adversarial tests)
+- Embedding model upgrade (still on all-MiniLM-L6-v2)
+- Google Drive connector
+- Async ingestion pipeline
+- Production hardening (multi-tenant, secret management,
+  rate limiting, health checks)
