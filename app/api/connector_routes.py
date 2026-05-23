@@ -190,3 +190,75 @@ def github_sync(body: GitHubSyncRequest = GitHubSyncRequest()):
     ])
 
     return {"status": "ok", "chunks_stored": stored, "repos": repos}
+
+
+# ── Google Drive connector ────────────────────────────────────────────────────
+
+class GDriveSyncRequest(BaseModel):
+    user_id: int
+    folder_id: str | None = None
+
+
+@router.post("/gdrive/sync")
+def gdrive_sync(body: GDriveSyncRequest):
+    """Ingest files from Google Drive for a specific user.
+
+    Chunks are embedded and stored directly in turbovec.
+    Requires credentials/gdrive_credentials.json (see credentials/README.md).
+    """
+    try:
+        from app.ingestion.gdrive_connector import GoogleDriveConnector, ConfigurationError
+    except ImportError as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+    try:
+        connector = GoogleDriveConnector(user_id=body.user_id)
+        gdrive_chunks = connector.ingest(folder_id=body.folder_id)
+    except ConfigurationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Google Drive API error: {exc}")
+
+    if not gdrive_chunks:
+        return {"status": "ok", "chunks_stored": 0}
+
+    from app.ingestion.chunker import chunk_text
+    from app.ingestion.embedder import embed_texts
+    from app.ingestion.file_connector import stable_chunk_id
+    from app.db.turbovec_store import upsert_chunks, delete_by_source
+    from app.retrieval.searcher import update_bm25_corpus
+
+    all_sub: list[dict] = []
+    for gdrive in gdrive_chunks:
+        source = f"gdrive/{gdrive['metadata']['file_id']}"
+        for sc in chunk_text(gdrive["content"], source):
+            sc["source_type"] = "gdrive"
+            sc["gdrive_meta"] = {
+                **gdrive["metadata"],
+                "members": [int(m) for m in gdrive["members"]],
+            }
+            all_sub.append(sc)
+
+    vectors = embed_texts([c["text"] for c in all_sub])
+
+    seen_sources: set[str] = set()
+    for i, chunk in enumerate(all_sub):
+        if chunk["source"] not in seen_sources:
+            delete_by_source(chunk["source"])
+            seen_sources.add(chunk["source"])
+        chunk["id"] = stable_chunk_id(chunk["source"], chunk["chunk_index"])
+        chunk["vector"] = vectors[i]
+        chunk["file_type"] = "gdrive"
+
+    stored = upsert_chunks(all_sub)
+    update_bm25_corpus([
+        {
+            "text": c["text"],
+            "source": c["source"],
+            "chunk_index": c["chunk_index"],
+            "source_type": c["source_type"],
+        }
+        for c in all_sub
+    ])
+
+    return {"status": "ok", "chunks_stored": stored}

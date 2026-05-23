@@ -135,6 +135,7 @@ corruption or runaway token costs — not loud errors.
 - Slack connector (slack_connector.py)
 - Notion connector (notion_connector.py)
 - GitHub connector (github_connector.py)
+- Google Drive connector (gdrive_connector.py) — OAuth2, Docs/Slides/PDF/txt, uint64 RBAC members
 - Auth / RBAC resolver (permissions.py)
 - SSE streaming endpoint (GET /api/v1/ask/stream)
 - Blocking endpoint (POST /api/v1/ask)
@@ -142,7 +143,6 @@ corruption or runaway token costs — not loud errors.
 ## What Is NOT Built Yet
 - Retrieval regression tests (no permission leakage 
   simulation, no recall regression, no adversarial tests)
-- Google Drive connector
 - Async ingestion pipeline
 - Production hardening (multi-tenant, secret management,
   rate limiting, health checks)

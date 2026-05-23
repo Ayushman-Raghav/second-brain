@@ -92,6 +92,21 @@ class Settings(BaseSettings):
     github_token: str = ""
     github_repos: list[str] = []
 
+    # Google Drive connector
+    gdrive_credentials_path: str = "credentials/gdrive_credentials.json"
+    gdrive_token_path: str = "credentials/gdrive_token.json"
+    gdrive_page_size: int = 100
+    gdrive_scopes: list[str] = [
+        "https://www.googleapis.com/auth/drive.readonly"
+    ]
+    gdrive_supported_mime_types: list[str] = [
+        "application/vnd.google-apps.document",
+        "application/vnd.google-apps.presentation",
+        "text/plain",
+        "text/markdown",
+        "application/pdf",
+    ]
+
     @field_validator("github_repos", mode="before")
     @classmethod
     def _parse_github_repos(cls, v: object) -> object:
