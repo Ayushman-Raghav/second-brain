@@ -13,6 +13,7 @@ from app.config import settings
 EMBEDDING_DIMS = {
     "all-MiniLM-L6-v2": 384,
     "all-mpnet-base-v2": 768,
+    "BAAI/bge-base-en-v1.5": 768,
 }
 
 
@@ -21,7 +22,7 @@ def get_client() -> QdrantClient:
 
 
 def init_collection(client: QdrantClient) -> None:
-    dim = EMBEDDING_DIMS.get(settings.embedding_model, 384)
+    dim = EMBEDDING_DIMS.get(settings.embedding_model, 768)
     existing = [c.name for c in client.get_collections().collections]
 
     if settings.qdrant_collection not in existing:

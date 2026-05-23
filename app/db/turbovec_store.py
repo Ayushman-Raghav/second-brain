@@ -8,6 +8,7 @@ from app.config import settings
 EMBEDDING_DIMS = {
     "all-MiniLM-L6-v2": 384,
     "all-mpnet-base-v2": 768,
+    "BAAI/bge-base-en-v1.5": 768,
 }
 
 _index: IdMapIndex | None = None

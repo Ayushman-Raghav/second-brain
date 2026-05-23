@@ -12,7 +12,8 @@ class Settings(BaseSettings):
     indices_dir: str = "indices"
 
     # Embedding
-    embedding_model: str = "all-MiniLM-L6-v2"
+    embedding_model: str = "BAAI/bge-base-en-v1.5"
+    embedding_dim: int = 768
 
     # Chunking
     chunk_size: int = 512

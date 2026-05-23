@@ -17,7 +17,7 @@ from app.auth.permissions import get_allowed_chunk_ids
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
-def _vec(dim: int = 384) -> list[float]:
+def _vec(dim: int = 768) -> list[float]:
     v = np.random.randn(dim).astype(np.float32)
     v /= np.linalg.norm(v)
     return v.tolist()
@@ -73,7 +73,7 @@ def reset_store(monkeypatch, tmp_path):
     tvs._payload_store.clear()
     tvs._source_to_ids.clear()
     monkeypatch.setattr(tvs.settings, "indices_dir", str(tmp_path))
-    monkeypatch.setattr(tvs.settings, "embedding_model", "all-MiniLM-L6-v2")
+    monkeypatch.setattr(tvs.settings, "embedding_model", "BAAI/bge-base-en-v1.5")
     yield
     tvs._index = None
     tvs._payload_store.clear()
@@ -237,12 +237,12 @@ def test_recall_does_not_degrade_below_threshold():
 
     def _near(base: np.ndarray) -> list[float]:
         # Add small per-component noise; normalize → high cosine similarity with base
-        v = base + np.random.randn(384).astype(np.float32) * 0.05
+        v = base + np.random.randn(768).astype(np.float32) * 0.05
         v /= np.linalg.norm(v)
         return v.tolist()
 
     def _orthogonal(base: np.ndarray) -> list[float]:
-        v = np.random.randn(384).astype(np.float32)
+        v = np.random.randn(768).astype(np.float32)
         v -= float(v.dot(base)) * base  # Gram–Schmidt: remove base component
         v /= np.linalg.norm(v)
         return v.tolist()

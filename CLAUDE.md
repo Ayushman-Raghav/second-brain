@@ -122,6 +122,7 @@ corruption or runaway token costs — not loud errors.
 - Evaluator Agent (evaluator.py) — PASS/FAIL + critique loop
 - Orchestrator (orchestrator.py) — run_query + run_streaming_pipeline
 - turbovec vector store (turbovec_store.py)
+- Embedding: BAAI/bge-base-en-v1.5 (768-dim, bge query prefix applied at search time)
 - BM25 index (bm25_index.py)
 - Cross-encoder reranker (reranker.py)
 - Model Router (model_router.py)
@@ -141,7 +142,6 @@ corruption or runaway token costs — not loud errors.
 ## What Is NOT Built Yet
 - Retrieval regression tests (no permission leakage 
   simulation, no recall regression, no adversarial tests)
-- Embedding model upgrade (still on all-MiniLM-L6-v2)
 - Google Drive connector
 - Async ingestion pipeline
 - Production hardening (multi-tenant, secret management,
