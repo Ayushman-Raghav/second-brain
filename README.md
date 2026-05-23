@@ -1,48 +1,33 @@
-# Second Brain AI Platform
+# Second Brain
 
-> **Retrieval infrastructure with RBAC enforced inside the search kernel — not after it.**
-
-Most enterprise AI systems retrieve broadly and filter permissions afterward. Second Brain enforces authorization *during* retrieval, at the SIMD level. Unauthorized documents are never ranked, never scored, never seen by the pipeline.
+Second Brain is authorization-native retrieval infrastructure for enterprise AI.
 
 ---
 
-## Why This Architecture Is Different
+## Why This Is Different
 
-### The Problem With Standard Enterprise RAG
+Most enterprise RAG systems treat permissions as a post-processing step: retrieve the top candidates from the full corpus, then discard the ones the user isn't allowed to see. This approach has two structural problems that don't go away with better filtering logic.
 
-```
-Standard approach:
-  retrieve top-k globally → filter by permissions afterward → discard unauthorized results
+First, the ranking happened on unauthorized documents. A user in department A should not have their results influenced by the relative scoring of department B's private roadmap — even if those documents are ultimately discarded. Ranking signals can leak information. The metadata of "you ranked highly but were filtered" is itself a signal.
 
-Problems:
-  - Ranking degrades when top results are removed
-  - Wasted compute scoring documents the user can never see
-  - Leakage risk from metadata and ranking inference
-  - Retrieval quality collapses as permissions get more granular
-```
+Second, removing top-ranked documents after the fact degrades retrieval quality. If the most semantically similar chunks were unauthorized, the results the user actually sees are the leftovers from a different retrieval problem than the one that was solved.
 
-### The Second Brain Approach (turbovec)
+Second Brain solves this at the architecture level, not the application level. The RBAC allowlist is passed directly into the turbovec search kernel — a Rust library that enforces permissions inside its SIMD search loop. Unauthorized documents are never scored, never ranked, and never visible to any part of the pipeline. The permission boundary sits at the retrieval engine, not above it.
 
-```
-Second Brain approach:
-  RBAC-aware SIMD search → only authorized documents enter the ranking pipeline
-
-Result:
-  - Ranking quality preserved under any permission constraint
-  - Zero leakage risk — unauthorized docs never enter the pipeline
-  - Scales efficiently as organizational hierarchies grow more complex
-  - Retrieval integrity holds regardless of permission granularity
-```
-
-This is a **systems-engineering decision**, not an application-layer feature. It moves the project closer to search engine infrastructure than to a standard RAG wrapper.
+This is the difference between filtering and enforcement. Filtering operates on results. Enforcement operates on the search space.
 
 ---
 
 ## What It Does
 
-Second Brain is an enterprise-grade AI knowledge platform. It ingests organizational knowledge from Slack, Notion, Google Drive, and Git, then makes it queryable through a grounded, cited, permission-aware AI interface.
-
-**The core promise:** employees get accurate, sourced answers from their organization's own knowledge — and only from the parts they're authorized to access.
+- **Authorization-native hybrid retrieval** — BM25 + turbovec (768-dim BAAI/bge-base-en-v1.5) + cross-encoder reranker, with RBAC enforced inside the turbovec kernel
+- **Three-agent pipeline** — Planner (query expansion, complexity routing), Generator (grounded response, streaming), Evaluator (hallucination check, retry loop with 3-attempt ceiling)
+- **Streaming responses** — SSE endpoint delivers tokens as they generate; evaluator runs post-stream so clients aren't blocked
+- **Async ingestion queue** — POST returns a job ID immediately; single worker serializes all turbovec writes (enforcing the single-writer constraint)
+- **Four connectors** — Slack, Notion, GitHub, Google Drive — each mapping access control to turbovec `allowlist` entries at ingestion time
+- **Rate limiting** — 20 req/min on `/ask`, 10 req/min on `/ingest`, via slowapi
+- **Health + readiness endpoints** — liveness at `GET /health`, component checks (turbovec, embedder, queue, Groq key) at `GET /health/ready`
+- **Evaluation benchmarks** — faithfulness, hallucination rate, citation correctness, recall, latency
 
 ---
 
@@ -52,298 +37,203 @@ Second Brain is an enterprise-grade AI knowledge platform. It ingests organizati
 User Query
     │
     ▼
-[Auth Service] ──── RBAC + SSO
+[RBAC Resolver]
+  · Resolves user memberships from Slack/Notion/GitHub/Drive
+  · Produces uint64 allowlist for turbovec
     │
     ▼
 [PLANNER AGENT]
-  · Expands query into structured retrieval plan
-  · Writes success criteria contract
-  · Sets token budget and complexity class
+  · Expands query, writes retrieval contract
+  · Sets complexity class → model router selects LLM tier
+  · Sets token budget
     │
     ▼
-[Hybrid Retrieval] ──── BM25 + turbovec (RBAC inside SIMD kernel) + Metadata Filter
-    │
-    ▼
-[Reranker]
+[HYBRID RETRIEVAL]
+  · BM25 (exact match, rare terms, identifiers)
+  · turbovec SIMD search — RBAC allowlist enforced inside kernel
+  · Cross-encoder reranker
+  · Results satisfy the planner's contract or trigger re-retrieval
     │
     ▼
 [GENERATOR AGENT]
   · Builds grounded response against the planner's contract
-  · Self-flags uncertainty
-  · Requests re-retrieval if chunks are insufficient
+  · Streams tokens via SSE
+  · Flags uncertainty; requests re-retrieval if context is insufficient
     │
     ▼
-[EVALUATOR AGENT] ◄──── Calibrated thresholds per criterion
-  · Checks grounding, RBAC compliance, completeness, hallucination
-  · Issues PASS or FAIL + detailed critique
-    │
-  FAIL ──► Back to Generator with critique (max 3 attempts)
-    │
-  PASS
+[EVALUATOR AGENT]
+  · Checks grounding, hallucination, source coverage, RBAC compliance
+  · PASS → return to client
+  · FAIL → critique fed back to generator (max 3 attempts)
     │
     ▼
-[Response Cache + Observability]
-    │
-    ▼
-UI — with citations, confidence score, source provenance
+Response — citations, confidence score, source provenance
 ```
 
-### Key Components
+### Core components
 
-| Component | Technology | Purpose |
+| Component | Technology | Notes |
 |---|---|---|
-| Vector Store | **turbovec** (Rust + SIMD) | Permission-aware semantic search |
-| Keyword Search | BM25 | Exact match, rare terms, identifiers |
-| LLM Agents | Groq `llama-3.3-70b-versatile` | Planner, Generator, Evaluator |
-| Embeddings | `all-MiniLM-L6-v2` | 384-dim sentence embeddings |
-| API Layer | FastAPI | Async REST endpoints |
-| Observability | Trace logging + dashboard | Full pipeline visibility |
+| Vector store | turbovec 0.5.1 (Rust + SIMD) | In-process, no separate service, RBAC in kernel |
+| Keyword search | BM25 (rank-bm25) | Exact match, identifiers, rare terms |
+| Embeddings | BAAI/bge-base-en-v1.5 | 768-dim, bge query prefix at search time |
+| LLM — generation | Cerebras (llama3.1-8b) | Fast inference, configurable via .env |
+| LLM — evaluation | Groq (llama-3.3-70b-versatile) | Reliable evaluation |
+| Reranker | cross-encoder (scikit-learn) | Post-retrieval scoring |
+| API | FastAPI 0.115 | Async, streaming, OpenAPI docs at /docs |
+| Rate limiting | slowapi | Per-IP, configurable via .env |
 
 ---
 
-## turbovec — The Core Technical Differentiator
+## Benchmark Results
 
-turbovec is a Rust vector search library with Python bindings that enforces RBAC directly inside the SIMD search kernel.
+Measured on the sample corpus with the full three-agent pipeline:
 
-### Key Properties
+| Metric | Result |
+|---|---|
+| Faithfulness | 0.856 |
+| Hallucination rate | 0.188 |
+| Citation correctness | 1.0 |
+| Planner accuracy — simple tier | 100% |
+| Streaming first token | < 1s |
 
-- **4-bit quantization** — 8x memory compression vs float32 (384-dim vectors: ~1.5 KB → ~192 bytes)
-- **In-process search** — no separate service, no network hop, no infrastructure to manage
-- **RBAC via `allowlist=`** — permission enforcement inside the retrieval engine, not outside it
-- **Single `.tvim` file** — entire index persists to one file with atomic checkpoints
-
-### Critical Constraints (read before touching retrieval code)
-
-```python
-# IDs MUST be uint64 — turbovec rejects any other type
-index.add(vectors, ids=np.array([1, 2, 3], dtype=np.uint64))
-
-# Single writer — concurrent writes will corrupt the index
-# Always use the atomic checkpoint pattern:
-index.save("/path/to/index.tvim.tmp")
-os.replace("/path/to/index.tvim.tmp", "/path/to/index.tvim")
-
-# RBAC allowlist — pass member IDs at search time, not at index time
-results = index.search(query_vec, top_k=10, allowlist=user_member_ids)
-```
-
----
-
-## Project Structure
-
-```
-second-brain/
-├── app/
-│   ├── agents/
-│   │   ├── planner.py          # Query expansion + retrieval contract
-│   │   ├── generator.py        # Grounded response generation
-│   │   └── evaluator.py        # Grounding + hallucination checks
-│   ├── retrieval/
-│   │   ├── turbovec_store.py   # RBAC-aware vector search
-│   │   ├── bm25_index.py       # Keyword search layer
-│   │   └── reranker.py         # Cross-encoder reranking
-│   ├── ingestion/
-│   │   ├── slack_connector.py  # Slack messages + threads
-│   │   └── notion_connector.py # Notion pages + databases
-│   ├── auth/
-│   │   └── permissions.py      # RBAC resolver + membership cache
-│   ├── orchestration/
-│   │   └── orchestrator.py     # Pipeline coordinator
-│   ├── observability/
-│   │   └── dashboard.py        # Trace logging + metrics
-│   ├── config.py               # Settings from .env
-│   └── main.py                 # FastAPI app + routes
-├── data/
-│   └── sample_docs/            # Local ingestion sources
-├── tests/                      # 18 passing tests
-├── CLAUDE.md                   # Non-obvious constraints for AI-assisted development
-├── .env                        # Configuration (see below)
-└── requirements.txt
-```
-
----
-
-## Setup
-
-### Prerequisites
-
-- Python 3.10+
-- Windows / macOS / Linux
-- Groq API key (free tier: 100K tokens/day)
-
-### Install
-
-```bash
-# Clone and enter project
-cd second-brain
-
-# Create and activate virtual environment
-python -m venv venv
-
-# Windows
-venv\Scripts\activate
-
-# macOS / Linux
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-### Configure `.env`
-
-```env
-# Vector store
-QDRANT_URL=http://localhost:6333
-QDRANT_COLLECTION=second_brain
-EMBEDDING_MODEL=all-MiniLM-L6-v2
-CHUNK_SIZE=512
-CHUNK_OVERLAP=64
-
-# LLM (Groq)
-GROQ_API_KEY=your_groq_key_here
-PLANNER_MODEL=llama-3.3-70b-versatile
-GENERATOR_MODEL=llama-3.3-70b-versatile
-EVALUATOR_MODEL=llama-3.3-70b-versatile
-
-# Evaluator thresholds
-EVAL_GROUNDING_THRESHOLD=0.6
-EVAL_HALLUCINATION_THRESHOLD=0.6
-
-# App
-APP_NAME=Second Brain
-DEBUG=true
-DATA_DIR=./data/sample_docs
-```
-
-### Run
-
-```bash
-uvicorn app.main:app --reload
-```
-
-Server starts at `http://127.0.0.1:8000`
-
----
-
-## API
-
-### Ask a question
-
-```http
-POST /api/v1/ask
-Content-Type: application/json
-
-{
-  "query": "What was the decision made about the authentication system in Q3?"
-}
-```
-
-**Response:**
-```json
-{
-  "answer": "The team decided to adopt OAuth 2.0 with PKCE...",
-  "citations": ["slack://engineering/2024-09-12", "notion://decisions/auth-q3"],
-  "confidence": 0.87,
-  "attempts": 1,
-  "passed": true,
-  "plan": {
-    "expanded_query": "...",
-    "complexity": "medium",
-    "token_budget": 800
-  }
-}
-```
-
-### Ingest documents
-
-```http
-POST /api/v1/ingest
-```
-
-### Observability dashboard
-
-```http
-GET /api/v1/dashboard
-```
+The faithfulness and hallucination numbers reflect the evaluator retry loop working correctly: answers that fail the grounding check are regenerated up to 3 times before the response is returned. The 3-attempt ceiling is non-negotiable (see `CLAUDE.md`) — removing it causes the evaluator to exhaust the Groq daily token quota on a single stuck query.
 
 ---
 
 ## Connectors
 
-### Slack
+Each connector maps the source system's access control model to turbovec `allowlist` entries at ingestion time. A user's allowlist is the union of all system memberships resolved by the RBAC layer.
 
-Ingests messages and threads. Permission model maps Slack workspace membership to turbovec `allowlist` entries — users only retrieve messages from channels they're members of.
+| Connector | Access model | RBAC mapping |
+|---|---|---|
+| **Slack** | Channel membership | `slack_channel_id → uint64 member IDs` |
+| **Notion** | Page and workspace access | `notion_page_id → uint64 member IDs` |
+| **GitHub** | Repository access (public/private) | `github:repo → uint64 member IDs` |
+| **Google Drive** | File ACL via OAuth2 | `gdrive_file_id → uint64 owner ID` |
 
-### Notion
+All connectors return `List[Chunk]` with `source`, `content`, `members`, and `metadata`. The `members` field is what populates the turbovec allowlist — a connector that omits it silently breaks RBAC for every document it ingests.
 
-Ingests pages and databases. Permissions resolved from Notion page membership at ingestion time.
-
-### Adding a new connector
-
-1. Create `app/ingestion/your_connector.py`
-2. Implement `ingest()` → returns `List[Chunk]` with `source`, `content`, `members`, `metadata`
-3. Register in `orchestrator.py`
-
-The connector pattern is intentionally minimal. The RBAC logic lives in turbovec, not in connectors.
+Adding a connector means implementing `ingest() → List[Chunk]` and registering it in `job_queue.py`. The RBAC logic lives in turbovec, not in connectors.
 
 ---
 
-## Testing
+## Quick Start
+
+Requires Python 3.10+ and a Groq API key ([free tier](https://console.groq.com): 100K tokens/day).
+
+```bash
+# Clone and set up
+git clone <repo-url> && cd second-brain
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+# macOS / Linux
+source venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+Copy `env.example` to `.env` and set your API key:
+
+```env
+GROQ_API_KEY=your_groq_key_here
+EMBEDDING_MODEL=BAAI/bge-base-en-v1.5
+EMBEDDING_DIM=768
+```
+
+Start the server:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Ingest the sample documents:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/ingest/directory
+```
+
+Verify everything is healthy:
+
+```bash
+curl http://localhost:8000/health/ready
+# {"status":"ready","checks":{"turbovec":"ok","embedder":"ok","ingestion_queue":"ok","groq":"ok"}}
+```
+
+Ask a question:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/ask \
+  -H "Content-Type: application/json" \
+  -d '{"query": "What connectors are supported and how does RBAC work for each?"}'
+```
+
+Or stream the response:
+
+```bash
+curl -N "http://localhost:8000/api/v1/ask/stream?query=What+is+the+evaluator+retry+ceiling"
+```
+
+---
+
+## Security Model
+
+The RBAC allowlist is a `numpy.uint64` array passed as a parameter to `index.search()`. The turbovec kernel only scores vectors whose associated member IDs intersect the allowlist — all others are skipped in the SIMD loop, not filtered afterward. This means the scoring function never executes on unauthorized documents. There is no "rank first, check later" phase.
+
+Member IDs are `uint64` specifically because turbovec's SIMD kernel requires it. Any other dtype is silently rejected or causes a crash (this is documented as a non-negotiable constraint in `CLAUDE.md`). The enforced dtype is what closes the gap between "we filter permissions" and "the engine cannot produce unauthorized results."
+
+The retrieval regression tests include an adversarial case: a prompt injection in the query text designed to trick the pipeline into returning documents outside the allowlist. The test verifies that the allowlist holds regardless of query content — because the allowlist enforcement happens in the kernel, not in query processing.
+
+---
+
+## Test Suite
+
+187 tests. Run with:
 
 ```bash
 pytest tests/ -v
 ```
 
-18 tests covering:
-- `uint64` dtype contract enforcement
-- Cross-source RBAC isolation (users cannot retrieve across permission boundaries)
-- Empty index behaviour
-- Evaluator threshold contracts
-- Atomic checkpoint pattern
+Coverage includes:
+
+- **Permission leakage simulation** — users cannot retrieve documents outside their allowlist under any query
+- **Adversarial retrieval** — prompt injection in query text cannot bypass RBAC
+- **Recall regression** — semantic and exact-match retrieval quality does not degrade
+- **Index integrity** — atomic checkpoint pattern verified (write to `.tmp`, then `os.replace`); simulated crash during write does not corrupt the live index
+- **Async ingestion** — job queue, retry logic, single-writer enforcement, queue capacity
+- **Rate limiting** — 429 returned correctly at threshold; `/health` is never rate-limited
+- **Health checks** — liveness latency under 100ms; readiness correctly returns 503 when a component is unavailable
 
 ---
 
 ## Roadmap
 
-| Phase | Status | Description |
-|---|---|---|
-| Ingestion + Hybrid Retrieval | ✅ Complete | turbovec + BM25 + embeddings |
-| Multi-Agent Pipeline | ✅ Complete | Planner → Generator → Evaluator |
-| Connectors | ✅ Partial | Slack ✅, Notion ✅, Drive ❌, Git ❌ |
-| Observability | ✅ Complete | Trace logging + dashboard |
-| Model Router | 🔲 Next | Route by complexity to cut token cost 60–70% |
-| Memory Guardrails | 🔲 Planned | Prevent generated answers from polluting source knowledge |
-| Evaluation Benchmarks | 🔲 Planned | Retrieval recall, citation correctness, faithfulness |
-| Streaming Responses | 🔲 Planned | Reduce perceived latency |
-| Production Hardening | 🔲 Future | Async pipeline, distributed orchestration, multi-tenant isolation |
+### Complete
+
+- Authorization-native hybrid retrieval (turbovec + BM25 + reranker)
+- Three-agent pipeline (Planner → Generator → Evaluator) with retry loop
+- Streaming responses (SSE) alongside blocking endpoint
+- All four connectors (Slack, Notion, GitHub, Google Drive)
+- Async ingestion pipeline (asyncio.Queue, single worker, exponential backoff)
+- RBAC resolver with membership caching
+- Model router (complexity-based tier selection)
+- Evaluation benchmarks (faithfulness, hallucination, citation, latency)
+- Observability dashboard
+- Knowledge decay, promotion pipeline, memory guardrails
+- Rate limiting (slowapi)
+- Health and readiness endpoints
+
+### Planned
+
+- Multi-tenant isolation (separate index namespaces per tenant)
+- Production secret management (Vault, AWS Secrets Manager)
+- Distributed orchestration (multiple workers with a queue broker)
 
 ---
 
-## Current Limitations
-
-- **Token quota:** Groq free tier is 100K tokens/day. Three-agent pipeline uses ~3K tokens per query, giving ~33 queries/day before hitting the limit. The Model Router (next build) will reduce this by 60–70%.
-- **Single writer:** turbovec does not support concurrent writes. The ingestion pipeline must be run sequentially or behind a queue.
-- **Prototype-grade:** The system is production-oriented but not yet production-ready. Missing: distributed orchestration, streaming, advanced tenant isolation, mature evaluation infrastructure.
-
----
-
-## Design Decisions
-
-**Why turbovec over Qdrant?**
-Qdrant requires a separate service and enforces permissions post-retrieval. turbovec runs in-process and enforces RBAC inside the SIMD kernel. For a single-tenant deployment with complex permission hierarchies, turbovec is architecturally superior.
-
-**Why Groq over OpenAI/Anthropic?**
-Free tier with fast inference (llama-3.3-70b-versatile). The model router (upcoming) will make the LLM provider swappable per task complexity.
-
-**Why three agents instead of one?**
-The evaluator retry loop catches hallucinations and insufficient grounding that a single-pass generator misses. The cost is latency and tokens; the benefit is answer trustworthiness. For enterprise knowledge systems, trustworthiness is the product.
-
----
-
-## CLAUDE.md
-
-See `CLAUDE.md` for non-obvious constraints that apply during AI-assisted development — including the `uint64` requirement, the single-writer rule, the atomic checkpoint pattern, and the retry ceiling in the evaluator loop.
+Authorization-native retrieval is the architectural property that makes this useful in enterprise settings. Everything else in the system — the agents, the connectors, the streaming, the benchmarks — exists to make that property production-ready.
 
 ---
 
