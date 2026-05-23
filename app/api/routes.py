@@ -8,6 +8,7 @@ import shutil
 import tempfile
 from loguru import logger
 
+from app.api.limiter import limiter
 from app.config import settings
 from app.db.turbovec_store import upsert_chunks, delete_by_source, get_index
 from app.ingestion.file_connector import (
@@ -177,7 +178,9 @@ async def search(body: SearchRequest):
 
 
 @router.get("/ask/stream", tags=["Agents"])
+@limiter.limit(lambda: settings.rate_limit_ask)
 async def ask_stream(
+    request: Request,
     query: str = Query(..., description="The question to ask"),
     user_id: str | None = Query(default=None),
 ):
@@ -202,7 +205,8 @@ async def ask_stream(
 
 
 @router.post("/ask", tags=["Agents"])
-async def ask(body: AskRequest):
+@limiter.limit(lambda: settings.rate_limit_ask)
+async def ask(request: Request, body: AskRequest):
     """
     Full agent pipeline: Planner → Retrieval → Generator → Evaluator
     Returns grounded answer with citations, confidence and evaluation scores.
@@ -223,7 +227,8 @@ async def health():
 
 
 @router.post("/ingest", tags=["Ingestion"], status_code=202)
-async def enqueue_ingest_job(body: IngestJobRequest, request: Request):
+@limiter.limit(lambda: settings.rate_limit_ingest)
+async def enqueue_ingest_job(request: Request, body: IngestJobRequest):
     """Submit a connector ingestion job. Returns immediately with a job_id for polling."""
     from app.ingestion.job_queue import IngestionJob, QueueFullError
 

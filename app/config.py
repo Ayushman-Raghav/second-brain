@@ -112,6 +112,14 @@ class Settings(BaseSettings):
     ingestion_max_retries: int = 3
     ingestion_retry_backoff_base: int = 2
 
+    # Rate limiting
+    rate_limit_ask: str = "20/minute"
+    rate_limit_ingest: str = "10/minute"
+    rate_limit_global: str = "100/minute"
+
+    # Health
+    health_queue_warn_threshold: float = 0.95
+
     @field_validator("github_repos", mode="before")
     @classmethod
     def _parse_github_repos(cls, v: object) -> object:
