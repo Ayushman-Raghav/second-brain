@@ -1,8 +1,9 @@
 from dataclasses import dataclass
+from app.config import settings
 
-SMALL = "llama-3.1-8b-instant"
-MID = "llama-3.3-70b-versatile"
-LARGE = "llama-3.3-70b-versatile"
+SMALL = settings.llm_small_model
+MID = settings.llm_mid_model
+LARGE = settings.llm_large_model
 
 # Relative cost per token vs LARGE baseline (approximation)
 _COST = {SMALL: 0.1, MID: 0.8, LARGE: 1.0}

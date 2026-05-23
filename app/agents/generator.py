@@ -1,4 +1,5 @@
 import json
+import re
 from collections.abc import AsyncGenerator
 from loguru import logger
 from openai import AsyncOpenAI
@@ -74,8 +75,8 @@ Context Chunks:
 Generate a grounded response using only the context above."""
 
     client = AsyncOpenAI(
-        api_key=settings.groq_api_key,
-        base_url="https://api.groq.com/openai/v1",
+        api_key=settings.llm_api_key,
+        base_url=settings.llm_base_url,
     )
     response = await client.chat.completions.create(
         model=model,
@@ -86,7 +87,17 @@ Generate a grounded response using only the context above."""
         ],
     )
 
-    raw = response.choices[0].message.content.strip()
+    content = response.choices[0].message.content
+    if not content:
+        logger.warning("Generator received empty/None content from model.")
+        return {
+            "response": "INSUFFICIENT_CONTEXT: model returned no content.",
+            "citations": [],
+            "confidence": 0.0,
+            "needs_retrieval": True,
+            "retrieval_hint": "Model returned empty response. Retry.",
+        }
+    raw = content.strip()
 
     if raw.startswith("```"):
         raw = raw.split("```")[1]
@@ -96,14 +107,23 @@ Generate a grounded response using only the context above."""
     try:
         result = json.loads(raw.strip())
     except (json.JSONDecodeError, ValueError) as e:
-        logger.warning(f"Generator JSON parse failed: {e}. Raw: {raw[:200]}")
-        result = {
-            "response": "INSUFFICIENT_CONTEXT: response could not be parsed.",
-            "citations": [],
-            "confidence": 0.0,
-            "needs_retrieval": True,
-            "retrieval_hint": "Original response was malformed. Retry with simpler query.",
-        }
+        m = re.search(r'\{[\s\S]*\}', raw)
+        if m:
+            try:
+                result = json.loads(m.group())
+            except (json.JSONDecodeError, ValueError):
+                result = {}
+        else:
+            result = {}
+        if not result:
+            logger.warning(f"Generator JSON parse failed: {e}. Raw: {raw[:200]}")
+            result = {
+                "response": "INSUFFICIENT_CONTEXT: response could not be parsed.",
+                "citations": [],
+                "confidence": 0.0,
+                "needs_retrieval": True,
+                "retrieval_hint": "Original response was malformed. Retry with simpler query.",
+            }
     logger.info(f"Generator produced response. Confidence: {result.get('confidence')}, Needs retrieval: {result.get('needs_retrieval')}")
     return result
 
@@ -146,8 +166,8 @@ Context Chunks:
 Generate a grounded response using only the context above."""
 
     client = AsyncOpenAI(
-        api_key=settings.groq_api_key,
-        base_url="https://api.groq.com/openai/v1",
+        api_key=settings.llm_api_key,
+        base_url=settings.llm_base_url,
     )
 
     accumulated: list[str] = []
