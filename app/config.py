@@ -120,6 +120,12 @@ class Settings(BaseSettings):
     # Health
     health_queue_warn_threshold: float = 0.95
 
+    # RAGAS evaluation
+    ragas_enabled: bool = True
+    ragas_sample_size: int = 10
+    ragas_llm_model: str = "groq/llama-3.3-70b-versatile"
+    ragas_embedding_model: str = "BAAI/bge-base-en-v1.5"
+
     @field_validator("github_repos", mode="before")
     @classmethod
     def _parse_github_repos(cls, v: object) -> object:

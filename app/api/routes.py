@@ -287,6 +287,116 @@ async def get_ingest_queue_health(request: Request):
     }
 
 
+# ── RAGAS evaluation routes ───────────────────────────────────────────────────
+
+class RagasSampleRequest(BaseModel):
+    question: str
+    answer: str
+    contexts: list[str]
+    ground_truth: str = ""
+
+
+class RagasEvaluateRequest(BaseModel):
+    samples: list[RagasSampleRequest]
+
+
+@router.post("/ragas/evaluate", tags=["Evaluation"], status_code=200)
+@limiter.limit("5/minute")
+async def ragas_evaluate(request: Request, body: RagasEvaluateRequest):
+    """Run RAGAS metrics over the provided samples.
+
+    Returns mean faithfulness, answer_relevancy, context_precision, and
+    context_recall (when ground_truth is supplied).  Uses Groq as the LLM
+    and the local bge embeddings — no OpenAI key required.
+    """
+    if not settings.ragas_enabled:
+        raise HTTPException(status_code=503, detail="RAGAS evaluation is disabled (ragas_enabled=false)")
+    if not body.samples:
+        raise HTTPException(status_code=400, detail="samples list cannot be empty")
+
+    from app.evaluation.ragas_evaluator import RagasEvaluator, RagasSample
+
+    evaluator = RagasEvaluator()
+    samples = [
+        RagasSample(
+            question=s.question,
+            answer=s.answer,
+            contexts=s.contexts,
+            ground_truth=s.ground_truth,
+        )
+        for s in body.samples
+    ]
+    result = await evaluator.evaluate_batch_async(samples)
+
+    if result.error:
+        raise HTTPException(status_code=502, detail=f"RAGAS evaluation error: {result.error}")
+
+    return {
+        "faithfulness": result.faithfulness,
+        "answer_relevancy": result.answer_relevancy,
+        "context_recall": result.context_recall,
+        "context_precision": result.context_precision,
+        "samples_evaluated": result.samples_evaluated,
+    }
+
+
+@router.get("/ragas/benchmark", tags=["Evaluation"])
+@limiter.limit("1/hour")
+async def ragas_benchmark(request: Request):
+    """Run RAGAS over a fixed sample drawn from the ingested corpus.
+
+    Capped at settings.ragas_sample_size items.  Intended for periodic
+    regression runs — rate-limited to 1/hour to protect Groq quota.
+    """
+    if not settings.ragas_enabled:
+        raise HTTPException(status_code=503, detail="RAGAS evaluation is disabled (ragas_enabled=false)")
+
+    from app.retrieval.searcher import hybrid_search
+    from app.agents.orchestrator import run_pipeline
+    from app.evaluation.ragas_evaluator import RagasEvaluator, RagasSample
+
+    benchmark_queries = [
+        "What is authorization-native retrieval?",
+        "How does the RBAC allowlist work?",
+        "What connectors are supported?",
+        "What is the evaluator retry ceiling?",
+        "How does BM25 complement vector search?",
+    ][: settings.ragas_sample_size]
+
+    samples = []
+    for query in benchmark_queries:
+        try:
+            result = await run_pipeline(query)
+            contexts = [c.get("text", "") for c in result.get("sources", [])]
+            samples.append(
+                RagasSample(
+                    question=query,
+                    answer=result.get("answer", ""),
+                    contexts=contexts or [""],
+                )
+            )
+        except Exception as exc:
+            logger.warning(f"Benchmark query failed: {query!r} — {exc}")
+
+    if not samples:
+        raise HTTPException(status_code=502, detail="No benchmark samples could be generated")
+
+    evaluator = RagasEvaluator()
+    result = await evaluator.evaluate_batch_async(samples)
+
+    if result.error:
+        raise HTTPException(status_code=502, detail=f"RAGAS benchmark error: {result.error}")
+
+    return {
+        "faithfulness": result.faithfulness,
+        "answer_relevancy": result.answer_relevancy,
+        "context_recall": result.context_recall,
+        "context_precision": result.context_precision,
+        "samples_evaluated": result.samples_evaluated,
+        "queries_run": len(samples),
+    }
+
+
 @router.delete("/collection/reset", tags=["System"])
 async def reset_collection():
     import app.db.turbovec_store as tvs

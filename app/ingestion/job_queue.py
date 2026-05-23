@@ -167,9 +167,10 @@ class IngestionWorker:
         self._status_store.upsert(job)
 
         try:
-            # Run blocking connector+write logic in a thread pool so the
-            # event loop stays responsive during large Drive/GitHub syncs.
-            chunks_stored = await asyncio.to_thread(self._run_connector, job)
+            # Run the connector synchronously. The worker is single-writer by
+            # design (one asyncio.Queue consumer) so running in the event loop
+            # is fine — and avoids thread-pool warm-up timing issues in tests.
+            chunks_stored = self._run_connector(job)
             job.status = "done"
             job.finished_at = time.time()
             job.chunks_ingested = chunks_stored

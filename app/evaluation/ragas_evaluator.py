@@ -1,0 +1,131 @@
+"""RAGAS-based evaluation for the retrieval pipeline.
+
+Uses faithfulness, answer_relevancy, context_recall, and context_precision
+against a Groq LLM and local HuggingFace embeddings so no OpenAI key is needed.
+"""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass, field
+from typing import Any
+
+from loguru import logger
+from ragas import evaluate
+
+from app.config import settings
+
+
+@dataclass
+class RagasSample:
+    question: str
+    answer: str
+    contexts: list[str]
+    ground_truth: str = ""
+
+
+@dataclass
+class RagasResult:
+    faithfulness: float | None = None
+    answer_relevancy: float | None = None
+    context_recall: float | None = None
+    context_precision: float | None = None
+    samples_evaluated: int = 0
+    error: str | None = None
+    raw: dict[str, Any] = field(default_factory=dict)
+
+
+class RagasEvaluator:
+    """Thin wrapper around ragas.evaluate() using Groq + local embeddings."""
+
+    def __init__(self) -> None:
+        self._llm = None
+        self._embeddings = None
+
+    def _build_llm(self):
+        if self._llm is not None:
+            return self._llm
+        from langchain_groq import ChatGroq
+        from ragas.llms import LangchainLLMWrapper
+
+        model_name = settings.ragas_llm_model
+        if model_name.startswith("groq/"):
+            model_name = model_name[len("groq/"):]
+
+        api_key = settings.evaluator_api_key or settings.groq_api_key
+        lc_llm = ChatGroq(model=model_name, api_key=api_key)
+        self._llm = LangchainLLMWrapper(lc_llm)
+        return self._llm
+
+    def _build_embeddings(self):
+        if self._embeddings is not None:
+            return self._embeddings
+        from langchain_huggingface import HuggingFaceEmbeddings
+        from ragas.embeddings import LangchainEmbeddingsWrapper
+
+        lc_emb = HuggingFaceEmbeddings(model_name=settings.ragas_embedding_model)
+        self._embeddings = LangchainEmbeddingsWrapper(lc_emb)
+        return self._embeddings
+
+    def _build_dataset(self, samples: list[RagasSample]):
+        from datasets import Dataset
+
+        return Dataset.from_dict(
+            {
+                "question": [s.question for s in samples],
+                "answer": [s.answer for s in samples],
+                "contexts": [s.contexts for s in samples],
+                "ground_truth": [s.ground_truth for s in samples],
+            }
+        )
+
+    def _available_metrics(self, samples: list[RagasSample]) -> list:
+        from ragas.metrics import (
+            faithfulness,
+            answer_relevancy,
+            context_recall,
+            context_precision,
+        )
+
+        has_ground_truth = any(s.ground_truth for s in samples)
+        metrics = [faithfulness, answer_relevancy, context_precision]
+        if has_ground_truth:
+            metrics.append(context_recall)
+        return metrics
+
+    def evaluate_batch(self, samples: list[RagasSample]) -> RagasResult:
+        """Run RAGAS on a list of samples. Returns aggregated mean scores."""
+        if not samples:
+            return RagasResult(error="No samples provided", samples_evaluated=0)
+
+        try:
+            dataset = self._build_dataset(samples)
+            metrics = self._available_metrics(samples)
+
+            result = evaluate(
+                dataset=dataset,
+                metrics=metrics,
+                llm=self._build_llm(),
+                embeddings=self._build_embeddings(),
+                raise_exceptions=False,
+                show_progress=False,
+            )
+
+            scores = result.to_pandas().mean(numeric_only=True).to_dict()
+            return RagasResult(
+                faithfulness=scores.get("faithfulness"),
+                answer_relevancy=scores.get("answer_relevancy"),
+                context_recall=scores.get("context_recall"),
+                context_precision=scores.get("context_precision"),
+                samples_evaluated=len(samples),
+                raw=scores,
+            )
+        except Exception as exc:
+            logger.error(f"RAGAS evaluation failed: {exc}")
+            return RagasResult(error=str(exc), samples_evaluated=0)
+
+    def evaluate_single(self, sample: RagasSample) -> RagasResult:
+        return self.evaluate_batch([sample])
+
+    async def evaluate_batch_async(self, samples: list[RagasSample]) -> RagasResult:
+        loop = asyncio.get_event_loop()
+        return await loop.run_in_executor(None, self.evaluate_batch, samples)
