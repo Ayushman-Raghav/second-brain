@@ -107,6 +107,11 @@ class Settings(BaseSettings):
         "application/pdf",
     ]
 
+    # Async ingestion pipeline
+    ingestion_queue_maxsize: int = 200
+    ingestion_max_retries: int = 3
+    ingestion_retry_backoff_base: int = 2
+
     @field_validator("github_repos", mode="before")
     @classmethod
     def _parse_github_repos(cls, v: object) -> object:

@@ -104,7 +104,7 @@ corruption or runaway token costs — not loud errors.
 
 ## Test Suite
 
-### 13. 140 tests must pass before any commit
+### 13. 178 tests must pass before any commit
     pytest tests/ -v
     Required packages: PyGithub, slack-sdk
     If either is missing: pip install PyGithub slack-sdk
@@ -136,13 +136,11 @@ corruption or runaway token costs — not loud errors.
 - Notion connector (notion_connector.py)
 - GitHub connector (github_connector.py)
 - Google Drive connector (gdrive_connector.py) — OAuth2, Docs/Slides/PDF/txt, uint64 RBAC members
+- Async ingestion pipeline (job_queue.py) — asyncio.Queue, single worker, retry + backoff, POST /ingest
 - Auth / RBAC resolver (permissions.py)
 - SSE streaming endpoint (GET /api/v1/ask/stream)
 - Blocking endpoint (POST /api/v1/ask)
 
 ## What Is NOT Built Yet
-- Retrieval regression tests (no permission leakage 
-  simulation, no recall regression, no adversarial tests)
-- Async ingestion pipeline
 - Production hardening (multi-tenant, secret management,
   rate limiting, health checks)

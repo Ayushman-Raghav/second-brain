@@ -1,4 +1,6 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException, Query
+import uuid
+
+from fastapi import APIRouter, UploadFile, File, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from pathlib import Path
@@ -32,6 +34,12 @@ router = APIRouter()
 class IngestDirRequest(BaseModel):
     directory: str | None = None
     force: bool = False
+
+
+class IngestJobRequest(BaseModel):
+    source: str           # "gdrive"|"github"|"slack"|"notion"|"local"
+    user_id: int
+    config: dict = {}
 
 
 class SearchRequest(BaseModel):
@@ -212,6 +220,66 @@ async def health():
         return {"status": "ok", "store": "turbovec", "vectors": len(index)}
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"Store unavailable: {e}")
+
+
+@router.post("/ingest", tags=["Ingestion"], status_code=202)
+async def enqueue_ingest_job(body: IngestJobRequest, request: Request):
+    """Submit a connector ingestion job. Returns immediately with a job_id for polling."""
+    from app.ingestion.job_queue import IngestionJob, QueueFullError
+
+    queue = request.app.state.ingestion_queue
+    job = IngestionJob(
+        job_id=str(uuid.uuid4()),
+        source=body.source,
+        user_id=body.user_id,
+        config=body.config,
+    )
+    try:
+        job_id = queue.enqueue(job)
+    except QueueFullError as exc:
+        raise HTTPException(status_code=429, detail=str(exc))
+
+    return {"job_id": job_id, "status": "queued"}
+
+
+@router.get("/ingest/status/{job_id}", tags=["Ingestion"])
+async def get_ingest_job_status(job_id: str, request: Request):
+    """Poll the status of an ingestion job."""
+    status_store = request.app.state.ingestion_status
+    job = status_store.get(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found")
+    return {
+        "job_id": job.job_id,
+        "source": job.source,
+        "status": job.status,
+        "chunks_ingested": job.chunks_ingested,
+        "retry_count": job.retry_count,
+        "error": job.error,
+        "created_at": job.created_at,
+        "started_at": job.started_at,
+        "finished_at": job.finished_at,
+    }
+
+
+@router.get("/ingest/queue", tags=["Ingestion"])
+async def get_ingest_queue_health(request: Request):
+    """Return current queue depth and recent job list."""
+    queue = request.app.state.ingestion_queue
+    status_store = request.app.state.ingestion_status
+    recent = status_store.recent(n=20)
+    return {
+        "queue_size": queue.size(),
+        "recent_jobs": [
+            {
+                "job_id": j.job_id,
+                "source": j.source,
+                "status": j.status,
+                "chunks_ingested": j.chunks_ingested,
+            }
+            for j in recent
+        ],
+    }
 
 
 @router.delete("/collection/reset", tags=["System"])

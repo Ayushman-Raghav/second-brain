@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -18,7 +20,23 @@ async def lifespan(app: FastAPI):
     from app.db.turbovec_store import get_index
     get_index()
     logger.info("Turbovec index ready")
+
+    from app.ingestion.job_queue import IngestionQueue, JobStatusStore, IngestionWorker
+    queue = IngestionQueue()
+    status_store = JobStatusStore()
+    worker = IngestionWorker(queue, status_store)
+    worker_task = asyncio.create_task(worker.start())
+    app.state.ingestion_queue = queue
+    app.state.ingestion_status = status_store
+    logger.info("Ingestion worker started")
+
     yield
+
+    worker_task.cancel()
+    try:
+        await worker_task
+    except asyncio.CancelledError:
+        pass
     logger.info("Shutting down")
 
 
