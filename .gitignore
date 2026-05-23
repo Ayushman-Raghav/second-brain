@@ -6,6 +6,7 @@ __pycache__/
 .env
 *.egg-info/
 .venv/
+.venv-graphify/
 venv/
 
 # turbovec index files - runtime, binary, changes on every ingest
@@ -34,3 +35,8 @@ build/
 # OS files
 Thumbs.db
 .DS_Store
+
+# Graphify - exclude generated/local files
+graphify-out/manifest.json
+graphify-out/cost.json
+graphify-out/cache/
