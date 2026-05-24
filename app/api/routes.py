@@ -355,16 +355,31 @@ async def ragas_benchmark(request: Request):
     from app.agents.orchestrator import run_pipeline
     from app.evaluation.ragas_evaluator import RagasEvaluator, RagasSample
 
-    benchmark_queries = [
-        "What is authorization-native retrieval?",
-        "How does the RBAC allowlist work?",
-        "What connectors are supported?",
-        "What is the evaluator retry ceiling?",
-        "How does BM25 complement vector search?",
+    benchmark_queries: list[tuple[str, str]] = [
+        (
+            "What is the evaluator retry ceiling?",
+            "3",
+        ),
+        (
+            "What embedding model does Second Brain use?",
+            "BAAI/bge-base-en-v1.5",
+        ),
+        (
+            "What is the chunk size configuration?",
+            "512 tokens with 64 token overlap",
+        ),
+        (
+            "What models does the model router use for simple versus complex queries?",
+            "simple uses llama-3.1-8b-instant, complex uses llama-3.3-70b-versatile",
+        ),
+        (
+            "What happens if the turbovec index file is written to directly without the atomic checkpoint pattern?",
+            "index corruption on crash",
+        ),
     ][: settings.ragas_sample_size]
 
     samples = []
-    for query in benchmark_queries:
+    for query, ground_truth in benchmark_queries:
         try:
             result = await run_pipeline(query)
             contexts = [c.get("text", "") for c in result.get("sources", [])]
@@ -373,6 +388,7 @@ async def ragas_benchmark(request: Request):
                     question=query,
                     answer=result.get("answer", ""),
                     contexts=contexts or [""],
+                    ground_truth=ground_truth,
                 )
             )
         except Exception as exc:
