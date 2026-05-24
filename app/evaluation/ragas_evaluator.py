@@ -79,13 +79,19 @@ class RagasEvaluator:
     def _build_dataset(self, samples: list[RagasSample]):
         from datasets import Dataset
 
-        return Dataset.from_dict(
-            {
-                "question": [s.question for s in samples],
-                "answer": [s.answer for s in samples],
-                "contexts": [s.contexts for s in samples],
-                "ground_truth": [s.ground_truth for s in samples],
-            }
+        # RAGAS 0.2.x renamed columns from 0.1.x:
+        #   question → user_input, answer → response,
+        #   contexts → retrieved_contexts, ground_truth → reference
+        return Dataset.from_list(
+            [
+                {
+                    "user_input": s.question,
+                    "response": s.answer,
+                    "retrieved_contexts": s.contexts,
+                    "reference": s.ground_truth if s.ground_truth else s.answer,
+                }
+                for s in samples
+            ]
         )
 
     def _available_metrics(self, samples: list[RagasSample]) -> list:
