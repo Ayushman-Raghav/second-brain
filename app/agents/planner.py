@@ -51,11 +51,11 @@ async def run_planner(query: str, user_id: str | None = None) -> dict:
     )
 
     client = AsyncOpenAI(
-        api_key=settings.llm_api_key,
-        base_url=settings.llm_base_url,
+        api_key=settings.get_evaluator_api_key,
+        base_url=settings.get_evaluator_base_url,
     )
     response = await client.chat.completions.create(
-        model=settings.llm_small_model,
+        model=settings.planner_model,
         max_tokens=400,
         messages=[
             {"role": "system", "content": PLANNER_SYSTEM_PROMPT},

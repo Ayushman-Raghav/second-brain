@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     llm_large_model: str = "gpt-oss-120b"
 
     # LLM models (legacy fields — kept for backward compat)
-    planner_model: str = "llama-3.3-70b-versatile"
+    planner_model: str = "llama-3.1-8b-instant"
     generator_model: str = "llama-3.3-70b-versatile"
     evaluator_model_override: str = Field(
         default="",
