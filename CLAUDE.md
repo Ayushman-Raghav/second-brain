@@ -104,7 +104,7 @@ corruption or runaway token costs — not loud errors.
 
 ## Test Suite
 
-### 13. 192 tests must pass before any commit
+### 13. 199 tests must pass before any commit
     pytest tests/ -v
     Required packages: PyGithub, slack-sdk
     If either is missing: pip install PyGithub slack-sdk
@@ -143,6 +143,7 @@ corruption or runaway token costs — not loud errors.
 - SSE streaming endpoint (GET /api/v1/ask/stream)
 - Blocking endpoint (POST /api/v1/ask)
 - RAGAS integration (ragas_evaluator.py) — POST /api/v1/ragas/evaluate (5/min), GET /api/v1/ragas/benchmark (1/hour)
+- Graphify graph context (graph_context.py) — injects knowledge graph nodes into Planner prompt; 786 nodes, 1389 edges; graceful degradation when graph files absent
 
 ## What Is NOT Built Yet
 - Production hardening (multi-tenant, secret management)

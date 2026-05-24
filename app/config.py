@@ -120,6 +120,11 @@ class Settings(BaseSettings):
     # Health
     health_queue_warn_threshold: float = 0.95
 
+    # Graphify knowledge graph
+    graphify_enabled: bool = True
+    graphify_graph_path: str = "graphify-out/graph.json"
+    graphify_report_path: str = "graphify-out/GRAPH_REPORT.md"
+
     # RAGAS evaluation
     ragas_enabled: bool = True
     ragas_sample_size: int = 10
