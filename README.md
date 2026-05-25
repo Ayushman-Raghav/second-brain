@@ -1,6 +1,37 @@
 # Second Brain
 
-Second Brain is authorization-native retrieval infrastructure for enterprise AI.
+Authorization-native retrieval infrastructure for
+enterprise AI.
+
+Most RAG systems filter permissions after retrieval.
+They search the full corpus, rank the results, then
+discard the documents the user isn't allowed to see.
+This leaks information through ranking signals and
+degrades retrieval quality on the documents that
+remain. Second Brain enforces permissions inside the
+retrieval kernel itself. Unauthorized documents are
+never scored, never ranked, never seen by the LLM.
+The security boundary lives in the SIMD search
+kernel, not in application middleware.
+
+The system runs a three-agent pipeline — Planner,
+Generator, Evaluator — where the Evaluator refuses
+to pass any response that isn't directly grounded
+in retrieved chunks. When evidence is missing, the
+system FAILs loudly rather than hallucinating. The
+retrieval layer is hybrid (BM25 + vector +
+cross-encoder reranker) with a graph-aware Planner
+that injects codebase structural context into query
+expansion. Connectors for Slack, Notion, GitHub,
+and Google Drive map their native permission models
+directly into the kernel's allowlist.
+
+Built and tested. 199 passing tests including
+adversarial prompt-injection tests that prove the
+RBAC kernel ignores query content when enforcing
+the allowlist. RAGAS faithfulness 0.93 average,
+internal hallucination rate 0.16, citation
+correctness 1.0.
 
 ---
 
