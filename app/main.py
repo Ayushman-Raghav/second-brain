@@ -13,6 +13,7 @@ from app.config import settings
 from app.api.limiter import limiter
 from app.api.routes import router
 from app.api.connector_routes import router as connector_router
+from app.api.conversation_routes import router as conversation_router
 from app.api.observability_routes import router as observability_router
 from app.evaluation.benchmark_report import router as benchmark_router
 from app.api.health import router as health_router
@@ -64,6 +65,7 @@ app.add_middleware(
 app.include_router(health_router)
 app.include_router(router, prefix="/api/v1")
 app.include_router(connector_router, prefix="/api/v1")
+app.include_router(conversation_router, prefix="/api/v1")
 app.include_router(observability_router, prefix="/api/v1")
 app.include_router(benchmark_router, prefix="/api/v1")
 

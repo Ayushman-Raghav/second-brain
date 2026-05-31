@@ -120,6 +120,11 @@ class Settings(BaseSettings):
     # Health
     health_queue_warn_threshold: float = 0.95
 
+    # Conversation Intelligence
+    conversation_model: str = "qwen3:8b"
+    conversation_base_url: str = ""   # when blank, falls back to llm_base_url
+    conversation_api_key: str = ""    # when blank, falls back to groq_api_key
+
     # Graphify knowledge graph
     graphify_enabled: bool = True
     graphify_graph_path: str = "graphify-out/graph.json"
