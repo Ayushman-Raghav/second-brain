@@ -18,6 +18,7 @@ from app.agents.conversation_extractor import (
     _validate_grounding,
     run_extraction,
 )
+from app.config import settings
 from app.models.conversation import ActionItem, ConversationAnalysis, Objection
 
 # ── Fixture transcript ────────────────────────────────────────────────────────
@@ -192,8 +193,9 @@ def test_validate_grounding_tolerates_smart_quote_difference():
 
 
 @pytest.mark.asyncio
-async def test_run_extraction_happy_path():
+async def test_run_extraction_happy_path(monkeypatch):
     """AC1 — POST with transcript returns valid ConversationAnalysis with non-empty follow_up_draft."""
+    monkeypatch.setattr(settings, "conversation_base_url", "")
     mock = _mock_client(_good_extraction_json())
     with patch("app.agents.conversation_extractor.AsyncOpenAI", return_value=mock):
         result = await run_extraction(TRANSCRIPT, conversation_id="conv-001")
@@ -216,8 +218,9 @@ async def test_run_extraction_happy_path():
 
 
 @pytest.mark.asyncio
-async def test_run_extraction_retries_once_on_grounding_failure():
+async def test_run_extraction_retries_once_on_grounding_failure(monkeypatch):
     """AC3 — bad source_quote on first attempt triggers exactly one retry."""
+    monkeypatch.setattr(settings, "conversation_base_url", "")
     bad_json = json.dumps({
         "action_items": [
             {"text": "Something", "owner": None, "source_quote": "completely made up quote here"}
@@ -236,8 +239,9 @@ async def test_run_extraction_retries_once_on_grounding_failure():
 
 
 @pytest.mark.asyncio
-async def test_run_extraction_returns_grounded_false_after_retry_exhaustion():
+async def test_run_extraction_returns_grounded_false_after_retry_exhaustion(monkeypatch):
     """AC3 — both attempts fail grounding → grounded=False, best-effort returned."""
+    monkeypatch.setattr(settings, "conversation_base_url", "")
     bad_json = json.dumps({
         "action_items": [
             {"text": "Something", "owner": None, "source_quote": "completely made up quote"}
@@ -297,8 +301,9 @@ def test_audio_path_missing_model_raises_clear_error():
 # ── AC5: full endpoint (offline, no live LLM) ────────────────────────────────
 
 
-def test_endpoint_analyze_conversation_text():
+def test_endpoint_analyze_conversation_text(monkeypatch):
     """AC5 — POST /api/v1/conversations/analyze with transcript returns 200 and valid schema."""
+    monkeypatch.setattr(settings, "conversation_base_url", "")
     from app.main import app
 
     mock_queue = MagicMock()
