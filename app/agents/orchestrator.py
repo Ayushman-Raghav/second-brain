@@ -25,6 +25,8 @@ MAX_RETRIES = 2
 
 
 def _file_answer(query: str, answer: str, source_provenance: list[str]) -> None:
+    if settings.demo_mode:
+        return
     qhash = hashlib.sha256(query.encode()).hexdigest()[:16]
     source = f"answer::{qhash}"
     text = f"Q: {query}\nA: {answer}"

@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     # App
     app_name: str = "Second Brain"
     debug: bool = True
+    demo_mode: bool = False
 
     # Vector store
     indices_dir: str = "indices"

@@ -142,14 +142,14 @@ def run_ask_query(
 
 def run_ingest_query(base_url: str, label: str) -> dict:
     _header(label)
-    print(f"  Ingesting: {dim('CLAUDE.md  (source=local)')} ")
+    print(f"  Ingesting: {dim('data/demo_corpus  (source=local)')} ")
     print(f"\n  {SPIN} Submitting job...")
 
     t0 = time.perf_counter()
     try:
         r = SESSION.post(
             f"{base_url}/api/v1/ingest",
-            data=json.dumps({"source": "local", "user_id": 1, "config": {"path": "CLAUDE.md"}}),
+            data=json.dumps({"source": "local", "user_id": 1, "config": {"directory": "data/demo_corpus"}}),
             timeout=30,
         )
         r.raise_for_status()
@@ -286,6 +286,9 @@ def main() -> None:
     args = parser.parse_args()
     base_url = args.base_url.rstrip("/")
 
+    _demo_mode_was_set = os.environ.get("DEMO_MODE", "").lower() in ("1", "true", "yes")
+    os.environ.setdefault("DEMO_MODE", "true")
+
     print()
     print(f"  {bold('SECOND BRAIN')} — technical demo")
     print(f"  Server: {dim(base_url)}")
@@ -293,11 +296,13 @@ def main() -> None:
 
     check_server(base_url)
     print(f"  {TICK} Server is up")
+    if not _demo_mode_was_set:
+        print(f"  {yellow('NOTE')} Server must be started with DEMO_MODE=true to suppress answer filing")
 
     labels = [
         "SECURITY: Authorized user query",
-        "GROUNDING: Factual technical query",
-        "ARCHITECTURE: Graph-informed query",
+        "GROUNDING: Configuration factual query",
+        "ARCHITECTURE: Safety constraint query",
         "INGESTION: Async job pipeline",
         "PRODUCTION: Health check",
     ]
@@ -316,15 +321,15 @@ def main() -> None:
     r2 = run_ask_query(
         base_url,
         f"[Q2] {labels[1]}",
-        "What embedding model does Second Brain use?",
+        "What is the chunk size and overlap configuration?",
     )
     results.append(r2)
 
-    # Q3 — Architecture / graph-aware planning
+    # Q3 — Architecture / safety constraint
     r3 = run_ask_query(
         base_url,
         f"[Q3] {labels[2]}",
-        "How does the RBAC allowlist work in the retrieval layer?",
+        "What is the atomic checkpoint pattern for the turbovec index?",
     )
     results.append(r3)
 
