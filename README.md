@@ -149,6 +149,51 @@ Adding a connector means implementing `ingest() → List[Chunk]` and registering
 
 ---
 
+## Conversation Intelligence
+
+A feature of second-brain that turns a conversation into structured, verifiable output. A transcript (or an audio file) goes in, and three things come out: the action items, the objections raised, and a drafted follow-up. It runs on the existing second-brain stack rather than as a separate service — the conversation flows through the same connector → chunker → embedder → vector-store path as any other document, so it becomes searchable, and the extraction reuses the existing generator/evaluator agent loop.
+
+### Grounded by design
+
+Every action item and objection carries a `source_quote`: a verbatim slice of the transcript, 15 words or fewer. A separate validation step checks that each quote actually appears in the source and rejects anything that doesn't, retrying once before flagging the result as ungrounded. The point is that nothing in the output is unverifiable — every extracted claim traces back to the exact words that produced it.
+
+```json
+{
+  "grounded": true,
+  "action_items": [
+    { "text": "Send pricing tiers and competitor comparison by Thursday",
+      "owner": "Rep", "source_quote": "I'll get that over by Thursday" }
+  ],
+  "objections": [
+    { "text": "Price is too high", "source_quote": "the price is steep for us right now" },
+    { "text": "Already using a competitor", "source_quote": "we already use a competitor" }
+  ],
+  "follow_up_draft": "..."
+}
+```
+
+### Local by default, frontier when it earns it
+
+The LLM engine is a config switch, not a code change. It defaults to a local or OpenAI-compatible model (Ollama / Groq); a single `.env` value routes it to a frontier model instead (`CONVERSATION_BASE_URL=anthropic`). That switch surfaced a real finding.
+
+### A capability boundary worth knowing about
+
+The hard part of the extraction wasn't building it — it was one domain nuance. An action item should anchor its quote to the *commitment* ("I'll get that over by Thursday"), not the *request* ("Can you send pricing"). The committing speaker is who you follow up with.
+
+A local Llama 3.3 70B inferred the right owner but kept anchoring the quote to the request, across three prompt revisions — a plain rule, a one-shot example, then a contrastive example showing the wrong case explicitly. It understood *who* should act; it wouldn't quote the right line.
+
+The same prompt, unchanged, run against Claude Sonnet 4.6, anchored to the commitment on the first attempt — and produced a follow-up that referenced the promised date directly. The only variable was the model.
+
+The takeaway isn't "use the big model." It's that this specific reasoning step sits above the local model's ceiling and below the frontier model's floor — so the right architecture is tiered: run the bulk locally, escalate the extraction step where the quality actually matters. Which is the "local-first, cloud when necessary" principle the rest of the system is built on, now with a measured boundary behind it instead of a guess.
+
+### Design notes
+
+- Reuses the existing connector, ingestion, and agent-loop modules — no new vector store or engine.
+- Engine selection handles both OpenAI-compatible endpoints (Groq, Ollama) and Anthropic's native SDK, since the auth schemes differ.
+- Test suite is hermetic: the extractor tests mock both client branches, so they're deterministic regardless of which engine `.env` points at.
+
+---
+
 ## Quick Start
 
 Requires Python 3.10+ and a Groq API key ([free tier](https://console.groq.com): 100K tokens/day).
