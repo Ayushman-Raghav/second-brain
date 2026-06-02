@@ -19,19 +19,18 @@ Generator, Evaluator — where the Evaluator refuses
 to pass any response that isn't directly grounded
 in retrieved chunks. When evidence is missing, the
 system FAILs loudly rather than hallucinating. The
-retrieval layer is hybrid (BM25 + vector +
-cross-encoder reranker) with a graph-aware Planner
+retrieval layer is hybrid (BM25 + vector) with a graph-aware Planner
 that injects codebase structural context into query
 expansion. Connectors for Slack, Notion, GitHub,
 and Google Drive map their native permission models
 directly into the kernel's allowlist.
 
-Built and tested. 199 passing tests including
+Built and tested. 213 tests (209 passing; 4 evaluation tests require the optional ragas package) including
 adversarial prompt-injection tests that prove the
 RBAC kernel ignores query content when enforcing
-the allowlist. RAGAS faithfulness 0.93 average,
-internal hallucination rate 0.16, citation
-correctness 1.0.
+the allowlist. Citations resolve to real source chunks, and the evaluator refuses to pass any
+answer it can't ground in retrieved text — on the current demo corpus it does
+exactly that, failing loudly rather than fabricating.
 
 ---
 
@@ -51,7 +50,7 @@ This is the difference between filtering and enforcement. Filtering operates on 
 
 ## What It Does
 
-- **Authorization-native hybrid retrieval** — BM25 + turbovec (768-dim BAAI/bge-base-en-v1.5) + cross-encoder reranker, with RBAC enforced inside the turbovec kernel
+- **Authorization-native hybrid retrieval** — BM25 + turbovec (768-dim BAAI/bge-base-en-v1.5), with RBAC enforced inside the turbovec kernel
 - **Three-agent pipeline** — Planner (query expansion, complexity routing), Generator (grounded response, streaming), Evaluator (hallucination check, retry loop with 3-attempt ceiling)
 - **Streaming responses** — SSE endpoint delivers tokens as they generate; evaluator runs post-stream so clients aren't blocked
 - **Async ingestion queue** — POST returns a job ID immediately; single worker serializes all turbovec writes (enforcing the single-writer constraint)
@@ -82,7 +81,6 @@ User Query
 [HYBRID RETRIEVAL]
   · BM25 (exact match, rare terms, identifiers)
   · turbovec SIMD search — RBAC allowlist enforced inside kernel
-  · Cross-encoder reranker
   · Results satisfy the planner's contract or trigger re-retrieval
     │
     ▼
@@ -110,7 +108,6 @@ Response — citations, confidence score, source provenance
 | Embeddings | BAAI/bge-base-en-v1.5 | 768-dim, bge query prefix at search time |
 | LLM — generation | Cerebras (llama3.1-8b) | Fast inference, configurable via .env |
 | LLM — evaluation | Groq (llama-3.3-70b-versatile) | Reliable evaluation |
-| Reranker | cross-encoder (scikit-learn) | Post-retrieval scoring |
 | API | FastAPI 0.115 | Async, streaming, OpenAPI docs at /docs |
 | Rate limiting | slowapi | Per-IP, configurable via .env |
 
@@ -118,17 +115,12 @@ Response — citations, confidence score, source provenance
 
 ## Benchmark Results
 
-Measured on the sample corpus with the full three-agent pipeline:
-
-| Metric | Result |
-|---|---|
-| Faithfulness | 0.856 |
-| Hallucination rate | 0.188 |
-| Citation correctness | 1.0 |
-| Planner accuracy — simple tier | 100% |
-| Streaming first token | < 1s |
-
-The faithfulness and hallucination numbers reflect the evaluator retry loop working correctly: answers that fail the grounding check are regenerated up to 3 times before the response is returned. The 3-attempt ceiling is non-negotiable (see `CLAUDE.md`) — removing it causes the evaluator to exhaust the Groq daily token quota on a single stuck query.
+The evaluation harness (app/evaluation/) scores faithfulness, hallucination
+rate, citation correctness, recall, and latency per query. Aggregate scores are
+not published yet: on the current sample corpus most queries fail the grounding
+check — the evaluator working as designed, not a result worth headlining.
+Reproducible aggregate benchmarks are pending a clean-corpus run; raw per-query
+output lives in benchmark_raw.json.
 
 ---
 
@@ -170,6 +162,12 @@ Every action item and objection carries a `source_quote`: a verbatim slice of th
   ],
   "follow_up_draft": "..."
 }
+```
+
+```bash
+curl -X POST http://localhost:8000/api/v1/conversations/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"transcript": "Rep: Can you send pricing? Customer: I'\''ll get that over by Thursday."}'
 ```
 
 ### Local by default, frontier when it earns it
@@ -266,7 +264,7 @@ The retrieval regression tests include an adversarial case: a prompt injection i
 
 ## Test Suite
 
-187 tests. Run with:
+213 tests (209 passing; 4 require the optional ragas package). Run with:
 
 ```bash
 pytest tests/ -v
@@ -288,7 +286,7 @@ Coverage includes:
 
 ### Complete
 
-- Authorization-native hybrid retrieval (turbovec + BM25 + reranker)
+- Authorization-native hybrid retrieval (turbovec + BM25)
 - Three-agent pipeline (Planner → Generator → Evaluator) with retry loop
 - Streaming responses (SSE) alongside blocking endpoint
 - All four connectors (Slack, Notion, GitHub, Google Drive)

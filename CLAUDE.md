@@ -124,7 +124,6 @@ corruption or runaway token costs — not loud errors.
 - turbovec vector store (turbovec_store.py)
 - Embedding: BAAI/bge-base-en-v1.5 (768-dim, bge query prefix applied at search time)
 - BM25 index (bm25_index.py)
-- Cross-encoder reranker (reranker.py)
 - Model Router (model_router.py)
 - Memory Guardrails (guardrails.py)
 - Decay Engine (decay_engine.py)
