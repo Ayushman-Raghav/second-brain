@@ -164,8 +164,7 @@ def github_sync(body: GitHubSyncRequest = GitHubSyncRequest()):
     for gh in gh_chunks:
         for sc in chunk_text(gh["content"], gh["source"]):
             sc["source_type"] = gh["source_type"]
-            sc["members"] = gh["members"]
-            sc["github_meta"] = gh["metadata"]
+            sc["github_meta"] = {**gh["metadata"], "members": gh["members"]}
             all_sub.append(sc)
 
     vectors = embed_texts([c["text"] for c in all_sub])

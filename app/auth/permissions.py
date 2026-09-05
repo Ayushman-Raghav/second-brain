@@ -3,9 +3,10 @@ RBAC permissions — allowlist computation for the query path.
 
 Trust model
 -----------
-``slack_meta.members`` is a point-in-time snapshot captured at last ingest
-or resync.  Membership staleness is bounded by
-``settings.slack_membership_resync_interval`` (default 3 600 s / 1 hour).
+Membership metadata (``slack_meta.members``, ``notion_meta.members``, ...)
+is a point-in-time snapshot captured at last ingest or resync.  Membership
+staleness is bounded by ``settings.slack_membership_resync_interval``
+(default 3 600 s / 1 hour, Slack-specific today).
 
 For sub-second access revocation (e.g. user removed from a private channel),
 call the resync endpoint::
@@ -14,7 +15,7 @@ call the resync endpoint::
 
 or call ``permissions.invalidate(user_id)`` to flush any cached allowlist.
 
-This eventual-consistency window is accepted by design: enterprise Slack
+This eventual-consistency window is accepted by design: enterprise
 membership changes slowly, and the resync endpoint provides an explicit
 freshness lever when tighter guarantees are needed.
 """
@@ -26,6 +27,20 @@ from typing import Optional
 from loguru import logger
 
 from app.config import settings
+
+# source_type -> payload key holding that connector's membership metadata.
+#
+# GitHub is deliberately absent. Its "members" field encodes repo-scope
+# ("public" or "github:{owner}/{repo}"), not a list of individual users, so
+# a membership check here would be semantically meaningless without a
+# separate user->repo-access mapping this codebase doesn't have. It falls
+# through to rbac_default_policy below — a distinct future feature, not
+# this fix.
+_MEMBER_META_KEY: dict[str, str] = {
+    "slack": "slack_meta",
+    "notion": "notion_meta",
+    "gdrive": "gdrive_meta",
+}
 
 
 def get_allowed_chunk_ids(user_id: Optional[str]) -> Optional[set[int]]:
@@ -39,9 +54,14 @@ def get_allowed_chunk_ids(user_id: Optional[str]) -> Optional[set[int]]:
 
     Policy
     ~~~~~~
-    * Slack chunks: visible when ``user_id`` appears in the chunk's
-      ``slack_meta.members`` list.
-    * Non-Slack chunks: governed by ``settings.rbac_default_policy``.
+    * Slack / Notion / Google Drive chunks: visible when ``user_id`` appears
+      in the chunk's per-connector membership list (``slack_meta.members``,
+      ``notion_meta.members``, ``gdrive_meta.members``). Google Drive members
+      are stored as ``int``; ``user_id`` is compared against a stringified
+      copy of that list.
+    * GitHub chunks and chunks with no recognized membership metadata
+      (including pre-fix content ingested before this connector's members
+      were wired up): governed by ``settings.rbac_default_policy``.
       ``"allow"`` → accessible to every authenticated user.
       ``"deny"``  → inaccessible unless an explicit grant is added later.
 
@@ -61,15 +81,22 @@ def get_allowed_chunk_ids(user_id: Optional[str]) -> Optional[set[int]]:
     allowed: set[int] = set()
     for chunk_id, payload in _payload_store.items():
         source_type = payload.get("source_type", "document")
+        meta_key = _MEMBER_META_KEY.get(source_type)
+        meta = payload.get(meta_key) if meta_key else None
 
-        if source_type == "slack":
-            members: list[str] = (payload.get("slack_meta") or {}).get("members", [])
-            if user_id in members:
+        if meta is not None:
+            members = meta.get("members", [])
+            member_ids = {str(m) for m in members}
+            if user_id in member_ids:
                 allowed.add(chunk_id)
+            # else: explicit membership list exists and excludes this user — deny.
         else:
+            # No recognized membership metadata for this chunk — either a
+            # source_type with no per-user membership scheme (GitHub,
+            # document, answer, ...) or pre-fix content that hasn't been
+            # re-synced since members were wired up. Defer to blanket policy.
             if settings.rbac_default_policy == "allow":
                 allowed.add(chunk_id)
-            # "deny" → non-Slack chunk not added
 
     logger.debug(
         f"RBAC: user={user_id!r} policy={settings.rbac_default_policy} "

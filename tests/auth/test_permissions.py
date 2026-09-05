@@ -26,6 +26,10 @@ MEMBER_A = "U_ALICE"
 MEMBER_B = "U_BOB"
 OUTSIDER = "U_OSCAR"
 
+NOTION_MEMBER_A = "notion-user-aaa"
+NOTION_OUTSIDER = "notion-user-zzz"
+GDRIVE_OWNER = 42
+
 
 def _vec(seed: int, dim: int = 384) -> list[float]:
     rng = np.random.default_rng(seed)
@@ -78,6 +82,70 @@ def _store_doc_chunk(chunk_index: int = 0) -> int:
         "chunk_index": chunk_index,
         "file_type": "md",
         "source_type": "document",
+    }
+    tvs._source_to_ids.setdefault(source, set()).add(cid)
+    return cid
+
+
+def _store_notion_chunk(chunk_index: int, members: list[str]) -> int:
+    """Insert a single Notion chunk and return its integer chunk ID."""
+    source = f"notion/page_{chunk_index}"
+    cid = int(stable_chunk_id(source, chunk_index))
+    tvs._payload_store[cid] = {
+        "text": f"notion page {chunk_index}",
+        "source": source,
+        "chunk_index": chunk_index,
+        "file_type": "md",
+        "source_type": "notion",
+        "notion_meta": {"page_id": f"page_{chunk_index}", "members": members},
+    }
+    tvs._source_to_ids.setdefault(source, set()).add(cid)
+    return cid
+
+
+def _store_notion_chunk_no_meta(chunk_index: int) -> int:
+    """Insert a Notion chunk with NO notion_meta — simulates pre-fix content
+    ingested before this connector's members were wired up."""
+    source = f"notion/legacy_{chunk_index}"
+    cid = int(stable_chunk_id(source, chunk_index))
+    tvs._payload_store[cid] = {
+        "text": f"legacy notion page {chunk_index}",
+        "source": source,
+        "chunk_index": chunk_index,
+        "file_type": "md",
+        "source_type": "notion",
+    }
+    tvs._source_to_ids.setdefault(source, set()).add(cid)
+    return cid
+
+
+def _store_gdrive_chunk(chunk_index: int, members: list[int]) -> int:
+    """Insert a single Google Drive chunk and return its integer chunk ID."""
+    source = f"gdrive/file_{chunk_index}"
+    cid = int(stable_chunk_id(source, chunk_index))
+    tvs._payload_store[cid] = {
+        "text": f"gdrive file {chunk_index}",
+        "source": source,
+        "chunk_index": chunk_index,
+        "file_type": "gdrive",
+        "source_type": "gdrive",
+        "gdrive_meta": {"file_id": f"file_{chunk_index}", "members": members},
+    }
+    tvs._source_to_ids.setdefault(source, set()).add(cid)
+    return cid
+
+
+def _store_github_chunk(chunk_index: int, members: list[str]) -> int:
+    """Insert a single GitHub chunk and return its integer chunk ID."""
+    source = f"github/repo_{chunk_index}"
+    cid = int(stable_chunk_id(source, chunk_index))
+    tvs._payload_store[cid] = {
+        "text": f"github content {chunk_index}",
+        "source": source,
+        "chunk_index": chunk_index,
+        "file_type": "github",
+        "source_type": "github",
+        "github_meta": {"repo": "acme/secret", "members": members},
     }
     tvs._source_to_ids.setdefault(source, set()).add(cid)
     return cid
@@ -157,6 +225,84 @@ def test_two_users_get_different_allowlists(monkeypatch):
 
     assert cid_a in al_a and cid_b not in al_a
     assert cid_b in al_b and cid_a not in al_b
+
+
+# ── Unit: Notion chunk membership ─────────────────────────────────────────────
+
+def test_user_in_notion_members_sees_chunk(monkeypatch):
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    cid = _store_notion_chunk(0, members=[NOTION_MEMBER_A])
+    result = get_allowed_chunk_ids(NOTION_MEMBER_A)
+    assert cid in result
+
+
+def test_user_not_in_notion_members_excluded(monkeypatch):
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    _store_notion_chunk(0, members=[NOTION_MEMBER_A])
+    result = get_allowed_chunk_ids(NOTION_OUTSIDER)
+    assert len(result) == 0
+
+
+# ── Unit: Google Drive chunk membership (int/str type mismatch) ─────────────
+
+def test_gdrive_owner_sees_chunk_str_user_id_matches_int_member(monkeypatch):
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    cid = _store_gdrive_chunk(0, members=[GDRIVE_OWNER])
+    result = get_allowed_chunk_ids(str(GDRIVE_OWNER))
+    assert cid in result, (
+        "user_id (str) should match a members list stored as int via the "
+        "explicit str() cast in get_allowed_chunk_ids"
+    )
+
+
+def test_gdrive_non_owner_excluded(monkeypatch):
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    _store_gdrive_chunk(0, members=[GDRIVE_OWNER])
+    result = get_allowed_chunk_ids("99")
+    assert len(result) == 0
+
+
+# ── Unit: GitHub intentionally falls through to rbac_default_policy ─────────
+
+def test_github_chunk_ignored_by_membership_check_allow_policy(monkeypatch):
+    """GitHub's members encode repo-scope ("github:{owner}/{repo}"), not a
+    list of individual users — checking user_id against it would be
+    semantically meaningless. This asserts the fallthrough is intentional:
+    even a user_id that happens to equal the stored scope string is not
+    treated as membership, only rbac_default_policy decides visibility."""
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "allow")
+    cid = _store_github_chunk(0, members=["github:acme/secret"])
+    result = get_allowed_chunk_ids("github:acme/secret")
+    assert cid in result, "allow policy includes it — not because of membership"
+
+
+def test_github_chunk_denied_under_deny_policy_despite_matching_string(monkeypatch):
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    _store_github_chunk(0, members=["github:acme/secret"])
+    result = get_allowed_chunk_ids("github:acme/secret")
+    assert len(result) == 0, (
+        "GitHub membership is never checked directly — deny policy blocks it "
+        "even though user_id happens to equal the stored scope string"
+    )
+
+
+# ── Unit: pre-fix content with no meta key degrades to policy ───────────────
+
+def test_recognized_source_type_without_meta_defers_to_allow_policy(monkeypatch):
+    """Simulates a Notion chunk ingested before this fix shipped: source_type
+    is already 'notion' but notion_meta was never captured. Must not error,
+    and must fall through to rbac_default_policy rather than hard-deny."""
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "allow")
+    cid = _store_notion_chunk_no_meta(0)
+    result = get_allowed_chunk_ids(NOTION_OUTSIDER)
+    assert cid in result, "missing meta should defer to policy, not hard-deny"
+
+
+def test_recognized_source_type_without_meta_defers_to_deny_policy(monkeypatch):
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    _store_notion_chunk_no_meta(0)
+    result = get_allowed_chunk_ids(NOTION_OUTSIDER)
+    assert len(result) == 0
 
 
 # ── Integration: hybrid_search respects allowlist ────────────────────────────
@@ -246,3 +392,91 @@ def test_allow_policy_user_sees_doc_not_others_slack(monkeypatch, tmp_path):
         assert slack_cid not in allowlist, (
             f"OUTSIDER should not see Slack chunk {slack_cid}"
         )
+
+
+# ── Integration: hybrid_search respects Notion/GDrive allowlist ─────────────
+
+def _ingest_notion_gdrive_chunks_for_search(monkeypatch, tmp_path):
+    """Ingest one Notion chunk (NOTION_MEMBER_A only) + one GDrive chunk
+    (owned by GDRIVE_OWNER) via turbovec."""
+    monkeypatch.setattr(srch, "embed_query", lambda q: _vec(0))
+
+    from app.ingestion.file_connector import stable_chunk_id as scid
+
+    notion_source = "notion/page_rbac"
+    notion_cid = int(scid(notion_source, 0))
+    gdrive_source = "gdrive/file_rbac"
+    gdrive_cid = int(scid(gdrive_source, 0))
+
+    chunks = [
+        {
+            "id": notion_cid,
+            "vector": _vec(1),
+            "text": "rbac-sentinel-notion page content",
+            "source": notion_source,
+            "chunk_index": 0,
+            "file_type": "md",
+            "source_type": "notion",
+            "notion_meta": {"page_id": "page_rbac", "members": [NOTION_MEMBER_A]},
+        },
+        {
+            "id": gdrive_cid,
+            "vector": _vec(2),
+            "text": "rbac-sentinel-gdrive file content",
+            "source": gdrive_source,
+            "chunk_index": 0,
+            "file_type": "gdrive",
+            "source_type": "gdrive",
+            "gdrive_meta": {"file_id": "file_rbac", "members": [GDRIVE_OWNER]},
+        },
+    ]
+
+    tvs.upsert_chunks(chunks)
+    srch.update_bm25_corpus([
+        {"text": c["text"], "source": c["source"], "chunk_index": c["chunk_index"],
+         "source_type": c["source_type"]}
+        for c in chunks
+    ])
+    return notion_cid, gdrive_cid
+
+
+def test_notion_member_sees_notion_results(monkeypatch, tmp_path):
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    _ingest_notion_gdrive_chunks_for_search(monkeypatch, tmp_path)
+
+    allowlist = get_allowed_chunk_ids(NOTION_MEMBER_A)
+    results = hybrid_search("rbac-sentinel-notion", top_k=5, allowlist=allowlist)
+    sources = [r["source"] for r in results]
+    assert any("notion/" in s for s in sources), (
+        f"NOTION_MEMBER_A should see Notion content. Got sources: {sources}"
+    )
+
+
+def test_notion_outsider_sees_zero_notion_results(monkeypatch, tmp_path):
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    _ingest_notion_gdrive_chunks_for_search(monkeypatch, tmp_path)
+
+    allowlist = get_allowed_chunk_ids(NOTION_OUTSIDER)
+    results = hybrid_search("rbac-sentinel-notion", top_k=5, allowlist=allowlist)
+    assert results == [], f"Outsider should get zero Notion results. Got: {results}"
+
+
+def test_gdrive_owner_sees_gdrive_results(monkeypatch, tmp_path):
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    _ingest_notion_gdrive_chunks_for_search(monkeypatch, tmp_path)
+
+    allowlist = get_allowed_chunk_ids(str(GDRIVE_OWNER))
+    results = hybrid_search("rbac-sentinel-gdrive", top_k=5, allowlist=allowlist)
+    sources = [r["source"] for r in results]
+    assert any("gdrive/" in s for s in sources), (
+        f"Owner should see gdrive content. Got sources: {sources}"
+    )
+
+
+def test_gdrive_non_owner_sees_zero_gdrive_results(monkeypatch, tmp_path):
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    _ingest_notion_gdrive_chunks_for_search(monkeypatch, tmp_path)
+
+    allowlist = get_allowed_chunk_ids("99")
+    results = hybrid_search("rbac-sentinel-gdrive", top_k=5, allowlist=allowlist)
+    assert results == [], f"Non-owner should get zero gdrive results. Got: {results}"

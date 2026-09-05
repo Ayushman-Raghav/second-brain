@@ -90,10 +90,11 @@ def _ingest_file(
 
     vectors = embed_texts([c["text"] for c in chunks])
 
-    # Derive Slack metadata from frontmatter if present
-    source_type = "slack" if fm.get("channel_id") else "document"
+    # Derive connector-specific metadata from frontmatter if present
     slack_meta: dict | None = None
+    notion_meta: dict | None = None
     if fm.get("channel_id"):
+        source_type = "slack"
         slack_meta = {
             "channel_id": fm.get("channel_id", ""),
             "channel": fm.get("channel", ""),
@@ -103,6 +104,19 @@ def _ingest_file(
             "timestamp": fm.get("timestamp", ""),
             "members": fm.get("members", []),
         }
+    elif fm.get("page_id"):
+        source_type = "notion"
+        notion_meta = {
+            "page_id": fm.get("page_id", ""),
+            "title": fm.get("title", ""),
+            "url": fm.get("url", ""),
+            "created_time": fm.get("created_time", ""),
+            "last_edited": fm.get("last_edited", ""),
+            "author": fm.get("author", ""),
+            "members": fm.get("members", []),
+        }
+    else:
+        source_type = "document"
 
     for i, chunk in enumerate(chunks):
         chunk["id"] = stable_chunk_id(source, chunk["chunk_index"])
@@ -111,6 +125,8 @@ def _ingest_file(
         chunk["source_type"] = source_type
         if slack_meta:
             chunk["slack_meta"] = slack_meta
+        if notion_meta:
+            chunk["notion_meta"] = notion_meta
 
     delete_by_source(source)
     stored = upsert_chunks(chunks)

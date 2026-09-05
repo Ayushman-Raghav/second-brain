@@ -16,7 +16,7 @@ chunks = connector.ingest(folder_id="optional_folder_id")
 
 Permission model
 ----------------
-members = [np.uint64(user_id)] — the Drive account owner.
+members = [user_id] (plain int) — the Drive account owner.
 Only that user can retrieve these chunks through the RBAC allowlist.
 """
 

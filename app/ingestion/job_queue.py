@@ -270,8 +270,11 @@ class IngestionWorker:
             for sc in chunk_text(content, src):
                 sc["source_type"] = source_label
                 sc["file_type"] = source_label
-                if chunk.get("metadata"):
-                    sc[f"{source_label}_meta"] = chunk["metadata"]
+                meta = dict(chunk.get("metadata") or {})
+                if chunk.get("members"):
+                    meta["members"] = chunk["members"]
+                if meta:
+                    sc[f"{source_label}_meta"] = meta
                 all_sub.append(sc)
 
         if not all_sub:
