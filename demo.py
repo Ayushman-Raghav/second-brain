@@ -98,6 +98,25 @@ def _format_sources(source_provenance: list[str]) -> str:
 def _truncate(text: str, width: int = 90) -> str:
     return text if len(text) <= width else text[:width - 3] + "..."
 
+def _format_scores(evaluation: dict | None) -> str | None:
+    """Format the Evaluator's actual scores, or None if unavailable.
+
+    ``evaluation`` is absent when run_ask_query() never reached this point
+    (e.g. the request itself errored before the pipeline produced a result)
+    — callers must treat None as "print nothing", not a bug.
+    """
+    if not evaluation:
+        return None
+    scores = evaluation.get("scores") or {}
+    if not scores:
+        return None
+    return (
+        f"  grounding: {scores.get('grounding')} | "
+        f"hallucination: {scores.get('hallucination')} | "
+        f"source_coverage: {scores.get('source_coverage')} | "
+        f"rbac_compliance: {scores.get('rbac_compliance')}"
+    )
+
 def run_ask_query(
     base_url: str,
     label: str,
@@ -125,10 +144,16 @@ def run_ask_query(
 
     if passed:
         print(f"\n  {TICK} PASS  |  Confidence: {confidence:.2f}  |  {elapsed:.1f}s")
+        scores_line = _format_scores(result.get("evaluation"))
+        if scores_line:
+            print(dim(scores_line))
         print(f"\n  Answer: {_truncate(answer)}")
     else:
         critique = result.get("critique", "")
         print(f"\n  {CROSS} FAIL  |  Confidence: {confidence:.2f}  |  {elapsed:.1f}s")
+        scores_line = _format_scores(result.get("evaluation"))
+        if scores_line:
+            print(dim(scores_line))
         if answer:
             print(f"\n  Best attempt: {_truncate(answer)}")
         if critique:
@@ -261,10 +286,10 @@ def print_scorecard(results: list[dict], labels: list[str]) -> None:
     print(f"  {_SEP}")
 
     story_map = {
-        "SECURITY":    (TICK if results[0].get("passed") else CROSS, "RBAC enforced at retrieval kernel"),
-        "GROUNDING":   (TICK if results[1].get("passed") else CROSS, "Evaluator verified no hallucination"),
-        "ARCHITECTURE":(TICK if results[2].get("passed") else CROSS, "Graph-aware query expansion active"),
-        "INGESTION":   (TICK if results[3].get("passed") else CROSS, "Async pipeline processed job"),
+        "INGESTION":   (TICK if results[0].get("passed") else CROSS, "Async pipeline processed job"),
+        "SECURITY":    (TICK if results[1].get("passed") else CROSS, "RBAC enforced at retrieval kernel"),
+        "GROUNDING":   (TICK if results[2].get("passed") else CROSS, "Evaluator verified no hallucination"),
+        "ARCHITECTURE":(TICK if results[3].get("passed") else CROSS, "Graph-aware query expansion active"),
         "PRODUCTION":  (TICK if results[4].get("passed") else CROSS, "All systems healthy"),
     }
 
@@ -300,45 +325,45 @@ def main() -> None:
         print(f"  {yellow('NOTE')} Server must be started with DEMO_MODE=true to suppress answer filing")
 
     labels = [
+        "INGESTION: Async job pipeline",
         "SECURITY: Authorized user query",
         "GROUNDING: Configuration factual query",
         "ARCHITECTURE: Safety constraint query",
-        "INGESTION: Async job pipeline",
         "PRODUCTION: Health check",
     ]
 
     results: list[dict] = []
 
-    # Q1 — Security / RBAC
-    r1 = run_ask_query(
-        base_url,
-        f"[Q1] {labels[0]}",
-        "What is the evaluator retry ceiling?",
-    )
+    # Step 1 — Ingestion / async pipeline (runs first so Q1-Q3 query a populated index)
+    r1 = run_ingest_query(base_url, f"[Step 1] {labels[0]}")
     results.append(r1)
 
-    # Q2 — Grounding / hallucination prevention
+    # Step 2 — Security / RBAC
     r2 = run_ask_query(
         base_url,
-        f"[Q2] {labels[1]}",
-        "What is the chunk size and overlap configuration?",
+        f"[Step 2] {labels[1]}",
+        "What is the evaluator retry ceiling?",
     )
     results.append(r2)
 
-    # Q3 — Architecture / safety constraint
+    # Step 3 — Grounding / hallucination prevention
     r3 = run_ask_query(
         base_url,
-        f"[Q3] {labels[2]}",
-        "What is the atomic checkpoint pattern for the turbovec index?",
+        f"[Step 3] {labels[2]}",
+        "What is the chunk size and overlap configuration?",
     )
     results.append(r3)
 
-    # Q4 — Ingestion / async pipeline
-    r4 = run_ingest_query(base_url, f"[Q4] {labels[3]}")
+    # Step 4 — Architecture / safety constraint
+    r4 = run_ask_query(
+        base_url,
+        f"[Step 4] {labels[3]}",
+        "What is the atomic checkpoint pattern for the turbovec index?",
+    )
     results.append(r4)
 
-    # Q5 — Production / health
-    r5 = run_health_query(base_url, f"[Q5] {labels[4]}")
+    # Step 5 — Production / health
+    r5 = run_health_query(base_url, f"[Step 5] {labels[4]}")
     results.append(r5)
 
     print_scorecard(results, labels)
