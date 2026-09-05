@@ -6,7 +6,6 @@ from app.memory.guardrails import (
     ConfidenceGate,
     CompositeConfidence,
     DecayEngine,
-    KnowledgePromotion,
     SourceType,
 )
 
@@ -164,58 +163,3 @@ def test_decay_inferred_expires_quickly():
     # 7-day half-life: 70 days = 10 half-lives → 0.5^10 ≈ 0.001 < _MIN_FRESHNESS
     chunk = _chunk("inferred", _old_ts(70))
     assert DecayEngine().freshness_score(chunk) == 0.0
-
-
-# ── KnowledgePromotion ────────────────────────────────────────────────────────
-
-def test_promotion_generated_to_evaluated():
-    p = KnowledgePromotion()
-    result = p.promote({"source_type": "generated", "text": "x"})
-    assert result["promotion_stage"] == "evaluated"
-
-
-def test_promotion_evaluated_to_approved():
-    p = KnowledgePromotion()
-    result = p.promote({"promotion_stage": "evaluated", "text": "x"})
-    assert result["promotion_stage"] == "approved"
-
-
-def test_promotion_approved_to_authoritative():
-    p = KnowledgePromotion()
-    result = p.promote({"promotion_stage": "approved", "text": "x"})
-    assert result["promotion_stage"] == "authoritative"
-    assert result["source_type"] == SourceType.authoritative.value
-
-
-def test_promotion_authoritative_stays_at_top():
-    p = KnowledgePromotion()
-    result = p.promote({"promotion_stage": "authoritative", "text": "x"})
-    assert result["promotion_stage"] == "authoritative"
-
-
-def test_promotion_full_pipeline():
-    p = KnowledgePromotion()
-    chunk = {"source_type": "generated", "text": "x"}
-    chunk = p.promote(chunk)
-    assert chunk["promotion_stage"] == "evaluated"
-    chunk = p.promote(chunk)
-    assert chunk["promotion_stage"] == "approved"
-    chunk = p.promote(chunk)
-    assert chunk["promotion_stage"] == "authoritative"
-    assert chunk["source_type"] == SourceType.authoritative.value
-
-
-def test_promotion_preserves_existing_fields():
-    p = KnowledgePromotion()
-    original = {"source_type": "generated", "text": "hello", "source": "doc.pdf"}
-    result = p.promote(original)
-    assert result["text"] == "hello"
-    assert result["source"] == "doc.pdf"
-    # original is unchanged (promote returns a copy)
-    assert "promotion_stage" not in original
-
-
-def test_promotion_unknown_stage_starts_from_beginning():
-    p = KnowledgePromotion()
-    result = p.promote({"source_type": "mystery", "text": "x"})
-    assert result["promotion_stage"] == "evaluated"

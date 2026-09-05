@@ -6,7 +6,6 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     # App
     app_name: str = "Second Brain"
-    debug: bool = True
     demo_mode: bool = False
 
     # Vector store
@@ -24,10 +23,7 @@ class Settings(BaseSettings):
     data_dir: str = "./data/sample_docs"
 
     # LLM
-    openai_api_key: str = ""
     anthropic_api_key: str = ""
-    openrouter_api_key: str = ""
-    xai_api_key: str = ""
     groq_api_key: str = ""
     cerebras_api_key: str = ""
 
@@ -43,7 +39,6 @@ class Settings(BaseSettings):
 
     # LLM models (legacy fields — kept for backward compat)
     planner_model: str = "llama-3.1-8b-instant"
-    generator_model: str = "llama-3.3-70b-versatile"
     evaluator_model_override: str = Field(
         default="",
         validation_alias=AliasChoices("evaluator_model_override", "evaluator_model"),
@@ -116,7 +111,6 @@ class Settings(BaseSettings):
     # Rate limiting
     rate_limit_ask: str = "20/minute"
     rate_limit_ingest: str = "10/minute"
-    rate_limit_global: str = "100/minute"
 
     # Health
     health_queue_warn_threshold: float = 0.95

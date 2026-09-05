@@ -25,6 +25,7 @@ from typing import Optional
 from loguru import logger
 
 from app.config import settings
+from app.ingestion.file_connector import render_frontmatter
 
 # The notion_client import is guarded so the rest of the app can import this
 # module on machines where notion-client is not installed (e.g. CI that doesn't
@@ -88,21 +89,6 @@ def _blocks_to_markdown(blocks: list[dict]) -> str:
         else:
             lines.append(text)
     return "\n\n".join(lines)
-
-
-def _render_frontmatter(data: dict) -> str:
-    lines = ["---"]
-    for k, v in data.items():
-        if isinstance(v, list):
-            lines.append(f"{k}:")
-            for item in v:
-                lines.append(f"  - {item}")
-        else:
-            # Escape colons in values that could confuse a YAML reader
-            safe_v = str(v).replace(": ", ":  ")
-            lines.append(f"{k}: {safe_v}")
-    lines.append("---")
-    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------------------
@@ -208,7 +194,7 @@ class NotionConnector:
         author = (page.get("created_by") or {}).get("id", "unknown")
 
         source = f"notion/{page_id}"
-        fm = _render_frontmatter({
+        fm = render_frontmatter({
             "source": source,
             "page_id": page_id,
             "title": title,

@@ -55,8 +55,6 @@ _HALF_LIFE_DAYS: dict[SourceType, float | None] = {
     SourceType.external: 30.0,
 }
 
-_PROMOTION_STAGES = ["generated", "evaluated", "approved", "authoritative"]
-
 # Score below this is treated as 0.0 (effectively expired)
 _MIN_FRESHNESS = 0.01
 
@@ -110,29 +108,3 @@ class DecayEngine:
 
         score = 0.5 ** (age_days / half_life)
         return 0.0 if score < _MIN_FRESHNESS else round(score, 4)
-
-
-class KnowledgePromotion:
-    def promote(self, chunk: dict) -> dict:
-        """Advance a chunk one stage through: generated → evaluated → approved → authoritative.
-
-        Tracks progress in the 'promotion_stage' field. Sets source_type to
-        'authoritative' when the final stage is reached.
-        """
-        stage = chunk.get("promotion_stage", chunk.get("source_type", "generated"))
-        if isinstance(stage, SourceType):
-            stage = stage.value
-
-        try:
-            idx = _PROMOTION_STAGES.index(stage)
-        except ValueError:
-            idx = 0
-
-        next_idx = min(idx + 1, len(_PROMOTION_STAGES) - 1)
-        new_stage = _PROMOTION_STAGES[next_idx]
-
-        result = dict(chunk)
-        result["promotion_stage"] = new_stage
-        if new_stage == SourceType.authoritative.value:
-            result["source_type"] = SourceType.authoritative.value
-        return result

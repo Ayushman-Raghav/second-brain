@@ -57,6 +57,22 @@ def strip_frontmatter(text: str) -> str:
     return _FM_RE.sub("", text, count=1)
 
 
+def render_frontmatter(data: dict) -> str:
+    """Render a dict as a YAML-ish frontmatter block (scalars + simple lists)."""
+    lines = ["---"]
+    for k, v in data.items():
+        if isinstance(v, list):
+            lines.append(f"{k}:")
+            for item in v:
+                lines.append(f"  - {item}")
+        else:
+            # Escape colons in values that could confuse a YAML reader
+            safe_v = str(v).replace(": ", ":  ")
+            lines.append(f"{k}: {safe_v}")
+    lines.append("---")
+    return "\n".join(lines)
+
+
 def _extract_pdf(path: Path) -> str:
     doc = fitz.open(str(path))
     pages = [page.get_text() for page in doc]
