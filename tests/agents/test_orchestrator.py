@@ -1,7 +1,9 @@
 import pytest
 from unittest.mock import AsyncMock, patch
 
+import app.db.turbovec_store as tvs
 from app.agents.orchestrator import run_pipeline
+from app.retrieval.searcher import clear_bm25_corpus
 
 MOCK_PLAN = {
     "expanded_query": "test expanded",
@@ -30,6 +32,23 @@ EVAL_FAIL = {
     "critique": "Grounding too low.",
     "fix_instruction": "Add more citations.",
 }
+
+
+@pytest.fixture(autouse=True)
+def reset_stores(monkeypatch, tmp_path):
+    """run_pipeline() calls the real _file_answer()/write_hot_cache() on a PASS —
+    neither is mocked above, so without this they write into the real indices/
+    directory instead of an isolated tmp_path."""
+    tvs._index = None
+    tvs._payload_store.clear()
+    tvs._source_to_ids.clear()
+    monkeypatch.setattr(tvs.settings, "indices_dir", str(tmp_path))
+    clear_bm25_corpus()
+    yield
+    tvs._index = None
+    tvs._payload_store.clear()
+    tvs._source_to_ids.clear()
+    clear_bm25_corpus()
 
 
 @pytest.mark.asyncio
