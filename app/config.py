@@ -61,6 +61,7 @@ class Settings(BaseSettings):
         return self.evaluator_base_url if self.evaluator_base_url else self.llm_base_url
 
     # Evaluator hard thresholds (version-controlled)
+    # hallucination is a safety scale (1.0 = zero hallucination); see CLAUDE.md rule #7
     eval_grounding_threshold: float = 0.8
     eval_source_coverage_min: int = 1
     eval_hallucination_threshold: float = 1.0

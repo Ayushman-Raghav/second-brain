@@ -50,11 +50,17 @@ corruption or runaway token costs — not loud errors.
     a single query.
 
 ### 7. Evaluator thresholds are in .env
-    EVAL_GROUNDING_THRESHOLD=0.6
-    EVAL_HALLUCINATION_THRESHOLD=0.6
-    Do not hardcode these. Do not raise them without 
-    running a benchmark run first — raising thresholds
-    without sufficient corpus causes all queries to FAIL.
+    EVAL_GROUNDING_THRESHOLD=0.8
+    EVAL_HALLUCINATION_THRESHOLD=1.0
+    Note: hallucination is a safety scale, not a risk scale —
+    1.0 = zero hallucination detected (fully safe), 0.0 = heavily
+    hallucinated. The threshold requires a perfect self-scored 1.0
+    to pass; there is no partial credit. This is intentional
+    strictness, not a placeholder — see tests/agents/test_evaluator.py
+    for the designed pass/fail examples.
+    Do not hardcode these. Do not lower them without
+    running a benchmark run first — lowering thresholds
+    accepts answers with detected hallucination.
 
 ---
 
