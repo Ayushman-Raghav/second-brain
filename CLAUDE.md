@@ -105,7 +105,8 @@ corruption or runaway token costs — not loud errors.
 ## Test Suite
 
 ### 13. 199 tests must pass before any commit
-    pytest tests/ -v
+    HF_HUB_OFFLINE=1 pytest tests/ -v
+    # HF_HUB_OFFLINE=1 prevents an indefinite hang on HuggingFace metadata checks in tests/api/test_health.py even when the embedding model is fully cached locally.
     Required packages: PyGithub, slack-sdk
     If either is missing: pip install PyGithub slack-sdk
     Never commit with failing tests.
