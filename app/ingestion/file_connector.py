@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 from loguru import logger
 
+import yaml
 import fitz
 from docx import Document
 import markdown
@@ -15,32 +16,48 @@ SUPPORTED_EXTENSIONS = {".pdf", ".md", ".txt", ".docx"}
 _FM_RE = re.compile(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*\r?\n", re.DOTALL)
 
 
+class _FrontmatterSafeLoader(yaml.SafeLoader):
+    """SafeLoader with float/int/timestamp auto-coercion disabled.
+
+    Frontmatter fields like Slack's message_ts ("1748000000.000001") and
+    Notion's created_time ("2026-05-20T10:00:00.000Z") are opaque IDs and
+    timestamps that must stay strings. PyYAML's default resolvers would
+    silently coerce them to float/int/datetime (confirmed: message_ts ->
+    float, ISO timestamps -> datetime, "12:34:56"-shaped values -> int via
+    the sexagesimal resolver). bool and null resolution are left intact —
+    no current field is at risk from those.
+
+    Scoped to this subclass only — yaml.SafeLoader itself, and any other
+    yaml.safe_load() call, is unaffected (there are none elsewhere in this
+    codebase today; confirmed via a repo-wide search).
+    """
+
+
+_FrontmatterSafeLoader.yaml_implicit_resolvers = {
+    first_char: [
+        (tag, regexp)
+        for tag, regexp in resolvers
+        if tag not in (
+            "tag:yaml.org,2002:float",
+            "tag:yaml.org,2002:int",
+            "tag:yaml.org,2002:timestamp",
+        )
+    ]
+    for first_char, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+
+
 def parse_frontmatter(text: str) -> dict:
     """Return a flat dict of YAML frontmatter key/value pairs.
 
-    Supports scalar values and simple YAML lists (two-space-indented ``- item``
-    entries).  Complex YAML (nested mappings, multi-line scalars) is not
-    supported — Slack-generated files only need scalar + list.
+    Parsed with _FrontmatterSafeLoader so IDs and timestamps (Slack
+    message_ts, Notion created_time, etc.) survive as plain strings
+    instead of being silently reinterpreted as float/int/datetime.
     """
     m = _FM_RE.match(text)
     if not m:
         return {}
-    result: dict = {}
-    current_key: str | None = None
-    for line in m.group(1).splitlines():
-        if line.startswith("  - ") and current_key is not None and isinstance(result.get(current_key), list):
-            result[current_key].append(line[4:].strip())
-        elif ":" in line and not line.startswith(" "):
-            key, _, val = line.partition(":")
-            key = key.strip()
-            val = val.strip()
-            if val:
-                result[key] = val
-                current_key = key
-            else:
-                result[key] = []
-                current_key = key
-    return result
+    return yaml.load(m.group(1), Loader=_FrontmatterSafeLoader) or {}
 
 
 def read_frontmatter(path: Path) -> dict:
@@ -58,19 +75,17 @@ def strip_frontmatter(text: str) -> str:
 
 
 def render_frontmatter(data: dict) -> str:
-    """Render a dict as a YAML-ish frontmatter block (scalars + simple lists)."""
-    lines = ["---"]
-    for k, v in data.items():
-        if isinstance(v, list):
-            lines.append(f"{k}:")
-            for item in v:
-                lines.append(f"  - {item}")
-        else:
-            # Escape colons in values that could confuse a YAML reader
-            safe_v = str(v).replace(": ", ":  ")
-            lines.append(f"{k}: {safe_v}")
-    lines.append("---")
-    return "\n".join(lines)
+    """Render a dict as a YAML frontmatter block.
+
+    yaml.safe_dump() quotes any value that would otherwise be ambiguous on
+    read-back (numeric-looking, timestamp-shaped, etc.), so this also fixes
+    the previous hand-rolled colon-escape hack — which was confirmed to be
+    an active data-corruption bug (it permanently inserted an extra space
+    into any value containing ": ", and was never actually needed for the
+    old parser's own round-trip). Deleted entirely, not ported.
+    """
+    body = yaml.safe_dump(data, default_flow_style=False, sort_keys=False, allow_unicode=True)
+    return f"---\n{body}---"
 
 
 def _extract_pdf(path: Path) -> str:

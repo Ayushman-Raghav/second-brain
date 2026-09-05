@@ -19,7 +19,7 @@ import pytest
 import app.db.turbovec_store as tvs
 import app.retrieval.searcher as srch
 from app.connectors.slack import SlackConnector, _ts_to_filename, _ts_to_iso
-from app.ingestion.file_connector import parse_frontmatter, strip_frontmatter
+from app.ingestion.file_connector import parse_frontmatter, render_frontmatter, strip_frontmatter
 from app.retrieval.searcher import clear_bm25_corpus, hybrid_search
 
 
@@ -185,6 +185,53 @@ def test_parse_frontmatter_list_field():
     text = "---\nmembers:\n  - U001\n  - U002\n---\n\nBody\n"
     fm = parse_frontmatter(text)
     assert fm["members"] == ["U001", "U002"]
+
+
+def test_parse_frontmatter_colon_containing_value_round_trips():
+    """Regression test: the old hand-rolled colon-escape hack permanently
+    corrupted any value containing ": " (confirmed in recon). yaml.safe_dump
+    quotes it instead, and it must come back byte-for-byte identical."""
+    data = {"message": "Rollback initiated at 14:30, status: ok"}
+    rendered = render_frontmatter(data)
+    full = rendered + "\n\nBody\n"
+    fm = parse_frontmatter(full)
+    assert fm["message"] == data["message"]
+
+
+def test_message_ts_and_thread_ts_survive_as_str(connector, tmp_path):
+    """message_ts/thread_ts are digit-and-dot strings (e.g. "1748000000.000001")
+    that PyYAML's default resolver would coerce to float. Confirm the custom
+    loader keeps them as str through a full write/read round trip."""
+    channel_info = {"id": CHANNEL_ID, "name": CHANNEL_NAME, "is_private": False}
+    path = connector.write_raw_file(MSGS[0], channel_info, MEMBERS)
+
+    fm = parse_frontmatter(path.read_text())
+    assert isinstance(fm["message_ts"], str)
+    assert isinstance(fm["thread_ts"], str)
+    assert fm["message_ts"] == MSGS[0]["ts"]
+
+
+def test_timestamp_iso8601_survives_as_str(connector, tmp_path):
+    """timestamp is an ISO 8601 string that PyYAML's default resolver would
+    coerce to datetime.datetime. Confirm it stays str."""
+    channel_info = {"id": CHANNEL_ID, "name": CHANNEL_NAME, "is_private": False}
+    path = connector.write_raw_file(MSGS[0], channel_info, MEMBERS)
+
+    fm = parse_frontmatter(path.read_text())
+    assert isinstance(fm["timestamp"], str)
+    assert fm["timestamp"] == _ts_to_iso(MSGS[0]["ts"])
+
+
+def test_sexagesimal_looking_value_survives_as_str():
+    """"HH:MM:SS"-shaped plain values trigger PyYAML's default int resolver
+    (sexagesimal notation, e.g. "12:34:56" -> 45296). Confirm the custom
+    loader leaves it as the literal string instead."""
+    data = {"note": "12:34:56"}
+    rendered = render_frontmatter(data)
+    full = rendered + "\n\nBody\n"
+    fm = parse_frontmatter(full)
+    assert fm["note"] == "12:34:56"
+    assert isinstance(fm["note"], str)
 
 
 # ── Integration: ingest Slack files, query, confirm surfaces ─────────────────
