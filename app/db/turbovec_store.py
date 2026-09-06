@@ -96,7 +96,7 @@ def upsert_chunks(chunks: list[dict]) -> int:
         }
         if chunk.get("ingested_at"):
             entry["ingested_at"] = chunk["ingested_at"]
-        for meta_key in ("slack_meta", "notion_meta", "github_meta", "gdrive_meta"):
+        for meta_key in ("slack_meta", "notion_meta", "github_meta", "gdrive_meta", "postgres_meta"):
             if chunk.get(meta_key):
                 entry[meta_key] = chunk[meta_key]
         _payload_store[cid] = entry

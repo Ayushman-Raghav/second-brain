@@ -40,6 +40,7 @@ _MEMBER_META_KEY: dict[str, str] = {
     "slack": "slack_meta",
     "notion": "notion_meta",
     "gdrive": "gdrive_meta",
+    "postgres": "postgres_meta",
 }
 
 

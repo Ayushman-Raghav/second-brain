@@ -104,6 +104,9 @@ class Settings(BaseSettings):
         "application/pdf",
     ]
 
+    # Postgres connector
+    database_url: str = ""
+
     # Async ingestion pipeline
     ingestion_queue_maxsize: int = 200
     ingestion_max_retries: int = 3

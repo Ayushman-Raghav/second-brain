@@ -261,3 +261,69 @@ def gdrive_sync(body: GDriveSyncRequest):
     ])
 
     return {"status": "ok", "chunks_stored": stored}
+
+
+# ── Postgres connector ────────────────────────────────────────────────────────
+
+@router.post("/postgres/sync")
+def postgres_sync():
+    """Ingest documents (and their access grants) from a Postgres database.
+
+    Chunks are embedded and stored directly in turbovec (no raw files
+    written). Requires DATABASE_URL to be configured.
+    """
+    if not settings.database_url:
+        raise HTTPException(
+            status_code=400,
+            detail="DATABASE_URL is not configured. Set it in .env or environment.",
+        )
+
+    try:
+        from app.ingestion.postgres_connector import ingest as postgres_ingest
+    except ImportError as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+    try:
+        pg_chunks = postgres_ingest({"database_url": settings.database_url})
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Postgres error: {exc}")
+
+    if not pg_chunks:
+        return {"status": "ok", "chunks_stored": 0}
+
+    from app.ingestion.chunker import chunk_text
+    from app.ingestion.embedder import embed_texts
+    from app.ingestion.file_connector import stable_chunk_id
+    from app.db.turbovec_store import upsert_chunks, delete_by_source
+    from app.retrieval.searcher import update_bm25_corpus
+
+    all_sub: list[dict] = []
+    for pg in pg_chunks:
+        for sc in chunk_text(pg["content"], pg["source"]):
+            sc["source_type"] = pg["source_type"]
+            sc["file_type"] = "postgres"
+            sc["postgres_meta"] = {**pg["metadata"], "members": pg["members"]}
+            all_sub.append(sc)
+
+    vectors = embed_texts([c["text"] for c in all_sub])
+
+    seen_sources: set[str] = set()
+    for i, chunk in enumerate(all_sub):
+        if chunk["source"] not in seen_sources:
+            delete_by_source(chunk["source"])
+            seen_sources.add(chunk["source"])
+        chunk["id"] = stable_chunk_id(chunk["source"], chunk["chunk_index"])
+        chunk["vector"] = vectors[i]
+
+    stored = upsert_chunks(all_sub)
+    update_bm25_corpus([
+        {
+            "text": c["text"],
+            "source": c["source"],
+            "chunk_index": c["chunk_index"],
+            "source_type": c["source_type"],
+        }
+        for c in all_sub
+    ])
+
+    return {"status": "ok", "chunks_stored": stored}

@@ -211,8 +211,10 @@ class IngestionWorker:
     def _run_connector(self, job: IngestionJob) -> int:
         """Synchronous connector dispatch + turbovec write.
 
-        Runs in a thread pool — all imports are local so mocking works cleanly
-        in tests.  Returns the number of chunks stored.
+        Runs synchronously, directly on the event loop thread (see the
+        comment in _process() — the worker is single-writer by design, so
+        this is deliberate, not a thread pool). All imports are local so
+        mocking works cleanly in tests. Returns the number of chunks stored.
         """
         # ── Connector dispatch ────────────────────────────────────────
         if job.source == "gdrive":
@@ -227,6 +229,12 @@ class IngestionWorker:
                 "repos": job.config.get("repos", []),
                 "days_back": int(job.config.get("days_back", 90)),
                 "max_prs": int(job.config.get("max_prs", 100)),
+            })
+
+        elif job.source == "postgres":
+            from app.ingestion.postgres_connector import ingest as _pg_ingest
+            raw_chunks = _pg_ingest({
+                "database_url": job.config.get("database_url", "") or settings.database_url,
             })
 
         elif job.source == "local":
