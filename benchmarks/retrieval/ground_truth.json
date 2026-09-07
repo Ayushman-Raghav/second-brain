@@ -1,0 +1,202 @@
+[
+  {
+    "qid": "q01",
+    "query": "What is the evaluator's grounding threshold?",
+    "relevant_docs": ["doc_01_evaluator_config.txt"],
+    "relevant_chunk_ids": ["1601147705004089160"],
+    "difficulty": "easy",
+    "notes": "Shares literal terms 'evaluator', 'grounding', 'threshold' with the doc; should surface strongly via BM25."
+  },
+  {
+    "qid": "q02",
+    "query": "How many chances does a failing response get before the pipeline gives up?",
+    "relevant_docs": ["doc_01_evaluator_config.txt"],
+    "relevant_chunk_ids": ["1601147705004089160"],
+    "difficulty": "medium",
+    "notes": "Paraphrases the retry ceiling without using 'retry', 'critique', or 'threshold' literally; relies on vector semantics over keyword overlap."
+  },
+  {
+    "qid": "q03",
+    "query": "Why can't an answer that's only mostly accurate still pass review?",
+    "relevant_docs": ["doc_01_evaluator_config.txt"],
+    "relevant_chunk_ids": ["1601147705004089160"],
+    "difficulty": "hard",
+    "notes": "Indirect formulation of the 'no partial credit' fact; no shared keywords with the doc's threshold/hallucination vocabulary."
+  },
+  {
+    "qid": "q04",
+    "query": "Is the RBAC allowlist passed in at search time or applied afterward as a filter?",
+    "relevant_docs": ["doc_02_turbovec_rbac.txt"],
+    "relevant_chunk_ids": ["5595532583393834097"],
+    "difficulty": "easy",
+    "notes": "Shares 'RBAC', 'allowlist', 'search time' literally with the doc."
+  },
+  {
+    "qid": "q05",
+    "query": "Which connectors currently enforce per-user visibility restrictions?",
+    "relevant_docs": ["doc_02_turbovec_rbac.txt"],
+    "relevant_chunk_ids": ["5595532583393834097"],
+    "difficulty": "medium",
+    "notes": "Paraphrase of 'membership-aware access control...live for three of the connectors'; reduced lexical overlap ('visibility restrictions' vs 'membership')."
+  },
+  {
+    "qid": "q06",
+    "query": "Why would filtering results after they're already retrieved be considered a weaker design than this system's approach?",
+    "relevant_docs": ["doc_02_turbovec_rbac.txt"],
+    "relevant_chunk_ids": ["5595532583393834097"],
+    "difficulty": "hard",
+    "notes": "Requires connecting an abstract design-tradeoff question to the doc's specific architectural claim; indirect phrasing."
+  },
+  {
+    "qid": "q07",
+    "query": "What is the chunk overlap size used when splitting documents?",
+    "relevant_docs": ["doc_03_chunking_config.txt"],
+    "relevant_chunk_ids": ["3499174185013324849"],
+    "difficulty": "easy",
+    "notes": "Shares 'chunk', 'overlap', 'splitting/split' literally with the doc."
+  },
+  {
+    "qid": "q08",
+    "query": "Does the system split documents based on sentence structure or something simpler?",
+    "relevant_docs": ["doc_03_chunking_config.txt"],
+    "relevant_chunk_ids": ["3499174185013324849"],
+    "difficulty": "medium",
+    "notes": "Paraphrases 'no awareness of sentence boundaries' as a yes/no framing; moderate lexical overlap."
+  },
+  {
+    "qid": "q09",
+    "query": "Why might the word 'token' in this system's chunking settings be a bit misleading?",
+    "relevant_docs": ["doc_03_chunking_config.txt"],
+    "relevant_chunk_ids": ["3499174185013324849"],
+    "difficulty": "hard",
+    "notes": "Targets the specific naming-vs-implementation gap (words vs tokens); requires connecting an abstract question to a buried clarifying sentence."
+  },
+  {
+    "qid": "q10",
+    "query": "Which model provider does the Evaluator agent use?",
+    "relevant_docs": ["doc_04_provider_routing.txt"],
+    "relevant_chunk_ids": ["5083495233608792870"],
+    "difficulty": "easy",
+    "notes": "Shares 'evaluator', 'Groq' literally with the doc."
+  },
+  {
+    "qid": "q11",
+    "query": "Why does the answer-generation step run on different infrastructure than the query-planning step?",
+    "relevant_docs": ["doc_04_provider_routing.txt"],
+    "relevant_chunk_ids": ["5083495233608792870"],
+    "difficulty": "medium",
+    "notes": "Paraphrases 'planner'/'generator' as 'query-planning'/'answer-generation'; reduced direct keyword overlap."
+  },
+  {
+    "qid": "q12",
+    "query": "What does this system's provider choice for its three core agents suggest about how it balances cost against reliability?",
+    "relevant_docs": ["doc_04_provider_routing.txt"],
+    "relevant_chunk_ids": ["5083495233608792870"],
+    "difficulty": "hard",
+    "notes": "Abstract synthesis question about the rationale spread across the whole doc, not any single phrase."
+  },
+  {
+    "qid": "q13",
+    "query": "What are the three agents that make up the answer-generation loop?",
+    "relevant_docs": ["doc_05_pipeline_architecture.txt"],
+    "relevant_chunk_ids": ["7671577521280139065"],
+    "difficulty": "easy",
+    "notes": "Shares 'three', 'agents', 'loop' literally with the doc."
+  },
+  {
+    "qid": "q14",
+    "query": "What determines whether the system accepts or rejects a generated answer?",
+    "relevant_docs": ["doc_05_pipeline_architecture.txt"],
+    "relevant_chunk_ids": ["7671577521280139065"],
+    "difficulty": "medium",
+    "notes": "Paraphrases 'evaluator...returns a single verdict, either pass or fail' as accept/reject; reduced overlap with 'evaluator'/'verdict'."
+  },
+  {
+    "qid": "q15",
+    "query": "What stops one agent in this pipeline from silently overriding what an earlier agent already decided?",
+    "relevant_docs": ["doc_05_pipeline_architecture.txt"],
+    "relevant_chunk_ids": ["7671577521280139065"],
+    "difficulty": "hard",
+    "notes": "Targets the orchestrator/contract-binding constraint indirectly; no shared vocabulary with 'orchestrator' or 'contract'."
+  },
+  {
+    "qid": "q16",
+    "query": "How many connectors does the system currently have?",
+    "relevant_docs": ["doc_06_connectors_and_rbac.txt"],
+    "relevant_chunk_ids": ["4214430468076182795"],
+    "difficulty": "easy",
+    "notes": "Shares 'connectors' literally; doc opens with 'five separate connectors'."
+  },
+  {
+    "qid": "q17",
+    "query": "Which connector determines access using a database join table instead of an external membership list?",
+    "relevant_docs": ["doc_06_connectors_and_rbac.txt"],
+    "relevant_chunk_ids": ["4214430468076182795"],
+    "difficulty": "medium",
+    "notes": "Paraphrases the Postgres/document_access description; moderate overlap ('join table' shared, 'Postgres' not named in the query)."
+  },
+  {
+    "qid": "q18",
+    "query": "What constant does reciprocal rank fusion use when combining search results?",
+    "relevant_docs": ["doc_07_hybrid_retrieval.txt"],
+    "relevant_chunk_ids": ["9116982401922974472"],
+    "difficulty": "easy",
+    "notes": "Shares 'reciprocal rank fusion', 'constant' literally with the doc."
+  },
+  {
+    "qid": "q19",
+    "query": "When two retrieval methods disagree on ranking, how does the system decide whose result wins?",
+    "relevant_docs": ["doc_07_hybrid_retrieval.txt"],
+    "relevant_chunk_ids": ["9116982401922974472"],
+    "difficulty": "medium",
+    "notes": "Paraphrases the tie-breaking rule without using 'vector arm', 'BM25 arm', or 'tied fused score' literally."
+  },
+  {
+    "qid": "q20",
+    "query": "How often does the dashboard automatically refresh?",
+    "relevant_docs": ["doc_08_observability.txt"],
+    "relevant_chunk_ids": ["7528608958172885733"],
+    "difficulty": "easy",
+    "notes": "Shares 'dashboard', 'automatically' literally; 'refresh' vs doc's 'refreshes' differ by suffix (BM25 here does no stemming), but multiple other shared tokens should still carry it."
+  },
+  {
+    "qid": "q21",
+    "query": "Where would you look to see what happened during one specific query, step by step?",
+    "relevant_docs": ["doc_08_observability.txt"],
+    "relevant_chunk_ids": ["7528608958172885733"],
+    "difficulty": "medium",
+    "notes": "Paraphrases the per-request structured trace / traces endpoint without naming 'trace', 'JSON', or 'endpoint'."
+  },
+  {
+    "qid": "q22",
+    "query": "What is the default model used for conversation transcript extraction?",
+    "relevant_docs": ["doc_09_conversation_intelligence.txt"],
+    "relevant_chunk_ids": ["5500048912726899592"],
+    "difficulty": "easy",
+    "notes": "Shares 'default', 'model', 'extraction' literally with the doc."
+  },
+  {
+    "qid": "q23",
+    "query": "Why does this system let one specific extraction step escalate to a more expensive model?",
+    "relevant_docs": ["doc_09_conversation_intelligence.txt"],
+    "relevant_chunk_ids": ["5500048912726899592"],
+    "difficulty": "medium",
+    "notes": "Paraphrases the Claude Sonnet escalation rationale without naming 'Claude', 'Anthropic', or 'commitment'."
+  },
+  {
+    "qid": "q24",
+    "query": "Is the BM25 keyword index saved to disk?",
+    "relevant_docs": ["doc_10_bm25_persistence.txt"],
+    "relevant_chunk_ids": ["1724473907421093576"],
+    "difficulty": "easy",
+    "notes": "Shares 'BM25', 'disk' literally with the doc."
+  },
+  {
+    "qid": "q25",
+    "query": "What happens to search quality immediately after the application restarts, before anything new is ingested?",
+    "relevant_docs": ["doc_10_bm25_persistence.txt"],
+    "relevant_chunk_ids": ["1724473907421093576"],
+    "difficulty": "medium",
+    "notes": "Paraphrases the 'freshly started process begins with an empty keyword corpus, falls back to vector-only' fact without naming BM25 directly."
+  }
+]
