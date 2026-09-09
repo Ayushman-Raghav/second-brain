@@ -1,0 +1,46 @@
+{
+  "configs": [
+    {
+      "config": "C1",
+      "chunk_size": 256,
+      "chunk_overlap": 32,
+      "n_docs": 5189,
+      "n_chunks": 31738,
+      "ratio_vs_C0_chunks": 1.898,
+      "provenance_bad": 0,
+      "duplicate_stable_ids": 0,
+      "noncontiguous_chunk_index_docs": 0,
+      "docs_with_zero_chunks": [],
+      "diagnostic_gold_docs": 25,
+      "gold_docs_missing_from_corpus": [],
+      "gold_docs_with_no_experimental_chunk": [],
+      "gold_set_mismatch_vs_frozen_baseline": [],
+      "embed_ms_per_chunk": 262.4,
+      "embed_projected_s": 8327.5,
+      "embed_projected_h": 2.31,
+      "exceeds_gate": true
+    },
+    {
+      "config": "C2",
+      "chunk_size": 1024,
+      "chunk_overlap": 128,
+      "n_docs": 5189,
+      "n_chunks": 10147,
+      "ratio_vs_C0_chunks": 0.607,
+      "provenance_bad": 0,
+      "duplicate_stable_ids": 0,
+      "noncontiguous_chunk_index_docs": 0,
+      "docs_with_zero_chunks": [],
+      "diagnostic_gold_docs": 25,
+      "gold_docs_missing_from_corpus": [],
+      "gold_docs_with_no_experimental_chunk": [],
+      "gold_set_mismatch_vs_frozen_baseline": [],
+      "embed_ms_per_chunk": 248.8,
+      "embed_projected_s": 2524.4,
+      "embed_projected_h": 0.7,
+      "exceeds_gate": false
+    }
+  ],
+  "integrity_ok": true,
+  "embed_time_limit_s": 7200
+}
