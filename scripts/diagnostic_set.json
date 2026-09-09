@@ -1,0 +1,247 @@
+{
+  "source": "rag_bench_results_baseline_v1_confluence.json",
+  "note": "frozen diagnostic set for PHASE 3 STAGE 4; selection rule fixed pre-results",
+  "selection_rule": {
+    "semantic_failure": "all question_type == 'semantic' (15, incl. mandatory qst_0270)",
+    "control": "for each qtype in ['constrained', 'conflicting_info']: questions of that qtype with saved bge-base hybrid rank == 1, ordered by ascending question_id, first 4  ->  4 + 4 = 8 controls"
+  },
+  "composition": {
+    "semantic": 15,
+    "control_constrained": 4,
+    "control_conflicting_info": 4,
+    "n_total": 23
+  },
+  "n_total": 23,
+  "questions": [
+    {
+      "question_id": "qst_0183",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": null,
+        "hybrid": null
+      }
+    },
+    {
+      "question_id": "qst_0190",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": null,
+        "hybrid": null
+      }
+    },
+    {
+      "question_id": "qst_0197",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": null,
+        "hybrid": null
+      }
+    },
+    {
+      "question_id": "qst_0210",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": 3,
+        "hybrid": 6
+      }
+    },
+    {
+      "question_id": "qst_0216",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": null,
+        "hybrid": null
+      }
+    },
+    {
+      "question_id": "qst_0221",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": null,
+        "hybrid": null
+      }
+    },
+    {
+      "question_id": "qst_0222",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": null,
+        "hybrid": null
+      }
+    },
+    {
+      "question_id": "qst_0234",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": null,
+        "hybrid": null
+      }
+    },
+    {
+      "question_id": "qst_0236",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": 8,
+        "hybrid": null
+      }
+    },
+    {
+      "question_id": "qst_0248",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": null,
+        "hybrid": null
+      }
+    },
+    {
+      "question_id": "qst_0252",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": null,
+        "hybrid": null
+      }
+    },
+    {
+      "question_id": "qst_0259",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": 3,
+        "hybrid": 1
+      }
+    },
+    {
+      "question_id": "qst_0270",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": 1,
+        "bm25": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "question_id": "qst_0272",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": null,
+        "hybrid": null
+      }
+    },
+    {
+      "question_id": "qst_0294",
+      "question_type": "semantic",
+      "set": "semantic_failure",
+      "bge_base_ranks": {
+        "vector": null,
+        "bm25": 1,
+        "hybrid": 2
+      }
+    },
+    {
+      "question_id": "qst_0381",
+      "question_type": "constrained",
+      "set": "control",
+      "bge_base_ranks": {
+        "vector": 1,
+        "bm25": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "question_id": "qst_0382",
+      "question_type": "constrained",
+      "set": "control",
+      "bge_base_ranks": {
+        "vector": 1,
+        "bm25": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "question_id": "qst_0384",
+      "question_type": "constrained",
+      "set": "control",
+      "bge_base_ranks": {
+        "vector": 2,
+        "bm25": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "question_id": "qst_0385",
+      "question_type": "constrained",
+      "set": "control",
+      "bge_base_ranks": {
+        "vector": 1,
+        "bm25": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "question_id": "qst_0412",
+      "question_type": "conflicting_info",
+      "set": "control",
+      "bge_base_ranks": {
+        "vector": 1,
+        "bm25": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "question_id": "qst_0415",
+      "question_type": "conflicting_info",
+      "set": "control",
+      "bge_base_ranks": {
+        "vector": 1,
+        "bm25": 1,
+        "hybrid": 1
+      }
+    },
+    {
+      "question_id": "qst_0418",
+      "question_type": "conflicting_info",
+      "set": "control",
+      "bge_base_ranks": {
+        "vector": 1,
+        "bm25": null,
+        "hybrid": 1
+      }
+    },
+    {
+      "question_id": "qst_0419",
+      "question_type": "conflicting_info",
+      "set": "control",
+      "bge_base_ranks": {
+        "vector": 1,
+        "bm25": null,
+        "hybrid": 1
+      }
+    }
+  ]
+}
