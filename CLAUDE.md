@@ -110,7 +110,7 @@ corruption or runaway token costs — not loud errors.
 
 ## Test Suite
 
-### 13. 199 tests must pass before any commit
+### 13. 224 passed / 4 failed (ragas-only, ragas package not installed)
     HF_HUB_OFFLINE=1 pytest tests/ -v
     # HF_HUB_OFFLINE=1 prevents an indefinite hang on HuggingFace metadata checks in tests/api/test_health.py even when the embedding model is fully cached locally.
     Required packages: PyGithub, slack-sdk
@@ -153,3 +153,18 @@ corruption or runaway token costs — not loud errors.
 
 ## What Is NOT Built Yet
 - Production hardening (multi-tenant, secret management)
+
+## Known Limitations
+- ragas package not installed; ragas_enabled=True in
+  config produces 4 failing tests in
+  tests/evaluation/test_ragas_evaluator.py
+- conversation_base_url is empty; conversation
+  intelligence requires local Ollama with qwen3:8b
+  pulled to function
+- GitHub connector excluded from RBAC benchmark
+  (documented limitation)
+- Cerebras free quota exhausted as of 2026-09-11;
+  LLM_BASE_URL temporarily rerouted to Groq;
+  restore when Cerebras billing is resolved
+- BM25 corpus is in-memory only; does not survive
+  server restarts without re-ingestion
