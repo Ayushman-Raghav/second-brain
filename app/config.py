@@ -73,7 +73,7 @@ class Settings(BaseSettings):
     authoritative_source_boost: float = 1.3
 
     # RBAC
-    rbac_default_policy: str = "allow"  # "allow" or "deny"
+    rbac_default_policy: str = "deny"  # "allow" or "deny"
 
     # Slack connector
     slack_bot_token: str = ""
