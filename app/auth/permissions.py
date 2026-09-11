@@ -43,6 +43,12 @@ _MEMBER_META_KEY: dict[str, str] = {
     "postgres": "postgres_meta",
 }
 
+# Globally-trusted content: visible to any authenticated user regardless of
+# rbac_default_policy. Scoped to "authoritative" only — "document" (the
+# default source_type for untagged content) still follows rbac_default_policy,
+# since existing tests lock in that document chunks stay policy-gated.
+_ALWAYS_ALLOWED_SOURCE_TYPES: set[str] = {"authoritative"}
+
 
 def get_allowed_chunk_ids(user_id: Optional[str]) -> Optional[set[int]]:
     """Return the set of turbovec chunk IDs visible to *user_id*.
@@ -60,6 +66,9 @@ def get_allowed_chunk_ids(user_id: Optional[str]) -> Optional[set[int]]:
       ``notion_meta.members``, ``gdrive_meta.members``). Google Drive members
       are stored as ``int``; ``user_id`` is compared against a stringified
       copy of that list.
+    * ``source_type == "authoritative"`` chunks: globally trusted content —
+      visible to any authenticated (non-empty ``user_id``) request regardless
+      of ``rbac_default_policy``.
     * GitHub chunks and chunks with no recognized membership metadata
       (including pre-fix content ingested before this connector's members
       were wired up): governed by ``settings.rbac_default_policy``.
@@ -91,6 +100,9 @@ def get_allowed_chunk_ids(user_id: Optional[str]) -> Optional[set[int]]:
             if user_id in member_ids:
                 allowed.add(chunk_id)
             # else: explicit membership list exists and excludes this user — deny.
+        elif source_type in _ALWAYS_ALLOWED_SOURCE_TYPES:
+            # Globally-trusted content — visible to any authenticated user.
+            allowed.add(chunk_id)
         else:
             # No recognized membership metadata for this chunk — either a
             # source_type with no per-user membership scheme (GitHub,

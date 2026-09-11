@@ -87,6 +87,21 @@ def _store_doc_chunk(chunk_index: int = 0) -> int:
     return cid
 
 
+def _store_authoritative_chunk(chunk_index: int = 0) -> int:
+    """Insert a globally-trusted chunk (e.g. system_facts.md) and return its id."""
+    source = f"authoritative/doc_{chunk_index}.md"
+    cid = int(stable_chunk_id(source, chunk_index))
+    tvs._payload_store[cid] = {
+        "text": f"authoritative content {chunk_index}",
+        "source": source,
+        "chunk_index": chunk_index,
+        "file_type": "md",
+        "source_type": "authoritative",
+    }
+    tvs._source_to_ids.setdefault(source, set()).add(cid)
+    return cid
+
+
 def _store_notion_chunk(chunk_index: int, members: list[str]) -> int:
     """Insert a single Notion chunk and return its integer chunk ID."""
     source = f"notion/page_{chunk_index}"
@@ -210,6 +225,43 @@ def test_doc_chunk_deny_policy_excluded(monkeypatch):
     _store_doc_chunk(0)
     result = get_allowed_chunk_ids(MEMBER_A)
     assert len(result) == 0
+
+
+# ── Unit: authoritative chunks bypass rbac_default_policy ───────────────────
+
+def test_authoritative_chunk_authenticated_user_included_under_deny_policy(monkeypatch):
+    """Globally-trusted content stays visible to any authenticated user even
+    when rbac_default_policy=deny — this is the fix under test."""
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    cid = _store_authoritative_chunk(0)
+    result = get_allowed_chunk_ids(MEMBER_A)
+    assert cid in result, "authoritative chunk must be visible under deny policy"
+
+
+def test_authoritative_chunk_anonymous_user_still_follows_deny_policy(monkeypatch):
+    """The authoritative bypass only applies to authenticated requests —
+    anonymous (user_id=None) still gets the plain policy treatment, since
+    that branch returns before the per-chunk loop ever runs."""
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    _store_authoritative_chunk(0)
+    result = get_allowed_chunk_ids(None)
+    assert result == set(), "anonymous user must not get the authoritative bypass"
+
+
+# ── Unit: connector logic unchanged by the authoritative-bypass fix ─────────
+
+def test_gdrive_admin_member_included_regression(monkeypatch):
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    cid = _store_gdrive_chunk(0, members=["admin"])
+    result = get_allowed_chunk_ids("admin")
+    assert cid in result, "connector membership check must be unaffected by the fix"
+
+
+def test_gdrive_admin_not_member_excluded_regression(monkeypatch):
+    monkeypatch.setattr("app.auth.permissions.settings.rbac_default_policy", "deny")
+    _store_gdrive_chunk(0, members=[GDRIVE_OWNER])
+    result = get_allowed_chunk_ids("admin")
+    assert len(result) == 0, "connector membership check must be unaffected by the fix"
 
 
 # ── Unit: two users have different allowlists ─────────────────────────────────
