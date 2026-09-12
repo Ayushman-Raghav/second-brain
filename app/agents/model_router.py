@@ -12,7 +12,6 @@ _BASELINE_COST = 3 * _COST[LARGE]  # all three agents on LARGE
 
 @dataclass
 class ModelAssignment:
-    planner_model: str
     generator_model: str
     evaluator_model: str
     complexity: str
@@ -48,7 +47,6 @@ def route(complexity: str) -> ModelAssignment:
     savings_pct = round((_BASELINE_COST - routed_cost) / _BASELINE_COST * 100, 1)
 
     return ModelAssignment(
-        planner_model=SMALL,
         generator_model=gen_model,
         evaluator_model=eval_model,
         complexity=c,
