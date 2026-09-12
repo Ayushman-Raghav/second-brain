@@ -140,15 +140,8 @@ async def run_extraction(
     cid = conversation_id or str(uuid.uuid4())
     base_url = settings.conversation_base_url or settings.llm_base_url
     model = settings.conversation_model
-    _anthropic_mode = base_url.lower() == "anthropic"
-
-    if _anthropic_mode:
-        import anthropic as _anthropic_sdk
-        api_key = settings.conversation_api_key or settings.anthropic_api_key
-        _client: object = _anthropic_sdk.AsyncAnthropic(api_key=api_key)
-    else:
-        api_key = settings.conversation_api_key or settings.groq_api_key or settings.llm_api_key
-        _client = AsyncOpenAI(api_key=api_key, base_url=base_url)
+    api_key = settings.conversation_api_key or settings.groq_api_key or settings.llm_api_key
+    _client = AsyncOpenAI(api_key=api_key, base_url=base_url)
 
     user_message = f"Transcript:\n\n{transcript}"
     best_effort: ConversationAnalysis | None = None
@@ -165,24 +158,15 @@ async def run_extraction(
 
         logger.info(f"Extraction attempt {attempt + 1}/2 for conversation {cid}")
 
-        if _anthropic_mode:
-            response = await _client.messages.create(  # type: ignore[union-attr]
-                model=model,
-                max_tokens=1000,
-                system=_EXTRACTION_SYSTEM_PROMPT,
-                messages=[{"role": "user", "content": user_message}],
-            )
-            content = response.content[0].text if response.content else ""
-        else:
-            response = await _client.chat.completions.create(  # type: ignore[union-attr]
-                model=model,
-                max_tokens=1000,
-                messages=[
-                    {"role": "system", "content": _EXTRACTION_SYSTEM_PROMPT},
-                    {"role": "user", "content": user_message},
-                ],
-            )
-            content = response.choices[0].message.content or ""
+        response = await _client.chat.completions.create(
+            model=model,
+            max_tokens=1000,
+            messages=[
+                {"role": "system", "content": _EXTRACTION_SYSTEM_PROMPT},
+                {"role": "user", "content": user_message},
+            ],
+        )
+        content = response.choices[0].message.content or ""
         data = _parse_llm_response(content)
 
         if not data:
