@@ -54,7 +54,8 @@ def _format_chunks(chunks: list[dict]) -> str:
 async def run_generator(query: str, plan: dict, chunks: list[dict], model: str = "llama-3.3-70b-versatile") -> dict:
     logger.info(f"Generator running. Chunks available: {len(chunks)}")
 
-    token_budget = plan.get("token_budget", 800)
+    raw_budget = plan.get("token_budget", 800)
+    token_budget = max(raw_budget, 2500) if raw_budget > 0 else 0
     if token_budget <= 0:
         return {
             "response": "INSUFFICIENT_CONTEXT: token budget is zero or negative.",
@@ -144,7 +145,8 @@ async def run_generator_stream(
     """
     logger.info(f"Generator stream running. Chunks available: {len(chunks)}")
 
-    token_budget = plan.get("token_budget", 800)
+    raw_budget = plan.get("token_budget", 800)
+    token_budget = max(raw_budget, 2500) if raw_budget > 0 else 0
     if token_budget <= 0:
         meta = {
             "response": "INSUFFICIENT_CONTEXT: token budget is zero or negative.",

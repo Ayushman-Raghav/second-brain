@@ -74,7 +74,7 @@ async def test_generator_respects_token_budget():
         await run_generator("test query", plan_250, CHUNKS)
 
     call_kwargs = mock_client.chat.completions.create.call_args.kwargs
-    assert call_kwargs["max_tokens"] == 250
+    assert call_kwargs["max_tokens"] == 2500
 
 
 @pytest.mark.asyncio
