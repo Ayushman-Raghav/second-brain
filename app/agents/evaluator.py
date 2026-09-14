@@ -3,6 +3,7 @@ import re
 from loguru import logger
 from openai import AsyncOpenAI
 from app.config import settings
+from app.agents.json_utils import strip_think_blocks
 
 EVALUATOR_SYSTEM_PROMPT = """You are an Evaluator agent in a RAG pipeline. Critically assess the generated response.
 
@@ -77,7 +78,7 @@ Evaluate grounding, source_coverage, and hallucination strictly."""
         llm_scores = {"grounding": 0.0, "source_coverage": 0, "hallucination": 0.0,
                       "critique": "Evaluator model returned no content.", "fix_instruction": "Retry."}
     else:
-        raw = content.strip()
+        raw = strip_think_blocks(content.strip())
         if raw.startswith("```"):
             raw = raw.split("```")[1]
             if raw.startswith("json"):

@@ -5,6 +5,7 @@ from openai import AsyncOpenAI
 from app.config import settings
 from app.agents.hot_cache import read_hot_cache
 from app.agents.graph_context import GraphContext
+from app.agents.json_utils import strip_think_blocks
 
 
 @lru_cache(maxsize=1)
@@ -84,7 +85,7 @@ async def run_planner(query: str, user_id: str | None = None) -> dict:
     content = response.choices[0].message.content
     if not content or not content.strip():
         raise ValueError(f"Planner received empty content from model. Full response: {response}")
-    raw = content.strip()
+    raw = strip_think_blocks(content.strip())
 
     if raw.startswith("```"):
         raw = raw.split("```")[1]

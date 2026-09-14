@@ -4,6 +4,7 @@ from collections.abc import AsyncGenerator
 from loguru import logger
 from openai import AsyncOpenAI
 from app.config import settings
+from app.agents.json_utils import strip_think_blocks
 
 GENERATOR_SYSTEM_PROMPT = """You are a Generator agent in a RAG pipeline for an AI knowledge system.
 
@@ -97,7 +98,7 @@ Generate a grounded response using only the context above."""
             "needs_retrieval": True,
             "retrieval_hint": "Model returned empty response. Retry.",
         }
-    raw = content.strip()
+    raw = strip_think_blocks(content.strip())
 
     if raw.startswith("```"):
         raw = raw.split("```")[1]
@@ -187,7 +188,7 @@ Generate a grounded response using only the context above."""
             accumulated.append(delta)
             yield delta
 
-    raw = "".join(accumulated).strip()
+    raw = strip_think_blocks("".join(accumulated).strip())
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):
