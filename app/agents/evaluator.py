@@ -65,7 +65,7 @@ Evaluate grounding, source_coverage, and hallucination strictly."""
     )
     response = await client.chat.completions.create(
         model=effective_model,
-        max_tokens=600,
+        max_tokens=2500,
         messages=[
             {"role": "system", "content": EVALUATOR_SYSTEM_PROMPT},
             {"role": "user", "content": user_message},
