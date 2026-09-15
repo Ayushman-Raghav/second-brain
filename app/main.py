@@ -2,6 +2,7 @@ import asyncio
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from loguru import logger
 from contextlib import asynccontextmanager
@@ -83,3 +84,8 @@ def root():
         "docs": "/docs",
         "health": "/api/v1/health",
     }
+
+
+@app.get("/query")
+def query_page():
+    return FileResponse(str(_static_dir / "query.html"))
