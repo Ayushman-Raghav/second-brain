@@ -1,9 +1,7 @@
-import json
-import re
 from loguru import logger
 from openai import AsyncOpenAI
 from app.config import settings
-from app.agents.json_utils import strip_think_blocks
+from app.agents.json_utils import strip_think_blocks, parse_llm_json
 
 EVALUATOR_SYSTEM_PROMPT = """You are an Evaluator agent in a RAG pipeline. Critically assess the generated response.
 
@@ -78,26 +76,12 @@ Evaluate grounding, source_coverage, and hallucination strictly."""
         llm_scores = {"grounding": 0.0, "source_coverage": 0, "hallucination": 0.0,
                       "critique": "Evaluator model returned no content.", "fix_instruction": "Retry."}
     else:
-        raw = strip_think_blocks(content.strip())
-        if raw.startswith("```"):
-            raw = raw.split("```")[1]
-            if raw.startswith("json"):
-                raw = raw[4:]
-        try:
-            llm_scores = json.loads(raw.strip())
-        except (json.JSONDecodeError, ValueError):
-            m = re.search(r'\{[\s\S]*\}', raw)
-            if m:
-                try:
-                    llm_scores = json.loads(m.group())
-                except (json.JSONDecodeError, ValueError):
-                    llm_scores = {}
-            else:
-                llm_scores = {}
-            if not llm_scores:
-                logger.warning(f"Evaluator JSON parse failed entirely. Raw: {raw[:300]}")
-                llm_scores = {"grounding": 0.0, "source_coverage": 0, "hallucination": 0.0,
-                              "critique": "Evaluator response was unparseable.", "fix_instruction": ""}
+        raw = content.strip()
+        llm_scores = parse_llm_json(raw, default={})
+        if not llm_scores:
+            logger.warning(f"Evaluator JSON parse failed entirely. Raw: {raw[:300]}")
+            llm_scores = {"grounding": 0.0, "source_coverage": 0, "hallucination": 0.0,
+                          "critique": "Evaluator response was unparseable.", "fix_instruction": ""}
 
     # RBAC compliance computed in code — not delegated to the LLM
     permitted_scopes = plan.get("permitted_scopes", [])

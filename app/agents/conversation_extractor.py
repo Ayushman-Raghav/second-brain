@@ -9,13 +9,13 @@ code change.  Model is settings.conversation_model (default: "qwen3:8b").
 
 from __future__ import annotations
 
-import json
 import re
 import uuid
 
 from loguru import logger
 from openai import AsyncOpenAI
 
+from app.agents.json_utils import parse_llm_json
 from app.config import settings
 from app.models.conversation import ActionItem, ConversationAnalysis, Objection
 
@@ -109,21 +109,7 @@ def _validate_grounding(result: ConversationAnalysis, transcript: str) -> tuple[
 
 
 def _parse_llm_response(raw: str) -> dict:
-    raw = raw.strip()
-    # Strip optional markdown fence
-    if raw.startswith("```"):
-        raw = re.sub(r"^```(?:json)?\s*", "", raw)
-        raw = re.sub(r"\s*```$", "", raw.strip())
-    try:
-        return json.loads(raw.strip())
-    except json.JSONDecodeError:
-        m = re.search(r"\{[\s\S]*\}", raw)
-        if m:
-            try:
-                return json.loads(m.group())
-            except json.JSONDecodeError:
-                pass
-    return {}
+    return parse_llm_json(raw, default={})
 
 
 async def run_extraction(

@@ -1,11 +1,10 @@
-import json
 from functools import lru_cache
 from loguru import logger
 from openai import AsyncOpenAI
 from app.config import settings
 from app.agents.hot_cache import read_hot_cache
 from app.agents.graph_context import GraphContext
-from app.agents.json_utils import strip_think_blocks
+from app.agents.json_utils import strip_think_blocks, parse_llm_json
 
 
 @lru_cache(maxsize=1)
@@ -85,13 +84,7 @@ async def run_planner(query: str, user_id: str | None = None) -> dict:
     content = response.choices[0].message.content
     if not content or not content.strip():
         raise ValueError(f"Planner received empty content from model. Full response: {response}")
-    raw = strip_think_blocks(content.strip())
 
-    if raw.startswith("```"):
-        raw = raw.split("```")[1]
-        if raw.startswith("json"):
-            raw = raw[4:]
-
-    plan = json.loads(raw.strip())
+    plan = parse_llm_json(content)
     logger.info(f"Planner produced plan: {plan}")
     return plan

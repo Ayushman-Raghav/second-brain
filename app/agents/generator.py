@@ -1,10 +1,9 @@
 import json
-import re
 from collections.abc import AsyncGenerator
 from loguru import logger
 from openai import AsyncOpenAI
 from app.config import settings
-from app.agents.json_utils import strip_think_blocks
+from app.agents.json_utils import strip_think_blocks, parse_llm_json
 
 GENERATOR_SYSTEM_PROMPT = """You are a Generator agent in a RAG pipeline for an AI knowledge system.
 
@@ -99,33 +98,17 @@ Generate a grounded response using only the context above."""
             "needs_retrieval": True,
             "retrieval_hint": "Model returned empty response. Retry.",
         }
-    raw = strip_think_blocks(content.strip())
-
-    if raw.startswith("```"):
-        raw = raw.split("```")[1]
-        if raw.startswith("json"):
-            raw = raw[4:]
-
-    try:
-        result = json.loads(raw.strip())
-    except (json.JSONDecodeError, ValueError) as e:
-        m = re.search(r'\{[\s\S]*\}', raw)
-        if m:
-            try:
-                result = json.loads(m.group())
-            except (json.JSONDecodeError, ValueError):
-                result = {}
-        else:
-            result = {}
-        if not result:
-            logger.warning(f"Generator JSON parse failed: {e}. Raw: {raw[:200]}")
-            result = {
-                "response": "INSUFFICIENT_CONTEXT: response could not be parsed.",
-                "citations": [],
-                "confidence": 0.0,
-                "needs_retrieval": True,
-                "retrieval_hint": "Original response was malformed. Retry with simpler query.",
-            }
+    raw = content.strip()
+    result = parse_llm_json(raw, default={})
+    if not result:
+        logger.warning(f"Generator JSON parse failed. Raw: {raw[:200]}")
+        result = {
+            "response": "INSUFFICIENT_CONTEXT: response could not be parsed.",
+            "citations": [],
+            "confidence": 0.0,
+            "needs_retrieval": True,
+            "retrieval_hint": "Original response was malformed. Retry with simpler query.",
+        }
     logger.info(f"Generator produced response. Confidence: {result.get('confidence')}, Needs retrieval: {result.get('needs_retrieval')}")
     return result
 
@@ -190,15 +173,10 @@ Generate a grounded response using only the context above."""
             accumulated.append(delta)
             yield delta
 
-    raw = strip_think_blocks("".join(accumulated).strip())
-    if raw.startswith("```"):
-        raw = raw.split("```")[1]
-        if raw.startswith("json"):
-            raw = raw[4:]
-
+    raw = "".join(accumulated).strip()
     try:
-        result = json.loads(raw.strip())
-    except (json.JSONDecodeError, ValueError) as e:
+        result = parse_llm_json(raw)
+    except ValueError as e:
         logger.warning(f"Generator stream JSON parse failed: {e}. Raw: {raw[:200]}")
         result = {
             "response": raw,
