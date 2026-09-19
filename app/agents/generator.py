@@ -1,7 +1,8 @@
+import asyncio
 import json
 from collections.abc import AsyncGenerator
 from loguru import logger
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, RateLimitError
 from app.config import settings
 from app.agents.json_utils import strip_think_blocks, parse_llm_json
 
@@ -79,14 +80,26 @@ Generate a grounded response using only the context above."""
         api_key=settings.llm_api_key,
         base_url=settings.llm_base_url,
     )
-    response = await client.chat.completions.create(
-        model=model,
-        max_tokens=token_budget,
-        messages=[
-            {"role": "system", "content": GENERATOR_SYSTEM_PROMPT},
-            {"role": "user", "content": user_message},
-        ],
-    )
+    try:
+        response = await client.chat.completions.create(
+            model=model,
+            max_tokens=token_budget,
+            messages=[
+                {"role": "system", "content": GENERATOR_SYSTEM_PROMPT},
+                {"role": "user", "content": user_message},
+            ],
+        )
+    except RateLimitError:
+        logger.warning("Generator hit RateLimitError. Waiting 60s for OTPM window reset, then retrying once.")
+        await asyncio.sleep(60)
+        response = await client.chat.completions.create(
+            model=model,
+            max_tokens=token_budget,
+            messages=[
+                {"role": "system", "content": GENERATOR_SYSTEM_PROMPT},
+                {"role": "user", "content": user_message},
+            ],
+        )
 
     content = response.choices[0].message.content
     if not content:

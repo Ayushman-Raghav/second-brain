@@ -72,7 +72,7 @@ async def run_planner(query: str, user_id: str | None = None) -> dict:
     )
     response = await client.chat.completions.create(
         model=settings.planner_model,
-        max_tokens=400,
+        max_tokens=2500,
         messages=[
             {"role": "system", "content": PLANNER_SYSTEM_PROMPT},
             {"role": "user", "content": user_content},
