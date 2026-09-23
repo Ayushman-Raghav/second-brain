@@ -60,3 +60,8 @@ graphify-out/
 
 # Local sample/demo corpus — contents change with ingestion runs
 data/sample_docs/
+
+# Credentials: ignore everything except placeholders
+credentials/*
+!credentials/.gitkeep
+!credentials/README.md
