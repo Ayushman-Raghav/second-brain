@@ -7,7 +7,7 @@ Supported MIME types (configurable via settings):
   - Google Docs  → exported as text/plain
   - Google Slides → exported as text/plain
   - text/plain, text/markdown → downloaded as bytes, decoded UTF-8
-  - application/pdf → downloaded, text extracted via pypdf (if installed)
+  - application/pdf → downloaded, text extracted via PyMuPDF (fitz)
 
 Interface
 ---------
