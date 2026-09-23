@@ -62,7 +62,7 @@ def test_readiness_returns_200_when_healthy(client):
     with patch("app.api.health.get_index", return_value=mock_index):
         with patch("app.api.health.embed_texts", return_value=[[0.1] * 768]):
             with patch("app.api.health.settings") as mock_settings:
-                mock_settings.embedding_dim = 768
+                mock_settings.embedding_model = "BAAI/bge-base-en-v1.5"
                 mock_settings.ingestion_queue_maxsize = 200
                 mock_settings.health_queue_warn_threshold = 0.95
                 mock_settings.groq_api_key = "sk-test-key"

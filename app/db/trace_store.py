@@ -9,14 +9,14 @@ Thread-safe for the single-process FastAPI server.
 from __future__ import annotations
 
 import threading
-from collections import Counter
+from collections import Counter, deque
 from datetime import datetime, timezone
 from typing import Any
 
 MAX_ENTRIES = 500
 
 _lock = threading.Lock()
-_traces: list[dict] = []
+_traces: deque[dict] = deque(maxlen=MAX_ENTRIES)
 
 
 def log_trace(query: str, result: dict) -> None:
@@ -44,14 +44,12 @@ def log_trace(query: str, result: dict) -> None:
 
     with _lock:
         _traces.append(entry)
-        if len(_traces) > MAX_ENTRIES:
-            del _traces[0]
 
 
 def get_traces(limit: int = 100) -> list[dict]:
     """Return the most recent *limit* traces, newest first."""
     with _lock:
-        return list(reversed(_traces[-limit:]))
+        return list(reversed(_traces))[:limit]
 
 
 def get_stats() -> dict:

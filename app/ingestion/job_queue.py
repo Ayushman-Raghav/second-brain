@@ -65,10 +65,7 @@ class JobStatusStore:
     def upsert(self, job: IngestionJob) -> None:
         self._store[job.job_id] = job
         if len(self._store) > self.MAX_JOBS:
-            # Drop the oldest job(s)
-            oldest = sorted(self._store.values(), key=lambda j: j.created_at)
-            for old in oldest[: len(self._store) - self.MAX_JOBS]:
-                self._store.pop(old.job_id, None)
+            self._store.pop(next(iter(self._store)))
 
     def recent(self, n: int = 50) -> list[IngestionJob]:
         """Return the n most recently created jobs, newest first."""

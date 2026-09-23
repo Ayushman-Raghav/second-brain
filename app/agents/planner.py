@@ -4,7 +4,7 @@ from openai import AsyncOpenAI
 from app.config import settings
 from app.agents.hot_cache import read_hot_cache
 from app.agents.graph_context import GraphContext
-from app.agents.json_utils import strip_think_blocks, parse_llm_json
+from app.agents.json_utils import parse_llm_json
 
 
 @lru_cache(maxsize=1)

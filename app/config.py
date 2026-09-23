@@ -13,7 +13,6 @@ class Settings(BaseSettings):
 
     # Embedding
     embedding_model: str = "BAAI/bge-base-en-v1.5"
-    embedding_dim: int = 768
 
     # Chunking
     chunk_size: int = 512
@@ -79,7 +78,6 @@ class Settings(BaseSettings):
     slack_bot_token: str = ""
     slack_channel_id: str = ""
     slack_raw_dir: str = ".raw/slack"
-    slack_membership_resync_interval: int = 3600  # seconds
 
     # Notion connector
     notion_api_key: str = ""

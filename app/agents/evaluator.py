@@ -2,7 +2,7 @@ import functools
 from loguru import logger
 from openai import AsyncOpenAI
 from app.config import settings
-from app.agents.json_utils import strip_think_blocks, parse_llm_json
+from app.agents.json_utils import parse_llm_json
 
 EVALUATOR_SYSTEM_PROMPT = """You are an Evaluator agent in a RAG pipeline. Critically assess the generated response.
 

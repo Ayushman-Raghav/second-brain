@@ -12,7 +12,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.db.turbovec_store import get_index
+from app.db.turbovec_store import EMBEDDING_DIMS, get_index
 from app.ingestion.embedder import embed_texts
 
 router = APIRouter(tags=["Health"])
@@ -44,7 +44,7 @@ async def readiness(request: Request):
     # embedder
     try:
         vectors = embed_texts(["health check"])
-        if len(vectors) == 1 and len(vectors[0]) == settings.embedding_dim:
+        if len(vectors) == 1 and len(vectors[0]) == EMBEDDING_DIMS[settings.embedding_model]:
             checks["embedder"] = "ok"
         else:
             checks["embedder"] = "error"

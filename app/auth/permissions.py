@@ -5,8 +5,7 @@ Trust model
 -----------
 Membership metadata (``slack_meta.members``, ``notion_meta.members``, ...)
 is a point-in-time snapshot captured at last ingest or resync.  Membership
-staleness is bounded by ``settings.slack_membership_resync_interval``
-(default 3 600 s / 1 hour, Slack-specific today).
+staleness is bounded by how often the resync endpoint below is called.
 
 For sub-second access revocation (e.g. user removed from a private channel),
 call the resync endpoint::

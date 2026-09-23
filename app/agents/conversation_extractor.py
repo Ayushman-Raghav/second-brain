@@ -118,10 +118,6 @@ def _client() -> AsyncOpenAI:
     )
 
 
-def _parse_llm_response(raw: str) -> dict:
-    return parse_llm_json(raw, default={})
-
-
 async def run_extraction(
     transcript: str,
     conversation_id: str | None = None,
@@ -160,7 +156,7 @@ async def run_extraction(
             ],
         )
         content = response.choices[0].message.content or ""
-        data = _parse_llm_response(content)
+        data = parse_llm_json(content, default={})
 
         if not data:
             critique = "LLM response could not be parsed as JSON."

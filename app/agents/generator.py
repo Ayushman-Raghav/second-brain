@@ -4,7 +4,7 @@ from collections.abc import AsyncGenerator
 from loguru import logger
 from openai import AsyncOpenAI
 from app.config import settings
-from app.agents.json_utils import strip_think_blocks, parse_llm_json
+from app.agents.json_utils import parse_llm_json
 
 GENERATOR_SYSTEM_PROMPT = """You are a Generator agent in a RAG pipeline for an AI knowledge system.
 
