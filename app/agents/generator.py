@@ -51,6 +51,21 @@ def _format_chunks(chunks: list[dict]) -> str:
     return "\n\n".join(formatted)
 
 
+def _build_messages(plan: dict, chunks: list[dict], query: str) -> list[dict]:
+    user_message = f"""Query: {query}
+
+Success Criteria: {plan.get('success_criteria', 'Provide a complete and accurate answer.')}
+
+Context Chunks:
+{_format_chunks(chunks)}
+
+Generate a grounded response using only the context above."""
+    return [
+        {"role": "system", "content": GENERATOR_SYSTEM_PROMPT},
+        {"role": "user", "content": user_message},
+    ]
+
+
 @functools.cache
 def _client() -> AsyncOpenAI:
     return AsyncOpenAI(
@@ -74,24 +89,10 @@ async def run_generator(query: str, plan: dict, chunks: list[dict], model: str =
             "retrieval_hint": "",
         }
 
-    context_text = _format_chunks(chunks)
-
-    user_message = f"""Query: {query}
-
-Success Criteria: {plan.get('success_criteria', 'Provide a complete and accurate answer.')}
-
-Context Chunks:
-{context_text}
-
-Generate a grounded response using only the context above."""
-
     response = await _client().chat.completions.create(
         model=model,
         max_tokens=token_budget,
-        messages=[
-            {"role": "system", "content": GENERATOR_SYSTEM_PROMPT},
-            {"role": "user", "content": user_message},
-        ],
+        messages=_build_messages(plan, chunks, query),
     )
 
     content = response.choices[0].message.content
@@ -147,25 +148,12 @@ async def run_generator_stream(
         yield f"METADATA: {json.dumps(meta)}"
         return
 
-    context_text = _format_chunks(chunks)
-    user_message = f"""Query: {query}
-
-Success Criteria: {plan.get('success_criteria', 'Provide a complete and accurate answer.')}
-
-Context Chunks:
-{context_text}
-
-Generate a grounded response using only the context above."""
-
     accumulated: list[str] = []
 
     stream = await _client().chat.completions.create(
         model=model,
         max_tokens=token_budget,
-        messages=[
-            {"role": "system", "content": GENERATOR_SYSTEM_PROMPT},
-            {"role": "user", "content": user_message},
-        ],
+        messages=_build_messages(plan, chunks, query),
         stream=True,
     )
     async for chunk in stream:
