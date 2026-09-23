@@ -60,28 +60,6 @@ def test_upsert_and_search_returns_correct_chunk():
         assert set(r.keys()) >= {"text", "source", "score", "chunk_index"}
 
 
-def test_source_filter_restricts_results():
-    chunks_a = _make_chunks(2, "doc_A", start_id=1)
-    chunks_b = _make_chunks(2, "doc_B", start_id=3)
-    upsert_chunks(chunks_a + chunks_b)
-
-    query = _unit_vector()
-    results = search_vectors(query, top_k=10, source_filter="doc_A")
-
-    assert len(results) <= 2
-    for r in results:
-        assert r["source"] == "doc_A"
-
-
-def test_source_filter_unknown_returns_empty():
-    chunks = _make_chunks(2, "doc_A", start_id=1)
-    upsert_chunks(chunks)
-
-    results = search_vectors(_unit_vector(), top_k=5, source_filter="doc_Z")
-
-    assert results == []
-
-
 def test_delete_by_source_removes_chunks():
     chunks_a = _make_chunks(3, "doc_A", start_id=1)
     chunks_b = _make_chunks(2, "doc_B", start_id=4)

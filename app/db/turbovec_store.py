@@ -109,7 +109,6 @@ def upsert_chunks(chunks: list[dict]) -> int:
 def search_vectors(
     query_vector: list[float],
     top_k: int = 10,
-    source_filter: str | None = None,
     allowlist: set[int] | None = None,
 ) -> list[dict]:
     index = get_index()
@@ -123,13 +122,9 @@ def search_vectors(
     dim = EMBEDDING_DIMS[settings.embedding_model]
     q = np.array(query_vector, dtype=np.float32).reshape(1, dim)
 
-    # Build effective ID set by intersecting source_filter and RBAC allowlist.
+    # RBAC allowlist is passed into the kernel search (CLAUDE.md rule 4).
     effective_ids: set[int] | None = None
-    if source_filter is not None:
-        effective_ids = _source_to_ids.get(source_filter, set())
-        if allowlist is not None:
-            effective_ids = effective_ids & allowlist
-    elif allowlist is not None:
+    if allowlist is not None:
         effective_ids = allowlist
 
     if effective_ids is not None:
