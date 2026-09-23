@@ -7,13 +7,13 @@ import json
 import pytest
 
 from app.evaluation.benchmarks import (
-    CitationCorrectness,
-    FaithfulnessScore,
-    HallucinationRate,
     LatencyTracker,
     RetrievalRecall,
+    citation_correctness,
+    faithfulness_score,
+    hallucination_rate,
 )
-from app.evaluation.benchmark_runner import BenchmarkResult, BenchmarkRunner
+from app.evaluation.benchmark_runner import BenchmarkResult, run_benchmarks
 
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -71,40 +71,40 @@ def test_recall_k_larger_than_retrieved():
     assert recalled == 1.0
 
 
-# ── CitationCorrectness ───────────────────────────────────────────────────────
+# ── citation_correctness ──────────────────────────────────────────────────────
 
 def test_citation_correctness_all_valid():
     chunks = [{"text": "A"}, {"text": "B"}, {"text": "C"}]
-    assert CitationCorrectness.score(["chunk_1", "chunk_3"], chunks) == 1.0
+    assert citation_correctness(["chunk_1", "chunk_3"], chunks) == 1.0
 
 
 def test_citation_correctness_out_of_range():
     chunks = [{"text": "A"}, {"text": "B"}]
     # chunk_3 doesn't exist (only 2 chunks)
-    score = CitationCorrectness.score(["chunk_1", "chunk_3"], chunks)
+    score = citation_correctness(["chunk_1", "chunk_3"], chunks)
     assert score == 0.5
 
 
 def test_citation_correctness_all_invalid():
     chunks = [{"text": "A"}]
-    assert CitationCorrectness.score(["chunk_99"], chunks) == 0.0
+    assert citation_correctness(["chunk_99"], chunks) == 0.0
 
 
 def test_citation_correctness_empty_citations():
-    assert CitationCorrectness.score([], [{"text": "A"}]) == 1.0
+    assert citation_correctness([], [{"text": "A"}]) == 1.0
 
 
 def test_citation_correctness_malformed():
     chunks = [{"text": "A"}]
-    assert CitationCorrectness.score(["not_a_chunk", "chunk_abc"], chunks) == 0.0
+    assert citation_correctness(["not_a_chunk", "chunk_abc"], chunks) == 0.0
 
 
-# ── FaithfulnessScore ─────────────────────────────────────────────────────────
+# ── faithfulness_score ────────────────────────────────────────────────────────
 
 def test_faithfulness_perfect_match():
     chunks = [{"text": "The server stores data in PostgreSQL database."}]
     answer = "The server stores data in PostgreSQL database."
-    score = FaithfulnessScore.score(answer, chunks)
+    score = faithfulness_score(answer, chunks)
     assert score == 1.0
 
 
@@ -113,8 +113,8 @@ def test_faithfulness_drops_when_answer_contradicts_sources():
     grounded_answer = "The server stores data in PostgreSQL database."
     contradicting_answer = "The server stores data in MongoDB and uses MySQL for backups."
 
-    score_grounded = FaithfulnessScore.score(grounded_answer, chunks)
-    score_contradicting = FaithfulnessScore.score(contradicting_answer, chunks)
+    score_grounded = faithfulness_score(grounded_answer, chunks)
+    score_contradicting = faithfulness_score(contradicting_answer, chunks)
 
     assert score_grounded > score_contradicting, (
         f"Grounded answer ({score_grounded}) should outscore contradicting answer ({score_contradicting})"
@@ -122,35 +122,35 @@ def test_faithfulness_drops_when_answer_contradicts_sources():
 
 
 def test_faithfulness_empty_sources_returns_zero():
-    assert FaithfulnessScore.score("Some answer text here.", []) == 0.0
+    assert faithfulness_score("Some answer text here.", []) == 0.0
 
 
 def test_faithfulness_empty_answer_returns_one():
     chunks = [{"text": "Some source text."}]
-    assert FaithfulnessScore.score("", chunks) == 1.0
+    assert faithfulness_score("", chunks) == 1.0
 
 
 def test_faithfulness_partial_overlap():
     chunks = [{"text": "The policy covers refunds and returns within ninety days."}]
     answer = "The policy covers refunds. Additionally, data is encrypted at rest."
-    score = FaithfulnessScore.score(answer, chunks)
+    score = faithfulness_score(answer, chunks)
     # "encrypted" and "rest" are not in sources → score should be < 1.0
     assert 0.0 < score < 1.0
 
 
-# ── HallucinationRate ─────────────────────────────────────────────────────────
+# ── hallucination_rate ────────────────────────────────────────────────────────
 
 def test_hallucination_rate_zero_when_fully_grounded():
     chunks = [{"text": "The system requires authentication before access."}]
     answer = "The system requires authentication before access."
-    rate = HallucinationRate.score(answer, chunks)
+    rate = hallucination_rate(answer, chunks)
     assert rate == 0.0
 
 
 def test_hallucination_rate_clamped_to_one():
     chunks = [{"text": "abc"}]
     answer = "completely unrelated content with many different words here today"
-    rate = HallucinationRate.score(answer, chunks)
+    rate = hallucination_rate(answer, chunks)
     assert rate <= 1.0
 
 
@@ -198,21 +198,20 @@ def test_latency_tracker_reset():
     assert tracker.summary()["total_queries"] == 0
 
 
-# ── BenchmarkRunner ───────────────────────────────────────────────────────────
+# ── run_benchmarks ────────────────────────────────────────────────────────────
 
 def test_benchmark_runner_returns_result(tmp_path):
-    runner = BenchmarkRunner(output_path=str(tmp_path / "bm.jsonl"))
     response = {
         "response": "The server stores data in PostgreSQL database.",
         "citations": ["chunk_1"],
     }
-    result = runner.run(
+    result = run_benchmarks(
         query="Where is data stored?",
         response=response,
         retrieved_chunks=CHUNKS_REDIS,
         latency_ms=350.0,
         complexity="simple",
-        source_type="generated",
+        output_path=str(tmp_path / "bm.jsonl"),
     )
     assert isinstance(result, BenchmarkResult)
     assert 0.0 <= result.citation_correctness <= 1.0
@@ -224,21 +223,22 @@ def test_benchmark_runner_returns_result(tmp_path):
 
 def test_benchmark_runner_persists_to_jsonl(tmp_path):
     out = tmp_path / "bm.jsonl"
-    runner = BenchmarkRunner(output_path=str(out))
     response = {"response": "The refund policy allows returns.", "citations": ["chunk_1"]}
-    runner.run(
+    run_benchmarks(
         query="What is the refund policy?",
         response=response,
         retrieved_chunks=CHUNKS_POLICY,
         latency_ms=500.0,
         complexity="medium",
+        output_path=str(out),
     )
-    runner.run(
+    run_benchmarks(
         query="Who approves exceptions?",
         response={"response": "The manager approves exceptions.", "citations": ["chunk_2"]},
         retrieved_chunks=CHUNKS_POLICY,
         latency_ms=600.0,
         complexity="medium",
+        output_path=str(out),
     )
 
     lines = out.read_text(encoding="utf-8").strip().splitlines()
@@ -250,25 +250,22 @@ def test_benchmark_runner_persists_to_jsonl(tmp_path):
 
 def test_benchmark_runner_persist_failure_does_not_raise():
     # Unwritable path → _persist's try/except should absorb the error
-    runner = BenchmarkRunner(output_path="/nonexistent_dir/bm.jsonl")
     response = {"response": "Some answer.", "citations": []}
     # Should not raise even when persist fails
-    result = runner.run("q", response, CHUNKS_REDIS, 100.0)
+    result = run_benchmarks("q", response, CHUNKS_REDIS, 100.0, output_path="/nonexistent_dir/bm.jsonl")
     assert result is not None
 
 
 def test_benchmark_runner_full_citation_valid():
-    runner = BenchmarkRunner(output_path="/dev/null")
     response = {"response": "Data in PostgreSQL.", "citations": ["chunk_1", "chunk_2"]}
-    result = runner.run("q", response, CHUNKS_REDIS, 200.0, complexity="complex")
+    result = run_benchmarks("q", response, CHUNKS_REDIS, 200.0, complexity="complex", output_path="/dev/null")
     assert result.citation_correctness == 1.0  # both chunk_1 and chunk_2 exist
 
 
 def test_benchmark_runner_invalid_citation_lowers_correctness():
-    runner = BenchmarkRunner(output_path="/dev/null")
     response = {
         "response": "Data in PostgreSQL.",
         "citations": ["chunk_1", "chunk_99"],  # chunk_99 doesn't exist
     }
-    result = runner.run("q", response, CHUNKS_REDIS, 200.0)
+    result = run_benchmarks("q", response, CHUNKS_REDIS, 200.0, output_path="/dev/null")
     assert result.citation_correctness == 0.5

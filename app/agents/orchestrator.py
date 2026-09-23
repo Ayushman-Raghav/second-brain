@@ -63,11 +63,10 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
     plan = await run_planner(query, user_id=user_id)
 
     # ── Step 1b: Model Routing ────────────────────────────────────
-    assignment = model_router.route(plan.get("complexity", "medium"))
+    gen_model, eval_model = model_router.route(plan.get("complexity"))
     logger.info(
-        f"Model routing: complexity={assignment.complexity} | "
-        f"generator={assignment.generator_model} | evaluator={assignment.evaluator_model} | "
-        f"estimated_savings={assignment.estimated_savings_pct}% | reason={assignment.reason}"
+        f"Model routing: complexity={plan.get('complexity')} | "
+        f"generator={gen_model} | evaluator={eval_model}"
     )
     trace.append({
         "step": "model_routing",
@@ -75,11 +74,11 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "tokens_used": 0,
         "result": (
-            f"complexity:{assignment.complexity} "
-            f"generator:{assignment.generator_model} "
-            f"evaluator:{assignment.evaluator_model}"
+            f"complexity:{plan.get('complexity')} "
+            f"generator:{gen_model} "
+            f"evaluator:{eval_model}"
         ),
-        "critique": f"estimated_savings:{assignment.estimated_savings_pct}% reason:{assignment.reason}",
+        "critique": "",
     })
 
     # ── Step 2: Hybrid Retrieval ─────────────────────────────────
@@ -102,7 +101,7 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
         if critique:
             generator_query = f"{query}\n\n[Previous attempt failed. Critique: {critique}]"
 
-        generated = await run_generator(generator_query, plan, chunks, model=assignment.generator_model)
+        generated = await run_generator(generator_query, plan, chunks, model=gen_model)
         trace.append({
             "step": "generation",
             "attempt": attempt,
@@ -112,7 +111,7 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
             "critique": "",
         })
 
-        evaluation = await run_evaluator(query, plan, chunks, generated, model=assignment.evaluator_model)
+        evaluation = await run_evaluator(query, plan, chunks, generated, model=eval_model)
         trace.append({
             "step": "evaluation",
             "attempt": attempt,
@@ -196,7 +195,6 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
         retrieved_chunks=chunks,
         latency_ms=latency_ms,
         complexity=plan.get("complexity", "medium"),
-        source_type=SourceType.generated.value,
     )
     trace.append({
         "step": "benchmark",
@@ -258,13 +256,13 @@ async def _post_stream_eval(
     plan: dict,
     chunks: list[dict],
     generated: dict,
-    assignment,
+    eval_model: str,
     start_time: float,
 ) -> None:
     """Run evaluator, guardrails, benchmarks, and persistence after streaming ends."""
     try:
         evaluation = await run_evaluator(
-            query, plan, chunks, generated, model=assignment.evaluator_model
+            query, plan, chunks, generated, model=eval_model
         )
 
         passed = evaluation["verdict"] == "PASS"
@@ -307,7 +305,6 @@ async def _post_stream_eval(
             retrieved_chunks=chunks,
             latency_ms=latency_ms,
             complexity=plan.get("complexity", "medium"),
-            source_type=SourceType.generated.value,
         )
 
         result = {
@@ -358,10 +355,10 @@ async def run_streaming_pipeline(
     allowlist = get_allowed_chunk_ids(user_id)
 
     plan = await run_planner(query, user_id=user_id)
-    assignment = model_router.route(plan.get("complexity", "medium"))
+    gen_model, eval_model = model_router.route(plan.get("complexity"))
     logger.info(
-        f"Stream routing: complexity={assignment.complexity} "
-        f"generator={assignment.generator_model} evaluator={assignment.evaluator_model}"
+        f"Stream routing: complexity={plan.get('complexity')} "
+        f"generator={gen_model} evaluator={eval_model}"
     )
 
     chunks = hybrid_search(
@@ -373,7 +370,7 @@ async def run_streaming_pipeline(
 
     generated: dict = {}
     async for token in run_generator_stream(
-        query, plan, chunks, model=assignment.generator_model
+        query, plan, chunks, model=gen_model
     ):
         if token.startswith("METADATA:"):
             try:
@@ -383,5 +380,5 @@ async def run_streaming_pipeline(
         yield token
 
     asyncio.create_task(
-        _post_stream_eval(query, plan, chunks, generated, assignment, start_time)
+        _post_stream_eval(query, plan, chunks, generated, eval_model, start_time)
     )

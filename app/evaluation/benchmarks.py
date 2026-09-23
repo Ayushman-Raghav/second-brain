@@ -28,7 +28,7 @@ def _content_tokens(text: str) -> list[str]:
     ]
 
 
-# ── Metric classes ────────────────────────────────────────────────────────────
+# ── Metrics ───────────────────────────────────────────────────────────────────
 
 class RetrievalRecall:
     @staticmethod
@@ -54,53 +54,47 @@ class RetrievalRecall:
         return round(len(hits) / len(relevant_set), 4)
 
 
-class CitationCorrectness:
-    @staticmethod
-    def score(citations: list[str], source_chunks: list[dict]) -> float:
-        """Fraction of citations that reference a valid 1-based chunk index.
+def citation_correctness(citations: list[str], source_chunks: list[dict]) -> float:
+    """Fraction of citations that reference a valid 1-based chunk index.
 
-        Empty citation list is vacuously correct (1.0).
-        """
-        if not citations:
-            return 1.0
-        valid = 0
-        for c in citations:
-            if c.startswith("chunk_") and c[6:].isdigit():
-                idx = int(c[6:]) - 1  # convert "chunk_1" → index 0
-                if 0 <= idx < len(source_chunks):
-                    valid += 1
-        return round(valid / len(citations), 4)
+    Empty citation list is vacuously correct (1.0).
+    """
+    if not citations:
+        return 1.0
+    valid = 0
+    for c in citations:
+        if c.startswith("chunk_") and c[6:].isdigit():
+            idx = int(c[6:]) - 1  # convert "chunk_1" → index 0
+            if 0 <= idx < len(source_chunks):
+                valid += 1
+    return round(valid / len(citations), 4)
 
 
-class FaithfulnessScore:
-    @staticmethod
-    def score(answer: str, source_chunks: list[dict]) -> float:
-        """Token-overlap faithfulness: fraction of answer content tokens found in sources.
+def faithfulness_score(answer: str, source_chunks: list[dict]) -> float:
+    """Token-overlap faithfulness: fraction of answer content tokens found in sources.
 
-        Returns 0.0 when source_chunks is empty (nothing to ground against).
-        Returns 1.0 when answer yields no content tokens (vacuously faithful).
-        """
-        if not source_chunks:
-            return 0.0
-        source_text = " ".join(c.get("text", "") for c in source_chunks)
-        source_token_set = set(_content_tokens(source_text))
-        answer_tokens = _content_tokens(answer)
-        if not answer_tokens:
-            return 1.0
-        hits = sum(1 for t in answer_tokens if t in source_token_set)
-        return round(hits / len(answer_tokens), 4)
+    Returns 0.0 when source_chunks is empty (nothing to ground against).
+    Returns 1.0 when answer yields no content tokens (vacuously faithful).
+    """
+    if not source_chunks:
+        return 0.0
+    source_text = " ".join(c.get("text", "") for c in source_chunks)
+    source_token_set = set(_content_tokens(source_text))
+    answer_tokens = _content_tokens(answer)
+    if not answer_tokens:
+        return 1.0
+    hits = sum(1 for t in answer_tokens if t in source_token_set)
+    return round(hits / len(answer_tokens), 4)
 
 
-class HallucinationRate:
-    @staticmethod
-    def score(answer: str, source_chunks: list[dict]) -> float:
-        """Unsupported-token rate with a 1.3 risk multiplier for generated answers.
+def hallucination_rate(answer: str, source_chunks: list[dict]) -> float:
+    """Unsupported-token rate with a 1.3 risk multiplier for generated answers.
 
-        Score = (1 - faithfulness) * 1.3, clamped to [0.0, 1.0].
-        A higher score means more potential hallucination.
-        """
-        unsupported = 1.0 - FaithfulnessScore.score(answer, source_chunks)
-        return round(min(unsupported * 1.3, 1.0), 4)
+    Score = (1 - faithfulness) * 1.3, clamped to [0.0, 1.0].
+    A higher score means more potential hallucination.
+    """
+    unsupported = 1.0 - faithfulness_score(answer, source_chunks)
+    return round(min(unsupported * 1.3, 1.0), 4)
 
 
 class LatencyTracker:
