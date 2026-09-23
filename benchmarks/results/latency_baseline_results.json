@@ -1,0 +1,378 @@
+{
+  "test_user": "latency_probe_user",
+  "corpus_chunks": 18,
+  "rows": [
+    {
+      "query_idx": 1,
+      "query": "What is the architecture of the ingestion pipeline?",
+      "total_ms": 101009.867,
+      "embed_ms": 3783.064,
+      "bm25_ms": 5.227,
+      "rbac_ms": 0.254,
+      "vector_ms": 0.577,
+      "generator_ms": 44740.641,
+      "evaluator_ms": 48748.802,
+      "retries": 2,
+      "verdict": "ERROR",
+      "error": "Traceback (most recent call last):\n  File \"C:\\Users\\ragha\\Second - Brain\\second-brain\\scripts\\latency_baseline.py\", line 125, in _run_query\n    result = await orchestrator.run_pipeline(query, user_id=TEST_USER)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ragha\\Second - Brain\\second-brain\\app\\agents\\orchestrator.py\", line 115, in run_pipeline\n    evaluation = await run_evaluator(query, plan, chunks, generated, model=assignment.evaluator_model)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ragha\\Second - Brain\\second-brain\\scripts\\latency_baseline.py\", line 83, in wrapper\n    return await fn(*a, **kw)\n           ^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ragha\\Second - Brain\\second-brain\\app\\agents\\evaluator.py\", line 65, in run_evaluator\n    response = await client.chat.completions.create(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<6 lines>...\n    )\n    ^\n  File \"C:\\Users\\ragha\\Second - Brain\\second-brain\\venv\\Lib\\site-packages\\openai\\resources\\chat\\completions\\completions.py\", line 2739, in create\n    return await self._post(\n           ^^^^^^^^^^^^^^^^^\n    ...<53 lines>...\n    )\n    ^\n  File \"C:\\Users\\ragha\\Second - Brain\\second-brain\\venv\\Lib\\site-packages\\openai\\_base_client.py\", line 1931, in post\n    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ragha\\Second - Brain\\second-brain\\venv\\Lib\\site-packages\\openai\\_base_client.py\", line 1716, in request\n    raise self._make_status_error_from_response(err.response) from None\nopenai.RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m281zqvtebfvys7nzjg5bmar` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Used 562, Requested 600. Please try again in 9.72s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}\n"
+    },
+    {
+      "query_idx": 2,
+      "query": "How does RBAC enforcement work in turbovec?",
+      "total_ms": 140287.269,
+      "embed_ms": 127.562,
+      "bm25_ms": 9.954,
+      "rbac_ms": 0.216,
+      "vector_ms": 0.73,
+      "generator_ms": 64183.645,
+      "evaluator_ms": 74223.021,
+      "retries": 2,
+      "verdict": "FAIL",
+      "error": null
+    },
+    {
+      "query_idx": 3,
+      "query": "What connectors are supported?",
+      "total_ms": 112843.015,
+      "embed_ms": 74.104,
+      "bm25_ms": 7.907,
+      "rbac_ms": 0.157,
+      "vector_ms": 0.389,
+      "generator_ms": 62750.214,
+      "evaluator_ms": 48582.065,
+      "retries": 2,
+      "verdict": "FAIL",
+      "error": null
+    },
+    {
+      "query_idx": 4,
+      "query": "What are the known limitations of the system?",
+      "total_ms": 156885.237,
+      "embed_ms": 114.48,
+      "bm25_ms": 10.3,
+      "rbac_ms": 0.25,
+      "vector_ms": 1.207,
+      "generator_ms": 91112.902,
+      "evaluator_ms": 63994.078,
+      "retries": 2,
+      "verdict": "FAIL",
+      "error": null
+    },
+    {
+      "query_idx": 5,
+      "query": "How does the evaluator detect hallucinations?",
+      "total_ms": 179717.19,
+      "embed_ms": 129.571,
+      "bm25_ms": 9.547,
+      "rbac_ms": 0.155,
+      "vector_ms": 0.447,
+      "generator_ms": 90474.981,
+      "evaluator_ms": 86944.526,
+      "retries": 2,
+      "verdict": "FAIL",
+      "error": null
+    }
+  ],
+  "raw_timings": [
+    {
+      "query_idx": 1,
+      "component": "rbac",
+      "ms": 0.254,
+      "call_index": 1
+    },
+    {
+      "query_idx": 1,
+      "component": "embed",
+      "ms": 3783.064,
+      "call_index": 1
+    },
+    {
+      "query_idx": 1,
+      "component": "vector_search",
+      "ms": 0.577,
+      "call_index": 1
+    },
+    {
+      "query_idx": 1,
+      "component": "bm25",
+      "ms": 5.227,
+      "call_index": 1
+    },
+    {
+      "query_idx": 1,
+      "component": "generator",
+      "ms": 1728.125,
+      "call_index": 1
+    },
+    {
+      "query_idx": 1,
+      "component": "evaluator",
+      "ms": 1035.099,
+      "call_index": 1
+    },
+    {
+      "query_idx": 1,
+      "component": "generator",
+      "ms": 18833.707,
+      "call_index": 2
+    },
+    {
+      "query_idx": 1,
+      "component": "evaluator",
+      "ms": 21402.728,
+      "call_index": 2
+    },
+    {
+      "query_idx": 1,
+      "component": "generator",
+      "ms": 24178.809,
+      "call_index": 3
+    },
+    {
+      "query_idx": 1,
+      "component": "evaluator",
+      "ms": 26310.975,
+      "call_index": 3
+    },
+    {
+      "query_idx": 2,
+      "component": "rbac",
+      "ms": 0.216,
+      "call_index": 2
+    },
+    {
+      "query_idx": 2,
+      "component": "embed",
+      "ms": 127.562,
+      "call_index": 2
+    },
+    {
+      "query_idx": 2,
+      "component": "vector_search",
+      "ms": 0.73,
+      "call_index": 2
+    },
+    {
+      "query_idx": 2,
+      "component": "bm25",
+      "ms": 9.954,
+      "call_index": 2
+    },
+    {
+      "query_idx": 2,
+      "component": "generator",
+      "ms": 15729.791,
+      "call_index": 4
+    },
+    {
+      "query_idx": 2,
+      "component": "evaluator",
+      "ms": 15259.365,
+      "call_index": 4
+    },
+    {
+      "query_idx": 2,
+      "component": "generator",
+      "ms": 21707.198,
+      "call_index": 5
+    },
+    {
+      "query_idx": 2,
+      "component": "evaluator",
+      "ms": 25545.016,
+      "call_index": 5
+    },
+    {
+      "query_idx": 2,
+      "component": "generator",
+      "ms": 26746.656,
+      "call_index": 6
+    },
+    {
+      "query_idx": 2,
+      "component": "evaluator",
+      "ms": 33418.64,
+      "call_index": 6
+    },
+    {
+      "query_idx": 3,
+      "component": "rbac",
+      "ms": 0.157,
+      "call_index": 3
+    },
+    {
+      "query_idx": 3,
+      "component": "embed",
+      "ms": 74.104,
+      "call_index": 3
+    },
+    {
+      "query_idx": 3,
+      "component": "vector_search",
+      "ms": 0.389,
+      "call_index": 3
+    },
+    {
+      "query_idx": 3,
+      "component": "bm25",
+      "ms": 7.907,
+      "call_index": 3
+    },
+    {
+      "query_idx": 3,
+      "component": "generator",
+      "ms": 13322.59,
+      "call_index": 7
+    },
+    {
+      "query_idx": 3,
+      "component": "evaluator",
+      "ms": 16212.309,
+      "call_index": 7
+    },
+    {
+      "query_idx": 3,
+      "component": "generator",
+      "ms": 31835.12,
+      "call_index": 8
+    },
+    {
+      "query_idx": 3,
+      "component": "evaluator",
+      "ms": 13248.999,
+      "call_index": 8
+    },
+    {
+      "query_idx": 3,
+      "component": "generator",
+      "ms": 17592.504,
+      "call_index": 9
+    },
+    {
+      "query_idx": 3,
+      "component": "evaluator",
+      "ms": 19120.757,
+      "call_index": 9
+    },
+    {
+      "query_idx": 4,
+      "component": "rbac",
+      "ms": 0.25,
+      "call_index": 4
+    },
+    {
+      "query_idx": 4,
+      "component": "embed",
+      "ms": 114.48,
+      "call_index": 4
+    },
+    {
+      "query_idx": 4,
+      "component": "vector_search",
+      "ms": 1.207,
+      "call_index": 4
+    },
+    {
+      "query_idx": 4,
+      "component": "bm25",
+      "ms": 10.3,
+      "call_index": 4
+    },
+    {
+      "query_idx": 4,
+      "component": "generator",
+      "ms": 26898.528,
+      "call_index": 10
+    },
+    {
+      "query_idx": 4,
+      "component": "evaluator",
+      "ms": 22231.041,
+      "call_index": 10
+    },
+    {
+      "query_idx": 4,
+      "component": "generator",
+      "ms": 28986.537,
+      "call_index": 11
+    },
+    {
+      "query_idx": 4,
+      "component": "evaluator",
+      "ms": 15547.982,
+      "call_index": 11
+    },
+    {
+      "query_idx": 4,
+      "component": "generator",
+      "ms": 35227.837,
+      "call_index": 12
+    },
+    {
+      "query_idx": 4,
+      "component": "evaluator",
+      "ms": 26215.055,
+      "call_index": 12
+    },
+    {
+      "query_idx": 5,
+      "component": "rbac",
+      "ms": 0.155,
+      "call_index": 5
+    },
+    {
+      "query_idx": 5,
+      "component": "embed",
+      "ms": 129.571,
+      "call_index": 5
+    },
+    {
+      "query_idx": 5,
+      "component": "vector_search",
+      "ms": 0.447,
+      "call_index": 5
+    },
+    {
+      "query_idx": 5,
+      "component": "bm25",
+      "ms": 9.547,
+      "call_index": 5
+    },
+    {
+      "query_idx": 5,
+      "component": "generator",
+      "ms": 22653.105,
+      "call_index": 13
+    },
+    {
+      "query_idx": 5,
+      "component": "evaluator",
+      "ms": 25842.65,
+      "call_index": 13
+    },
+    {
+      "query_idx": 5,
+      "component": "generator",
+      "ms": 29799.34,
+      "call_index": 14
+    },
+    {
+      "query_idx": 5,
+      "component": "evaluator",
+      "ms": 30788.413,
+      "call_index": 14
+    },
+    {
+      "query_idx": 5,
+      "component": "generator",
+      "ms": 38022.536,
+      "call_index": 15
+    },
+    {
+      "query_idx": 5,
+      "component": "evaluator",
+      "ms": 30313.463,
+      "call_index": 15
+    }
+  ]
+}
