@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Second Brain — Ask</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #1A1A2E;
+    color: #ffffff;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px;
+  }
+
+  main {
+    width: 100%;
+    max-width: 640px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    letter-spacing: -0.3px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: #16213e;
+    border: 1px solid #0F3460;
+    color: #ffffff;
+    font-size: 15px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    outline: none;
+  }
+
+  input[type="text"]:focus {
+    border-color: #3f6fb0;
+  }
+
+  button {
+    background: #0F3460;
+    color: #ffffff;
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  button:hover:not(:disabled) {
+    background: #144a8a;
+  }
+
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .hint {
+    min-height: 20px;
+    font-size: 13px;
+    color: #f2a154;
+    margin-top: 8px;
+  }
+
+  .loading {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    color: #c9d1e0;
+    font-size: 14px;
+  }
+
+  .loading.visible { display: flex; }
+
+  .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #0F3460;
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-box {
+    display: none;
+    margin-top: 24px;
+    background: #3a1a1a;
+    border: 1px solid #7a3535;
+    color: #ffb4b4;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .error-box.visible { display: block; }
+
+  .result {
+    display: none;
+    margin-top: 28px;
+    background: #16213e;
+    border: 1px solid #0F3460;
+    border-radius: 10px;
+    padding: 22px;
+  }
+
+  .result.visible { display: block; }
+
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .badge.pass { background: #1e4d3a; color: #7ee8a8; }
+  .badge.fail { background: #4d1e2a; color: #f28ba0; }
+
+  .confidence {
+    font-size: 13px;
+    color: #c9d1e0;
+  }
+
+  .answer {
+    font-size: 15px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    margin-bottom: 18px;
+  }
+
+  .sources-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #8a93ab;
+    margin-bottom: 8px;
+  }
+
+  .sources-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sources-list li {
+    background: #1A1A2E;
+    border: 1px solid #0F3460;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: #c9d1e0;
+    word-break: break-all;
+  }
+
+  .no-sources {
+    font-size: 13px;
+    color: #8a93ab;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Second Brain — Ask</h1>
+
+  <div class="input-row">
+    <input type="text" id="query-input" placeholder="Ask a question…" autocomplete="off" />
+    <button id="send-btn" type="button">Send</button>
+  </div>
+  <div class="hint" id="hint"></div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <span>Thinking…</span>
+  </div>
+
+  <div class="error-box" id="error-box"></div>
+
+  <div class="result" id="result">
+    <div class="result-header">
+      <span class="badge" id="badge"></span>
+      <span class="confidence" id="confidence"></span>
+    </div>
+    <div class="answer" id="answer"></div>
+    <div class="sources-title">Sources</div>
+    <ul class="sources-list" id="sources-list"></ul>
+  </div>
+</main>
+
+<script>
+  const input = document.getElementById('query-input');
+  const sendBtn = document.getElementById('send-btn');
+  const hint = document.getElementById('hint');
+  const loading = document.getElementById('loading');
+  const errorBox = document.getElementById('error-box');
+  const result = document.getElementById('result');
+  const badge = document.getElementById('badge');
+  const confidence = document.getElementById('confidence');
+  const answer = document.getElementById('answer');
+  const sourcesList = document.getElementById('sources-list');
+
+  let inFlight = false;
+
+  function resetPanels() {
+    errorBox.classList.remove('visible');
+    errorBox.textContent = '';
+    result.classList.remove('visible');
+    hint.textContent = '';
+  }
+
+  function setLoading(on) {
+    loading.classList.toggle('visible', on);
+    sendBtn.disabled = on;
+    input.disabled = on;
+  }
+
+  async function submitQuery() {
+    if (inFlight) return;
+
+    const query = input.value.trim();
+    if (!query) {
+      hint.textContent = 'Enter a question before sending.';
+      return;
+    }
+
+    resetPanels();
+    inFlight = true;
+    setLoading(true);
+
+    try {
+      const res = await fetch('/api/v1/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: query, user_id: 'demo_user' })
+      });
+
+      let data = null;
+      try {
+        data = await res.json();
+      } catch (parseErr) {
+        // no JSON body — fall through to status-based error below
+      }
+
+      if (!res.ok) {
+        const detail = (data && (data.detail || data.error || data.message))
+          ? (data.detail || data.error || data.message)
+          : `Request failed with status ${res.status}`;
+        errorBox.textContent = `Error: ${typeof detail === 'string' ? detail : JSON.stringify(detail)}`;
+        errorBox.classList.add('visible');
+        return;
+      }
+
+      renderResult(data || {});
+    } catch (networkErr) {
+      errorBox.textContent = `Network error: ${networkErr.message || 'could not reach the server'}`;
+      errorBox.classList.add('visible');
+    } finally {
+      inFlight = false;
+      setLoading(false);
+    }
+  }
+
+  function renderResult(data) {
+    const passed = !!data.passed;
+    badge.textContent = passed ? 'Passed' : 'Failed';
+    badge.className = 'badge ' + (passed ? 'pass' : 'fail');
+
+    const conf = (typeof data.confidence === 'number') ? data.confidence : data.confidence || 0;
+    confidence.textContent = `Confidence: ${conf}`;
+
+    answer.textContent = data.answer || '(no answer returned)';
+
+    sourcesList.innerHTML = '';
+    const sources = Array.isArray(data.source_provenance) ? data.source_provenance : [];
+    if (sources.length === 0) {
+      const li = document.createElement('li');
+      li.className = 'no-sources';
+      li.textContent = 'No sources cited.';
+      sourcesList.appendChild(li);
+    } else {
+      sources.forEach(function (src) {
+        const li = document.createElement('li');
+        li.textContent = src;
+        sourcesList.appendChild(li);
+      });
+    }
+
+    result.classList.add('visible');
+  }
+
+  sendBtn.addEventListener('click', submitQuery);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') submitQuery();
+  });
+</script>
+</body>
+</html>
