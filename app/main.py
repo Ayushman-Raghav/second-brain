@@ -28,8 +28,8 @@ async def lifespan(app: FastAPI):
     logger.info("Turbovec index ready")
 
     from app.ingestion.job_queue import IngestionQueue, JobStatusStore, IngestionWorker
-    queue = IngestionQueue()
     status_store = JobStatusStore()
+    queue = IngestionQueue(status_store=status_store)
     worker = IngestionWorker(queue, status_store)
     worker_task = asyncio.create_task(worker.start())
     app.state.ingestion_queue = queue
