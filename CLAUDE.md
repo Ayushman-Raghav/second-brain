@@ -164,5 +164,7 @@ corruption or runaway token costs — not loud errors.
 - Cerebras free quota exhausted as of 2026-09-11;
   LLM_BASE_URL temporarily rerouted to Groq;
   restore when Cerebras billing is resolved
-- BM25 corpus is in-memory only; does not survive
-  server restarts without re-ingestion
+- BM25 corpus persists to {indices_dir}/bm25_corpus.json
+  (loaded at startup). update_bm25_corpus() replaces all
+  entries for each incoming source — pass every chunk of a
+  source in one call, or earlier chunks are dropped

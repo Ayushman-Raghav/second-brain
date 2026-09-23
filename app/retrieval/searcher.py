@@ -38,8 +38,11 @@ def load_bm25_corpus() -> None:
 
 
 def update_bm25_corpus(chunks: list[dict]) -> None:
+    # Replace, not append: mirrors delete_by_source(source) on the turbovec side.
+    # Callers must pass every chunk of a source in one call.
     global _bm25_corpus
-    _bm25_corpus.extend(chunks)
+    incoming = {c["source"] for c in chunks}
+    _bm25_corpus = [d for d in _bm25_corpus if d["source"] not in incoming] + chunks
     _save_bm25_corpus()
     logger.debug(f"BM25 corpus now has {len(_bm25_corpus)} chunks")
 
