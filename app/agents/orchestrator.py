@@ -204,7 +204,7 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "tokens_used": 0,
         "result": (
-            f"recall@5:{bm.recall_at_5} faithfulness:{bm.faithfulness} "
+            f"faithfulness:{bm.faithfulness} "
             f"hallucination:{bm.hallucination_rate} citation:{bm.citation_correctness}"
         ),
         "critique": f"latency:{latency_ms:.0f}ms complexity:{bm.complexity_tier}",
@@ -301,7 +301,7 @@ async def _post_stream_eval(
         gate_pass = passed and gate.should_ingest(prototype, composite_score)
 
         latency_ms = (time.monotonic() - start_time) * 1000
-        bm = run_benchmarks(
+        run_benchmarks(
             query=query,
             response=generated,
             retrieved_chunks=chunks,
@@ -335,7 +335,7 @@ async def _post_stream_eval(
         trace_store.log_trace(query, result)
         logger.info(
             f"Post-stream eval complete. passed={passed} "
-            f"recall@5={bm.recall_at_5} composite={composite_score}"
+            f"composite={composite_score}"
         )
     except Exception as exc:
         logger.error(f"Post-stream eval failed: {exc}")

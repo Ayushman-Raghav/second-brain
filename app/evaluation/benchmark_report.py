@@ -17,7 +17,6 @@ from app.evaluation.benchmark_runner import DEFAULT_BENCHMARK_PATH, get_latency_
 router = APIRouter(prefix="/benchmarks", tags=["Benchmarks"])
 
 _SCORE_FIELDS = (
-    "recall_at_5",
     "citation_correctness",
     "faithfulness",
     "hallucination_rate",

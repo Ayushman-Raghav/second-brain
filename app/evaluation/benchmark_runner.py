@@ -16,7 +16,6 @@ from app.evaluation.benchmarks import (
     FaithfulnessScore,
     HallucinationRate,
     LatencyTracker,
-    RetrievalRecall,
 )
 
 DEFAULT_BENCHMARK_PATH = "benchmarks.jsonl"
@@ -30,7 +29,6 @@ class BenchmarkResult:
     timestamp: str
     query: str
     complexity_tier: str
-    recall_at_5: float | None
     citation_correctness: float
     faithfulness: float
     hallucination_rate: float
@@ -53,19 +51,9 @@ class BenchmarkRunner:
         answer = response.get("response", "") or response.get("answer", "")
         citations = response.get("citations", [])
 
-        # Recall@5: fraction of cited chunk indices that appear in the top-5 retrieved.
-        # Proxy: treat positional indices of retrieved_chunks as the retrieval ranking.
-        relevant_ids: set[int] = set()
-        for c in citations:
-            if c.startswith("chunk_") and c[6:].isdigit():
-                relevant_ids.add(int(c[6:]) - 1)  # "chunk_1" → index 0
-        retrieved_ids = list(range(len(retrieved_chunks)))
-        k = min(5, len(retrieved_chunks))
-        recall = RetrievalRecall.at_k(retrieved_ids, relevant_ids, k, answer=answer)
-
         citation_score = CitationCorrectness.score(citations, retrieved_chunks)
         faithfulness = FaithfulnessScore.score(answer, retrieved_chunks)
-        hallucination = HallucinationRate.score(answer, retrieved_chunks, source_type)
+        hallucination = HallucinationRate.score(answer, retrieved_chunks)
 
         _latency_tracker.record(complexity, latency_ms)
 
@@ -73,7 +61,6 @@ class BenchmarkRunner:
             timestamp=datetime.now(timezone.utc).isoformat(),
             query=query,
             complexity_tier=complexity,
-            recall_at_5=recall,
             citation_correctness=citation_score,
             faithfulness=faithfulness,
             hallucination_rate=hallucination,
@@ -81,7 +68,7 @@ class BenchmarkRunner:
         )
         self._persist(result)
         logger.info(
-            f"Benchmark: recall@5={recall} citation={citation_score} "
+            f"Benchmark: citation={citation_score} "
             f"faithfulness={faithfulness} hallucination={hallucination} "
             f"latency={latency_ms:.0f}ms complexity={complexity}"
         )

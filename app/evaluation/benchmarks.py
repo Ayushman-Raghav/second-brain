@@ -91,34 +91,16 @@ class FaithfulnessScore:
         return round(hits / len(answer_tokens), 4)
 
 
-# Source-type risk multipliers for hallucination scoring.
-# Generated outputs carry inherently higher unverified-claim risk.
-_HALLUCINATION_MULTIPLIER: dict[str, float] = {
-    "authoritative": 1.0,
-    "generated": 1.3,
-    "distilled": 1.1,
-    "inferred": 1.2,
-    "external": 1.1,
-    "user_authored": 1.0,
-}
-
-
 class HallucinationRate:
     @staticmethod
-    def score(
-        answer: str,
-        source_chunks: list[dict],
-        source_type: str = "authoritative",
-    ) -> float:
-        """Unsupported-token rate, weighted by source_type risk multiplier.
+    def score(answer: str, source_chunks: list[dict]) -> float:
+        """Unsupported-token rate with a 1.3 risk multiplier for generated answers.
 
-        Score = (1 - faithfulness) * multiplier, clamped to [0.0, 1.0].
+        Score = (1 - faithfulness) * 1.3, clamped to [0.0, 1.0].
         A higher score means more potential hallucination.
         """
-        faithfulness = FaithfulnessScore.score(answer, source_chunks)
-        unsupported = 1.0 - faithfulness
-        multiplier = _HALLUCINATION_MULTIPLIER.get(source_type, 1.0)
-        return round(min(unsupported * multiplier, 1.0), 4)
+        unsupported = 1.0 - FaithfulnessScore.score(answer, source_chunks)
+        return round(min(unsupported * 1.3, 1.0), 4)
 
 
 class LatencyTracker:

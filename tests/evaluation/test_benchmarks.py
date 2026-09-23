@@ -143,37 +143,14 @@ def test_faithfulness_partial_overlap():
 def test_hallucination_rate_zero_when_fully_grounded():
     chunks = [{"text": "The system requires authentication before access."}]
     answer = "The system requires authentication before access."
-    rate = HallucinationRate.score(answer, chunks, source_type="authoritative")
+    rate = HallucinationRate.score(answer, chunks)
     assert rate == 0.0
-
-
-def test_hallucination_rate_higher_for_generated_than_authoritative():
-    chunks = [{"text": "The deadline expires after thirty days of purchase."}]
-    answer = "The expiration happens after sixty days, based on subscription terms."
-
-    rate_authoritative = HallucinationRate.score(answer, chunks, source_type="authoritative")
-    rate_generated = HallucinationRate.score(answer, chunks, source_type="generated")
-
-    assert rate_generated > rate_authoritative, (
-        f"Generated ({rate_generated}) should have higher hallucination rate "
-        f"than authoritative ({rate_authoritative})"
-    )
-
-
-def test_hallucination_rate_generated_higher_than_distilled():
-    chunks = [{"text": "Access control uses role-based permissions."}]
-    answer = "Access is controlled through OAuth tokens and IP allowlists."
-
-    assert (
-        HallucinationRate.score(answer, chunks, "generated")
-        > HallucinationRate.score(answer, chunks, "distilled")
-    )
 
 
 def test_hallucination_rate_clamped_to_one():
     chunks = [{"text": "abc"}]
     answer = "completely unrelated content with many different words here today"
-    rate = HallucinationRate.score(answer, chunks, source_type="generated")
+    rate = HallucinationRate.score(answer, chunks)
     assert rate <= 1.0
 
 
@@ -238,7 +215,6 @@ def test_benchmark_runner_returns_result(tmp_path):
         source_type="generated",
     )
     assert isinstance(result, BenchmarkResult)
-    assert 0.0 <= result.recall_at_5 <= 1.0
     assert 0.0 <= result.citation_correctness <= 1.0
     assert 0.0 <= result.faithfulness <= 1.0
     assert 0.0 <= result.hallucination_rate <= 1.0
@@ -269,7 +245,6 @@ def test_benchmark_runner_persists_to_jsonl(tmp_path):
     assert len(lines) == 2
     record = json.loads(lines[0])
     assert record["complexity_tier"] == "medium"
-    assert "recall_at_5" in record
     assert "faithfulness" in record
 
 
