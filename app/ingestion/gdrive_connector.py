@@ -26,6 +26,7 @@ import hashlib
 import io
 from typing import TypedDict, Optional
 
+import fitz  # PyMuPDF
 import numpy as np
 from loguru import logger
 
@@ -239,12 +240,8 @@ class GoogleDriveConnector:
         if not content:
             return ""
         try:
-            import pypdf  # noqa: PLC0415
-            reader = pypdf.PdfReader(io.BytesIO(content))
-            return "\n".join(page.extract_text() or "" for page in reader.pages)
-        except ImportError:
-            logger.debug("pypdf not installed; PDF text extraction skipped")
-            return ""
+            with fitz.open(stream=content, filetype="pdf") as doc:
+                return "\n".join(page.get_text() for page in doc)
         except Exception as exc:
             logger.warning(f"PDF extraction failed: {exc}")
             return ""
