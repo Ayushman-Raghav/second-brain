@@ -32,6 +32,9 @@ benchmarks/rag_bench_index/
 # experimental benchmark indices - bge-large + chunk-size sweeps (rebuilt on demand)
 benchmarks/rag_bench_index_*/
 
+# RBAC gate isolated index (wiped + rebuilt by benchmarks/rbac_gate_runner.py each run)
+benchmarks/rbac_bench_index/
+
 # Colab embedding exports + raw vector dumps (30-93 MiB each, regenerable)
 scripts/*_colab_export.json
 scripts/*_vectors.npy
