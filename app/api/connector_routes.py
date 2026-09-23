@@ -46,12 +46,9 @@ def slack_resync_members(body: ResyncMembersRequest = ResyncMembersRequest()):
     except ImportError as exc:
         raise HTTPException(status_code=500, detail=str(exc))
 
-    from app.auth.permissions import invalidate
-
     try:
         connector = SlackConnector(channel_id=body.channel_id or "")
         members = connector.get_channel_members()
-        invalidate()
         return {"status": "ok", "members_fetched": len(members)}
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Slack API error: {exc}")
@@ -96,12 +93,9 @@ def notion_resync_members(body: NotionResyncMembersRequest = NotionResyncMembers
     except ImportError as exc:
         raise HTTPException(status_code=500, detail=str(exc))
 
-    from app.auth.permissions import invalidate
-
     try:
         connector = NotionConnector()
         members = connector.get_workspace_members()
-        invalidate()
         return {"status": "ok", "members_fetched": len(members)}
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Notion API error: {exc}")

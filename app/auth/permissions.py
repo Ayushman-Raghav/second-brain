@@ -4,19 +4,18 @@ RBAC permissions — allowlist computation for the query path.
 Trust model
 -----------
 Membership metadata (``slack_meta.members``, ``notion_meta.members``, ...)
-is a point-in-time snapshot captured at last ingest or resync.  Membership
-staleness is bounded by how often the resync endpoint below is called.
+is a point-in-time snapshot stored on each chunk at ingest time.  Allowlists
+are computed from that stored metadata on every query (nothing is cached).
 
-For sub-second access revocation (e.g. user removed from a private channel),
-call the resync endpoint::
+Revoking access (e.g. a user removed from a private channel) requires
+re-ingesting the affected documents so their stored membership is rewritten.
+The ``/connectors/{slack,notion}/resync-members`` endpoints only fetch the
+current member list from the source API; they do NOT update stored chunk
+membership and do not revoke access on their own.
 
-    POST /api/v1/connectors/slack/resync-members
-
-or call ``permissions.invalidate(user_id)`` to flush any cached allowlist.
-
-This eventual-consistency window is accepted by design: enterprise
-membership changes slowly, and the resync endpoint provides an explicit
-freshness lever when tighter guarantees are needed.
+Until re-ingest, a removed user can still retrieve those chunks.  This
+eventual-consistency window is accepted by design: enterprise membership
+changes slowly.
 """
 
 from __future__ import annotations
@@ -122,13 +121,3 @@ def get_allowed_chunk_ids(user_id: Optional[str]) -> Optional[set[int]]:
         f"allowed_chunks={len(allowed)}"
     )
     return allowed
-
-
-def invalidate(user_id: Optional[str] = None) -> None:  # noqa: ARG001
-    """Flush the allowlist cache for *user_id* (or all users if ``None``).
-
-    Currently a no-op: allowlists are computed on every query from the live
-    ``_payload_store``, so there is nothing to evict.  Future implementations
-    may add an LRU/TTL cache here; this stub preserves the interface so
-    callers (e.g. the resync endpoint) do not need to change.
-    """
