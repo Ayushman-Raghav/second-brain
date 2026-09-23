@@ -68,7 +68,7 @@ corruption or runaway token costs — not loud errors.
 
 ### 8. Streaming is additive — never replace blocking variants
     run_generator_stream() exists alongside run_generator()
-    run_streaming_pipeline() exists alongside run_query()
+    run_streaming_pipeline() exists alongside run_pipeline()
     The blocking variants are used by the test suite and
     by non-streaming clients. Do not modify or remove them.
 
@@ -83,11 +83,12 @@ corruption or runaway token costs — not loud errors.
 ## Model Router
 
 ### 10. Three-tier routing
-    simple  → llama-3.1-8b-instant    (Groq)
-    medium  → llama-3.3-70b-versatile (Groq)
-    complex → llama-3.3-70b-versatile (Groq)
+    simple  → openai/gpt-oss-20b   (Groq, LLM_SMALL_MODEL)
+    medium  → qwen/qwen3.8-27b     (Groq, LLM_MID_MODEL)
+    complex → openai/gpt-oss-120b  (Groq, LLM_LARGE_MODEL)
+    Planner / Evaluator → openai/gpt-oss-20b (PLANNER_MODEL, EVALUATOR_MODEL)
     Planner outputs complexity field — router reads it.
-    Do not route simple queries to 70B — token quota
+    Do not route simple queries to openai/gpt-oss-120b — token quota
     will be exhausted in ~33 queries on free tier.
 
 ---
@@ -127,19 +128,16 @@ corruption or runaway token costs — not loud errors.
 - Planner Agent (planner.py)
 - Generator Agent (generator.py) — blocking + streaming
 - Evaluator Agent (evaluator.py) — PASS/FAIL + critique loop
-- Orchestrator (orchestrator.py) — run_query + run_streaming_pipeline
+- Orchestrator (orchestrator.py) — run_pipeline + run_streaming_pipeline
 - turbovec vector store (turbovec_store.py)
 - Embedding: BAAI/bge-base-en-v1.5 (768-dim, bge query prefix applied at search time)
-- BM25 index (bm25_index.py)
 - Model Router (model_router.py)
 - Memory Guardrails (guardrails.py)
-- Decay Engine (decay_engine.py)
 - Composite Confidence Scoring
-- Knowledge Promotion Pipeline (knowledge_promotion.py)
 - Evaluation Benchmarks (benchmarks.py)
-- Observability Dashboard (dashboard.py)
-- Slack connector (slack_connector.py)
-- Notion connector (notion_connector.py)
+- Observability Dashboard (dashboard.html)
+- Slack connector (slack.py)
+- Notion connector (notion.py)
 - GitHub connector (github_connector.py)
 - Google Drive connector (gdrive_connector.py) — OAuth2, Docs/Slides/PDF/txt, uint64 RBAC members
 - Async ingestion pipeline (job_queue.py) — asyncio.Queue, single worker, retry + backoff, POST /ingest
