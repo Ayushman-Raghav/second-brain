@@ -4,3 +4,5 @@ langchain-anthropic==1.7.1
 langchain-groq==1.1.3
 langchain-huggingface==1.2.2
 datasets==5.0.1
+# Optional: audio transcription for /conversations/analyze (app/ingestion/transcribe.py)
+faster-whisper>=1.0
