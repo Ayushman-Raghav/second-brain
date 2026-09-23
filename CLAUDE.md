@@ -111,7 +111,7 @@ corruption or runaway token costs — not loud errors.
 
 ## Test Suite
 
-### 13. 210 passed / 4 failed (ragas-only, ragas package not installed)
+### 13. 211 passed / 4 failed (ragas-only, ragas package not installed)
     HF_HUB_OFFLINE=1 pytest tests/ -v
     # HF_HUB_OFFLINE=1 prevents an indefinite hang on HuggingFace metadata checks in tests/api/test_health.py even when the embedding model is fully cached locally.
     Required packages: PyGithub, slack-sdk
