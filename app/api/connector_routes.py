@@ -36,10 +36,10 @@ def slack_sync(body: SlackSyncRequest = SlackSyncRequest()):
 
 @router.post("/slack/resync-members")
 def slack_resync_members(body: ResyncMembersRequest = ResyncMembersRequest()):
-    """Re-fetch channel members and flush the RBAC allowlist cache.
+    """Fetch the channel's current member list and return its count.
 
-    Call after adding or removing users from a private channel to reduce
-    the eventual-consistency window below the default resync interval.
+    Stored chunk membership (``slack_meta.members``) is NOT updated, so this
+    does not grant or revoke access. Re-ingest the channel to apply changes.
     """
     try:
         from app.connectors.slack import SlackConnector
@@ -83,10 +83,10 @@ def notion_sync(body: NotionSyncRequest = NotionSyncRequest()):
 
 @router.post("/notion/resync-members")
 def notion_resync_members(body: NotionResyncMembersRequest = NotionResyncMembersRequest()):
-    """Re-fetch workspace members and flush the RBAC allowlist cache.
+    """Fetch the workspace's current member list and return its count.
 
-    Call after adding or removing users from the Notion workspace to reduce
-    the eventual-consistency window below the default resync interval.
+    Stored chunk membership (``notion_meta.members``) is NOT updated, so this
+    does not grant or revoke access. Re-ingest the pages to apply changes.
     """
     try:
         from app.connectors.notion import NotionConnector
