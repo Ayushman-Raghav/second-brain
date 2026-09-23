@@ -1,0 +1,565 @@
+{
+  "results": [
+    {
+      "question_id": "qst_0011",
+      "question_type": "basic",
+      "status_code": 200,
+      "elapsed_s": 19.53,
+      "passed": true,
+      "citations": [
+        "chunk_1",
+        "chunk_2"
+      ],
+      "chunks_used": 6,
+      "trace": [
+        {
+          "step": "model_routing",
+          "attempt": 0,
+          "timestamp": "2026-09-16T10:54:59.871366+00:00",
+          "tokens_used": 0,
+          "result": "complexity:simple generator:openai/gpt-oss-20b evaluator:qwen/qwen3.8-27b",
+          "critique": "estimated_savings:66.7% reason:simple \u2014 Planner/Generator on 8B instant, Evaluator on 70B for reliable fact-checking"
+        },
+        {
+          "step": "generation",
+          "attempt": 1,
+          "timestamp": "2026-09-16T10:55:04.331649+00:00",
+          "tokens_used": 0,
+          "result": "confidence:0.99",
+          "critique": ""
+        },
+        {
+          "step": "evaluation",
+          "attempt": 1,
+          "timestamp": "2026-09-16T10:55:14.478431+00:00",
+          "tokens_used": 0,
+          "result": "PASS",
+          "critique": ""
+        },
+        {
+          "step": "guardrails",
+          "attempt": 1,
+          "timestamp": "2026-09-16T10:55:14.478507+00:00",
+          "tokens_used": 0,
+          "result": "gate:pass composite:0.7833",
+          "critique": "freshness:1.0 source_type:generated"
+        },
+        {
+          "step": "benchmark",
+          "attempt": 1,
+          "timestamp": "2026-09-16T10:55:14.481054+00:00",
+          "tokens_used": 0,
+          "result": "recall@5:1.0 faithfulness:0.8182 hallucination:0.2363 citation:1.0",
+          "critique": "latency:16917ms complexity:simple"
+        },
+        {
+          "step": "outcome",
+          "attempt": 1,
+          "timestamp": "2026-09-16T10:55:14.481061+00:00",
+          "tokens_used": 0,
+          "result": "passed",
+          "critique": ""
+        }
+      ],
+      "answer_preview": "The telemetry\u2011driven runbook author certification issued after completing the operator training bootcamp is valid for 18 months. After that period, a ",
+      "attempts_needed": 1
+    },
+    {
+      "question_id": "qst_0183",
+      "question_type": "semantic",
+      "status_code": "failed_both_attempts"
+    },
+    {
+      "question_id": "qst_0381",
+      "question_type": "constrained",
+      "status_code": "failed_both_attempts"
+    },
+    {
+      "question_id": "qst_0421",
+      "question_type": "conflicting_info",
+      "status_code": 200,
+      "elapsed_s": 62.76,
+      "passed": true,
+      "citations": [
+        "chunk_1",
+        "chunk_3"
+      ],
+      "chunks_used": 6,
+      "trace": [
+        {
+          "step": "model_routing",
+          "attempt": 0,
+          "timestamp": "2026-09-16T10:56:17.644773+00:00",
+          "tokens_used": 0,
+          "result": "complexity:simple generator:openai/gpt-oss-20b evaluator:qwen/qwen3.8-27b",
+          "critique": "estimated_savings:66.7% reason:simple \u2014 Planner/Generator on 8B instant, Evaluator on 70B for reliable fact-checking"
+        },
+        {
+          "step": "generation",
+          "attempt": 1,
+          "timestamp": "2026-09-16T10:57:09.856090+00:00",
+          "tokens_used": 0,
+          "result": "confidence:0.95",
+          "critique": ""
+        },
+        {
+          "step": "evaluation",
+          "attempt": 1,
+          "timestamp": "2026-09-16T10:57:16.371313+00:00",
+          "tokens_used": 0,
+          "result": "PASS",
+          "critique": ""
+        },
+        {
+          "step": "guardrails",
+          "attempt": 1,
+          "timestamp": "2026-09-16T10:57:16.371386+00:00",
+          "tokens_used": 0,
+          "result": "gate:pass composite:0.7833",
+          "critique": "freshness:1.0 source_type:generated"
+        },
+        {
+          "step": "benchmark",
+          "attempt": 1,
+          "timestamp": "2026-09-16T10:57:16.376194+00:00",
+          "tokens_used": 0,
+          "result": "recall@5:1.0 faithfulness:0.9167 hallucination:0.1083 citation:1.0",
+          "critique": "latency:59756ms complexity:simple"
+        },
+        {
+          "step": "outcome",
+          "attempt": 1,
+          "timestamp": "2026-09-16T10:57:16.376214+00:00",
+          "tokens_used": 0,
+          "result": "passed",
+          "critique": ""
+        }
+      ],
+      "answer_preview": "The default time\u2011to\u2011live for a cross\u2011account GPU warm\u2011pool handoff handshake token is 120 seconds.",
+      "attempts_needed": 1
+    },
+    {
+      "question_id": "qst_0013",
+      "question_type": "basic",
+      "status_code": "failed_both_attempts"
+    },
+    {
+      "question_id": "qst_0016",
+      "question_type": "basic",
+      "status_code": 200,
+      "elapsed_s": 162.56,
+      "passed": false,
+      "citations": [
+        "chunk_6"
+      ],
+      "chunks_used": 6,
+      "trace": [
+        {
+          "step": "model_routing",
+          "attempt": 0,
+          "timestamp": "2026-09-16T10:57:32.701081+00:00",
+          "tokens_used": 0,
+          "result": "complexity:simple generator:openai/gpt-oss-20b evaluator:qwen/qwen3.8-27b",
+          "critique": "estimated_savings:66.7% reason:simple \u2014 Planner/Generator on 8B instant, Evaluator on 70B for reliable fact-checking"
+        },
+        {
+          "step": "generation",
+          "attempt": 1,
+          "timestamp": "2026-09-16T10:58:18.720518+00:00",
+          "tokens_used": 0,
+          "result": "confidence:0.95",
+          "critique": ""
+        },
+        {
+          "step": "evaluation",
+          "attempt": 1,
+          "timestamp": "2026-09-16T10:58:26.253189+00:00",
+          "tokens_used": 0,
+          "result": "FAIL",
+          "critique": "The response claims that contractor access expires 30 days after grant, citing chunk_6. However, the provided chunk summaries do not contain any reference to a 30\u2011day expiry period; thus the claim is not traceable to the text. The grounding is therefore zero, and the answer is likely hallucinated."
+        },
+        {
+          "step": "retry",
+          "attempt": 1,
+          "timestamp": "2026-09-16T10:58:26.253313+00:00",
+          "tokens_used": 0,
+          "result": "retry",
+          "critique": "The response claims that contractor access expires 30 days after grant, citing chunk_6. However, the provided chunk summaries do not contain any reference to a 30\u2011day expiry period; thus the claim is not traceable to the text. The grounding is therefore zero, and the answer is likely hallucinated."
+        },
+        {
+          "step": "generation",
+          "attempt": 2,
+          "timestamp": "2026-09-16T10:59:09.449375+00:00",
+          "tokens_used": 0,
+          "result": "confidence:0.95",
+          "critique": ""
+        },
+        {
+          "step": "evaluation",
+          "attempt": 2,
+          "timestamp": "2026-09-16T10:59:19.996537+00:00",
+          "tokens_used": 0,
+          "result": "FAIL",
+          "critique": "The response claims a default contractor access period of 30 days but does not provide any evidence from the provided chunks to substantiate this statement. Without a direct quotation or reference to the relevant policy text, the claim cannot be verified as grounded. Consequently, it likely represents hallucinated content."
+        },
+        {
+          "step": "retry",
+          "attempt": 2,
+          "timestamp": "2026-09-16T10:59:19.996712+00:00",
+          "tokens_used": 0,
+          "result": "retry",
+          "critique": "The response claims a default contractor access period of 30 days but does not provide any evidence from the provided chunks to substantiate this statement. Without a direct quotation or reference to the relevant policy text, the claim cannot be verified as grounded. Consequently, it likely represents hallucinated content."
+        },
+        {
+          "step": "generation",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:00:01.118955+00:00",
+          "tokens_used": 0,
+          "result": "confidence:0.95",
+          "critique": ""
+        },
+        {
+          "step": "evaluation",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:00:12.124180+00:00",
+          "tokens_used": 0,
+          "result": "FAIL",
+          "critique": "The response claims a 30\u2011day default expiry for contractor access, citing only chunk_6. However, without the actual text of that chunk, there is no verifiable evidence that the claim is present in the provided source. The answer also adds a 90\u2011day period for internal hires, which was not requested and is likely unsupported. Consequently, grounding is low, source coverage is zero, and hallucination is possible."
+        },
+        {
+          "step": "guardrails",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:00:12.124635+00:00",
+          "tokens_used": 0,
+          "result": "gate:reject composite:0.4633",
+          "critique": "freshness:1.0 source_type:generated"
+        },
+        {
+          "step": "benchmark",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:00:12.128330+00:00",
+          "tokens_used": 0,
+          "result": "recall@5:0.0 faithfulness:0.8519 hallucination:0.1925 citation:1.0",
+          "critique": "latency:160504ms complexity:simple"
+        },
+        {
+          "step": "outcome",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:00:12.128337+00:00",
+          "tokens_used": 0,
+          "result": "exhausted",
+          "critique": "The response claims a 30\u2011day default expiry for contractor access, citing only chunk_6. However, without the actual text of that chunk, there is no verifiable evidence that the claim is present in the provided source. The answer also adds a 90\u2011day period for internal hires, which was not requested and is likely unsupported. Consequently, grounding is low, source coverage is zero, and hallucination is possible."
+        }
+      ],
+      "answer_preview": "According to the Access & Permissions playbook, contractor access expires by default after 30 days unless extended or renewed. The policy states: \"Acc",
+      "attempts_needed": 1
+    },
+    {
+      "question_id": "qst_0021",
+      "question_type": "basic",
+      "status_code": 200,
+      "elapsed_s": 88.23,
+      "passed": false,
+      "citations": [
+        "chunk_1",
+        "chunk_2",
+        "chunk_6"
+      ],
+      "chunks_used": 6,
+      "trace": [
+        {
+          "step": "model_routing",
+          "attempt": 0,
+          "timestamp": "2026-09-16T11:00:17.711336+00:00",
+          "tokens_used": 0,
+          "result": "complexity:medium generator:qwen/qwen3.8-27b evaluator:qwen/qwen3.8-27b",
+          "critique": "estimated_savings:43.3% reason:medium \u2014 Planner on 8B instant, Generator/Evaluator on 70B for reliable fact-checking"
+        },
+        {
+          "step": "generation",
+          "attempt": 1,
+          "timestamp": "2026-09-16T11:00:23.456790+00:00",
+          "tokens_used": 0,
+          "result": "confidence:0.95",
+          "critique": ""
+        },
+        {
+          "step": "evaluation",
+          "attempt": 1,
+          "timestamp": "2026-09-16T11:00:29.759495+00:00",
+          "tokens_used": 0,
+          "result": "FAIL",
+          "critique": "The response claims a 3\u2011business\u2011day turnaround time and describes specific policy language, but the cited chunk does not provide evidence for those details. No excerpts from the chunk confirm the SLA, high\u2011risk role definitions, or emergency exception flow. The answer therefore lacks grounded support and includes invented facts. The only source cited is chunk_1, so source coverage is minimal."
+        },
+        {
+          "step": "retry",
+          "attempt": 1,
+          "timestamp": "2026-09-16T11:00:29.759569+00:00",
+          "tokens_used": 0,
+          "result": "retry",
+          "critique": "The response claims a 3\u2011business\u2011day turnaround time and describes specific policy language, but the cited chunk does not provide evidence for those details. No excerpts from the chunk confirm the SLA, high\u2011risk role definitions, or emergency exception flow. The answer therefore lacks grounded support and includes invented facts. The only source cited is chunk_1, so source coverage is minimal."
+        },
+        {
+          "step": "generation",
+          "attempt": 2,
+          "timestamp": "2026-09-16T11:00:52.615861+00:00",
+          "tokens_used": 0,
+          "result": "confidence:0.98",
+          "critique": ""
+        },
+        {
+          "step": "evaluation",
+          "attempt": 2,
+          "timestamp": "2026-09-16T11:00:54.419100+00:00",
+          "tokens_used": 0,
+          "result": "FAIL",
+          "critique": "The response makes a claim about a 3\u2011business\u2011day security approval SLA that is not verifiable from the provided chunk_1 excerpt. Because the chunk contents are not fully shown, the claim cannot be traced to any text and is likely invented. Only chunk_1 is cited, so source coverage is minimal. The answer contains potential hallucination of the specific SLA and details that are not supported by the available context."
+        },
+        {
+          "step": "retry",
+          "attempt": 2,
+          "timestamp": "2026-09-16T11:00:54.419292+00:00",
+          "tokens_used": 0,
+          "result": "retry",
+          "critique": "The response makes a claim about a 3\u2011business\u2011day security approval SLA that is not verifiable from the provided chunk_1 excerpt. Because the chunk contents are not fully shown, the claim cannot be traced to any text and is likely invented. Only chunk_1 is cited, so source coverage is minimal. The answer contains potential hallucination of the specific SLA and details that are not supported by the available context."
+        },
+        {
+          "step": "generation",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:01:36.389285+00:00",
+          "tokens_used": 0,
+          "result": "confidence:0.95",
+          "critique": ""
+        },
+        {
+          "step": "evaluation",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:01:40.359850+00:00",
+          "tokens_used": 0,
+          "result": "FAIL",
+          "critique": "The answer cites three chunks, but several claims (e.g., the 4\u2011hour temporary token, the names of specific high\u2011risk roles, the 48\u2011hour satellite SLA) cannot be verified from the provided excerpts. The 3\u2011business\u2011day SLA claim may be in chunk_1, but the additional details appear to be added without explicit backing. This reduces grounding confidence and introduces potential hallucination. The source coverage count is correct (three distinct chunks)."
+        },
+        {
+          "step": "guardrails",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:01:40.359989+00:00",
+          "tokens_used": 0,
+          "result": "gate:reject composite:0.64",
+          "critique": "freshness:1.0 source_type:generated"
+        },
+        {
+          "step": "benchmark",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:01:40.362340+00:00",
+          "tokens_used": 0,
+          "result": "recall@5:0.6667 faithfulness:0.9057 hallucination:0.1226 citation:1.0",
+          "critique": "latency:86200ms complexity:medium"
+        },
+        {
+          "step": "outcome",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:01:40.362348+00:00",
+          "tokens_used": 0,
+          "result": "exhausted",
+          "critique": "The answer cites three chunks, but several claims (e.g., the 4\u2011hour temporary token, the names of specific high\u2011risk roles, the 48\u2011hour satellite SLA) cannot be verified from the provided excerpts. The 3\u2011business\u2011day SLA claim may be in chunk_1, but the additional details appear to be added without explicit backing. This reduces grounding confidence and introduces potential hallucination. The source coverage count is correct (three distinct chunks)."
+        }
+      ],
+      "answer_preview": "Based on the Cross-role Tool Access Governance and Self-Service Handbook, the expected turnaround time (SLA) for security to approve access to a high-",
+      "attempts_needed": 1
+    },
+    {
+      "question_id": "qst_0022",
+      "question_type": "basic",
+      "status_code": "failed_both_attempts"
+    },
+    {
+      "question_id": "qst_0023",
+      "question_type": "basic",
+      "status_code": 200,
+      "elapsed_s": 127.79,
+      "passed": false,
+      "citations": [
+        "chunk_1",
+        "chunk_5"
+      ],
+      "chunks_used": 6,
+      "trace": [
+        {
+          "step": "model_routing",
+          "attempt": 0,
+          "timestamp": "2026-09-16T11:01:50.584398+00:00",
+          "tokens_used": 0,
+          "result": "complexity:medium generator:qwen/qwen3.8-27b evaluator:qwen/qwen3.8-27b",
+          "critique": "estimated_savings:43.3% reason:medium \u2014 Planner on 8B instant, Generator/Evaluator on 70B for reliable fact-checking"
+        },
+        {
+          "step": "generation",
+          "attempt": 1,
+          "timestamp": "2026-09-16T11:02:22.127250+00:00",
+          "tokens_used": 0,
+          "result": "confidence:0.95",
+          "critique": ""
+        },
+        {
+          "step": "evaluation",
+          "attempt": 1,
+          "timestamp": "2026-09-16T11:02:24.546870+00:00",
+          "tokens_used": 0,
+          "result": "FAIL",
+          "critique": "The response makes several unsupported claims that are not directly traceable to the provided chunks, such as asserting the absence of review roles in the documentation plan and detailing specific roles from the production optimization policy. These statements are speculative or rely on inferred content that is not present in the snippets, resulting in low grounding and high hallucination. Additionally, the answer does not provide any concrete evidence or citations showing that the roles are indeed absent or present. The cited chunks do not explicitly support the claims made."
+        },
+        {
+          "step": "retry",
+          "attempt": 1,
+          "timestamp": "2026-09-16T11:02:24.547081+00:00",
+          "tokens_used": 0,
+          "result": "retry",
+          "critique": "The response makes several unsupported claims that are not directly traceable to the provided chunks, such as asserting the absence of review roles in the documentation plan and detailing specific roles from the production optimization policy. These statements are speculative or rely on inferred content that is not present in the snippets, resulting in low grounding and high hallucination. Additionally, the answer does not provide any concrete evidence or citations showing that the roles are indeed absent or present. The cited chunks do not explicitly support the claims made."
+        },
+        {
+          "step": "generation",
+          "attempt": 2,
+          "timestamp": "2026-09-16T11:03:06.314480+00:00",
+          "tokens_used": 0,
+          "result": "confidence:1.0",
+          "critique": ""
+        },
+        {
+          "step": "evaluation",
+          "attempt": 2,
+          "timestamp": "2026-09-16T11:03:07.841895+00:00",
+          "tokens_used": 0,
+          "result": "FAIL",
+          "critique": "The response asserts that no review roles are specified, but offers no evidence from the provided chunks. The answer fails to ground its claim and does not enumerate any roles, leaving the question unanswered."
+        },
+        {
+          "step": "retry",
+          "attempt": 2,
+          "timestamp": "2026-09-16T11:03:07.842068+00:00",
+          "tokens_used": 0,
+          "result": "retry",
+          "critique": "The response asserts that no review roles are specified, but offers no evidence from the provided chunks. The answer fails to ground its claim and does not enumerate any roles, leaving the question unanswered."
+        },
+        {
+          "step": "generation",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:03:52.740885+00:00",
+          "tokens_used": 0,
+          "result": "confidence:0.9",
+          "critique": ""
+        },
+        {
+          "step": "evaluation",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:03:54.678972+00:00",
+          "tokens_used": 0,
+          "result": "FAIL",
+          "critique": "The response fails to provide the required list of review roles, and it incorrectly states that no such list exists in the provided chunks. While it accurately references chunk_5 for production change roles, it neglects to include chunk_6 (which contains the standard customer and internal roles that are likely part of the review process). The claim that the plan does not specify roles may be false if the roles are indeed present in the omitted parts of chunk_1 or chunk_4. Overall, the answer lacks the necessary grounding, omits relevant sources, and potentially misrepresents the content."
+        },
+        {
+          "step": "guardrails",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:03:54.679415+00:00",
+          "tokens_used": 0,
+          "result": "gate:reject composite:0.56",
+          "critique": "freshness:1.0 source_type:generated"
+        },
+        {
+          "step": "benchmark",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:03:54.685140+00:00",
+          "tokens_used": 0,
+          "result": "recall@5:1.0 faithfulness:0.7935 hallucination:0.2685 citation:1.0",
+          "critique": "latency:125729ms complexity:medium"
+        },
+        {
+          "step": "outcome",
+          "attempt": 3,
+          "timestamp": "2026-09-16T11:03:54.685147+00:00",
+          "tokens_used": 0,
+          "result": "exhausted",
+          "critique": "The response fails to provide the required list of review roles, and it incorrectly states that no such list exists in the provided chunks. While it accurately references chunk_5 for production change roles, it neglects to include chunk_6 (which contains the standard customer and internal roles that are likely part of the review process). The claim that the plan does not specify roles may be false if the roles are indeed present in the omitted parts of chunk_1 or chunk_4. Overall, the answer lacks the necessary grounding, omits relevant sources, and potentially misrepresents the content."
+        }
+      ],
+      "answer_preview": "The provided context does not contain a specific 'cross-team review gates' section for the customer documentation plan regarding the opt-in quantizati",
+      "attempts_needed": 1
+    },
+    {
+      "question_id": "qst_0025",
+      "question_type": "basic",
+      "status_code": "failed_both_attempts"
+    }
+  ],
+  "incidents": [
+    {
+      "question_id": "qst_0183",
+      "attempt": 1,
+      "status_code": 500,
+      "body_len": 21,
+      "elapsed_s": 39.49
+    },
+    {
+      "question_id": "qst_0183",
+      "attempt": 2,
+      "status_code": 500,
+      "body_len": 21,
+      "elapsed_s": 4.37
+    },
+    {
+      "question_id": "qst_0381",
+      "attempt": 1,
+      "status_code": 500,
+      "body_len": 21,
+      "elapsed_s": 12.39
+    },
+    {
+      "question_id": "qst_0381",
+      "attempt": 2,
+      "status_code": 500,
+      "body_len": 21,
+      "elapsed_s": 3.26
+    },
+    {
+      "question_id": "qst_0013",
+      "attempt": 1,
+      "status_code": 500,
+      "body_len": 21,
+      "elapsed_s": 8.9
+    },
+    {
+      "question_id": "qst_0013",
+      "attempt": 2,
+      "status_code": 500,
+      "body_len": 21,
+      "elapsed_s": 3.33
+    },
+    {
+      "question_id": "qst_0022",
+      "attempt": 1,
+      "status_code": 500,
+      "body_len": 21,
+      "elapsed_s": 3.16
+    },
+    {
+      "question_id": "qst_0022",
+      "attempt": 2,
+      "status_code": 500,
+      "body_len": 21,
+      "elapsed_s": 3.37
+    },
+    {
+      "question_id": "qst_0025",
+      "attempt": 1,
+      "status_code": 500,
+      "body_len": 21,
+      "elapsed_s": 3.27
+    },
+    {
+      "question_id": "qst_0025",
+      "attempt": 2,
+      "status_code": 500,
+      "body_len": 21,
+      "elapsed_s": 3.14
+    }
+  ]
+}

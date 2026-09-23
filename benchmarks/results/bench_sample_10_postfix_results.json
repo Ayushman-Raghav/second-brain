@@ -1,0 +1,98 @@
+[
+  {
+    "question_id": "qst_0011",
+    "question_type": "basic",
+    "status_code": 200,
+    "elapsed_s": 11.83,
+    "passed": true,
+    "citations": [
+      "chunk_1",
+      "chunk_3"
+    ],
+    "chunks_used": 6
+  },
+  {
+    "question_id": "qst_0183",
+    "question_type": "semantic",
+    "status_code": 200,
+    "elapsed_s": 177.59,
+    "passed": false,
+    "citations": [
+      "chunk_4",
+      "chunk_6"
+    ],
+    "chunks_used": 6
+  },
+  {
+    "question_id": "qst_0381",
+    "question_type": "constrained",
+    "status_code": 200,
+    "elapsed_s": 101.02,
+    "passed": false,
+    "citations": [
+      "chunk_1",
+      "chunk_4"
+    ],
+    "chunks_used": 6
+  },
+  {
+    "question_id": "qst_0421",
+    "question_type": "conflicting_info",
+    "status_code": 200,
+    "elapsed_s": 87.93,
+    "passed": true,
+    "citations": [
+      "chunk_1",
+      "chunk_3"
+    ],
+    "chunks_used": 6
+  },
+  {
+    "question_id": "qst_0013",
+    "question_type": "basic",
+    "status_code": 500,
+    "crashed": true,
+    "elapsed_s": 55.88
+  },
+  {
+    "question_id": "qst_0016",
+    "question_type": "basic",
+    "status_code": 500,
+    "crashed": true,
+    "elapsed_s": 7.83
+  },
+  {
+    "question_id": "qst_0021",
+    "question_type": "basic",
+    "status_code": 500,
+    "crashed": true,
+    "elapsed_s": 44.45
+  },
+  {
+    "question_id": "qst_0022",
+    "question_type": "basic",
+    "status_code": 500,
+    "crashed": true,
+    "elapsed_s": 8.28
+  },
+  {
+    "question_id": "qst_0023",
+    "question_type": "basic",
+    "status_code": 200,
+    "elapsed_s": 130.07,
+    "passed": false,
+    "citations": [],
+    "chunks_used": 6
+  },
+  {
+    "question_id": "qst_0025",
+    "question_type": "basic",
+    "status_code": 200,
+    "elapsed_s": 181.14,
+    "passed": false,
+    "citations": [
+      "chunk_1"
+    ],
+    "chunks_used": 6
+  }
+]
