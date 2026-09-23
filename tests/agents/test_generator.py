@@ -34,7 +34,7 @@ async def test_generator_happy_path():
         "needs_retrieval": False,
         "retrieval_hint": "",
     })
-    with patch("app.agents.generator.AsyncOpenAI", return_value=_mock_client(reply)):
+    with patch("app.agents.generator._client", return_value=_mock_client(reply)):
         result = await run_generator("test query", PLAN, CHUNKS)
 
     assert result["citations"] == ["chunk_1", "chunk_2"]
@@ -51,7 +51,7 @@ async def test_generator_insufficient_context():
         "needs_retrieval": True,
         "retrieval_hint": "search for topic X",
     })
-    with patch("app.agents.generator.AsyncOpenAI", return_value=_mock_client(reply)):
+    with patch("app.agents.generator._client", return_value=_mock_client(reply)):
         result = await run_generator("test query", PLAN, [])
 
     assert result["needs_retrieval"] is True
@@ -70,7 +70,7 @@ async def test_generator_respects_token_budget():
     })
     plan_250 = {**PLAN, "token_budget": 250}
     mock_client = _mock_client(reply)
-    with patch("app.agents.generator.AsyncOpenAI", return_value=mock_client):
+    with patch("app.agents.generator._client", return_value=mock_client):
         await run_generator("test query", plan_250, CHUNKS)
 
     call_kwargs = mock_client.chat.completions.create.call_args.kwargs
@@ -82,7 +82,7 @@ async def test_generator_zero_budget_skips_api():
     plan_zero = {**PLAN, "token_budget": 0}
     mock_client = MagicMock()
     mock_client.chat.completions.create = AsyncMock()
-    with patch("app.agents.generator.AsyncOpenAI", return_value=mock_client):
+    with patch("app.agents.generator._client", return_value=mock_client):
         result = await run_generator("test query", plan_zero, CHUNKS)
 
     mock_client.chat.completions.create.assert_not_called()

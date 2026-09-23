@@ -1,3 +1,4 @@
+import functools
 from loguru import logger
 from openai import AsyncOpenAI
 from app.config import settings
@@ -25,6 +26,15 @@ Respond with ONLY this JSON object:
 }
 
 Be strict. If in doubt, score conservatively. No explanation outside the JSON."""
+
+
+@functools.cache
+def _client() -> AsyncOpenAI:
+    return AsyncOpenAI(
+        api_key=settings.get_evaluator_api_key,
+        base_url=settings.get_evaluator_base_url,
+        max_retries=3,
+    )
 
 
 async def run_evaluator(
@@ -57,11 +67,7 @@ Confidence claimed: {generated.get('confidence', 0)}
 Evaluate grounding, source_coverage, and hallucination strictly."""
 
     effective_model = settings.evaluator_model_override if settings.evaluator_model_override else model
-    client = AsyncOpenAI(
-        api_key=settings.get_evaluator_api_key,
-        base_url=settings.get_evaluator_base_url,
-    )
-    response = await client.chat.completions.create(
+    response = await _client().chat.completions.create(
         model=effective_model,
         max_tokens=2500,
         messages=[

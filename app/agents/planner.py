@@ -1,4 +1,4 @@
-from functools import lru_cache
+from functools import cache, lru_cache
 from loguru import logger
 from openai import AsyncOpenAI
 from app.config import settings
@@ -12,6 +12,15 @@ def _graph_context() -> GraphContext:
     return GraphContext(
         graph_path=settings.graphify_graph_path,
         report_path=settings.graphify_report_path,
+    )
+
+
+@cache
+def _client() -> AsyncOpenAI:
+    return AsyncOpenAI(
+        api_key=settings.get_evaluator_api_key,
+        base_url=settings.get_evaluator_base_url,
+        max_retries=3,
     )
 
 PLANNER_SYSTEM_PROMPT = """You are a Planner agent in a RAG pipeline.
@@ -66,11 +75,7 @@ async def run_planner(query: str, user_id: str | None = None) -> dict:
         if gc:
             user_content = f"{gc}\n\n---\n\n{user_content}"
 
-    client = AsyncOpenAI(
-        api_key=settings.get_evaluator_api_key,
-        base_url=settings.get_evaluator_base_url,
-    )
-    response = await client.chat.completions.create(
+    response = await _client().chat.completions.create(
         model=settings.planner_model,
         max_tokens=2500,
         messages=[

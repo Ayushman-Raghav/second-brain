@@ -32,7 +32,7 @@ async def test_evaluator_pass():
         "grounding": 0.95, "source_coverage": 2, "hallucination": 1.0,
         "critique": "", "fix_instruction": "",
     }
-    with patch("app.agents.evaluator.AsyncOpenAI", return_value=_mock_client(scores)):
+    with patch("app.agents.evaluator._client", return_value=_mock_client(scores)):
         result = await run_evaluator("query", PLAN, CHUNKS, GENERATED)
 
     assert result["verdict"] == "PASS"
@@ -46,7 +46,7 @@ async def test_evaluator_grounding_fail():
         "grounding": 0.5, "source_coverage": 2, "hallucination": 1.0,
         "critique": "Low grounding.", "fix_instruction": "Add citations.",
     }
-    with patch("app.agents.evaluator.AsyncOpenAI", return_value=_mock_client(scores)):
+    with patch("app.agents.evaluator._client", return_value=_mock_client(scores)):
         result = await run_evaluator("query", PLAN, CHUNKS, GENERATED)
 
     assert result["verdict"] == "FAIL"
@@ -60,7 +60,7 @@ async def test_evaluator_source_coverage_fail():
         "critique": "No sources cited.", "fix_instruction": "Cite a source.",
     }
     generated_no_cit = {**GENERATED, "citations": []}
-    with patch("app.agents.evaluator.AsyncOpenAI", return_value=_mock_client(scores)):
+    with patch("app.agents.evaluator._client", return_value=_mock_client(scores)):
         result = await run_evaluator("query", PLAN, CHUNKS, generated_no_cit)
 
     assert result["verdict"] == "FAIL"
@@ -75,7 +75,7 @@ async def test_evaluator_rbac_fail():
         "grounding": 0.95, "source_coverage": 2, "hallucination": 1.0,
         "critique": "", "fix_instruction": "",
     }
-    with patch("app.agents.evaluator.AsyncOpenAI", return_value=_mock_client(scores)):
+    with patch("app.agents.evaluator._client", return_value=_mock_client(scores)):
         result = await run_evaluator("query", plan_rbac, CHUNKS, GENERATED)
 
     assert result["verdict"] == "FAIL"
@@ -89,7 +89,7 @@ async def test_evaluator_hallucination_fail(monkeypatch):
         "grounding": 0.9, "source_coverage": 2, "hallucination": 0.6,
         "critique": "Hallucinated facts.", "fix_instruction": "Remove unsupported claims.",
     }
-    with patch("app.agents.evaluator.AsyncOpenAI", return_value=_mock_client(scores)):
+    with patch("app.agents.evaluator._client", return_value=_mock_client(scores)):
         result = await run_evaluator("query", PLAN, CHUNKS, GENERATED)
 
     assert result["verdict"] == "FAIL"

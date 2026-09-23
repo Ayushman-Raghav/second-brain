@@ -1,8 +1,8 @@
-import asyncio
+import functools
 import json
 from collections.abc import AsyncGenerator
 from loguru import logger
-from openai import AsyncOpenAI, RateLimitError
+from openai import AsyncOpenAI
 from app.config import settings
 from app.agents.json_utils import strip_think_blocks, parse_llm_json
 
@@ -51,6 +51,15 @@ def _format_chunks(chunks: list[dict]) -> str:
     return "\n\n".join(formatted)
 
 
+@functools.cache
+def _client() -> AsyncOpenAI:
+    return AsyncOpenAI(
+        api_key=settings.llm_api_key,
+        base_url=settings.llm_base_url,
+        max_retries=3,
+    )
+
+
 async def run_generator(query: str, plan: dict, chunks: list[dict], model: str = "llama-3.3-70b-versatile") -> dict:
     logger.info(f"Generator running. Chunks available: {len(chunks)}")
 
@@ -76,30 +85,14 @@ Context Chunks:
 
 Generate a grounded response using only the context above."""
 
-    client = AsyncOpenAI(
-        api_key=settings.llm_api_key,
-        base_url=settings.llm_base_url,
+    response = await _client().chat.completions.create(
+        model=model,
+        max_tokens=token_budget,
+        messages=[
+            {"role": "system", "content": GENERATOR_SYSTEM_PROMPT},
+            {"role": "user", "content": user_message},
+        ],
     )
-    try:
-        response = await client.chat.completions.create(
-            model=model,
-            max_tokens=token_budget,
-            messages=[
-                {"role": "system", "content": GENERATOR_SYSTEM_PROMPT},
-                {"role": "user", "content": user_message},
-            ],
-        )
-    except RateLimitError:
-        logger.warning("Generator hit RateLimitError. Waiting 60s for OTPM window reset, then retrying once.")
-        await asyncio.sleep(60)
-        response = await client.chat.completions.create(
-            model=model,
-            max_tokens=token_budget,
-            messages=[
-                {"role": "system", "content": GENERATOR_SYSTEM_PROMPT},
-                {"role": "user", "content": user_message},
-            ],
-        )
 
     content = response.choices[0].message.content
     if not content:
@@ -164,14 +157,9 @@ Context Chunks:
 
 Generate a grounded response using only the context above."""
 
-    client = AsyncOpenAI(
-        api_key=settings.llm_api_key,
-        base_url=settings.llm_base_url,
-    )
-
     accumulated: list[str] = []
 
-    stream = await client.chat.completions.create(
+    stream = await _client().chat.completions.create(
         model=model,
         max_tokens=token_budget,
         messages=[

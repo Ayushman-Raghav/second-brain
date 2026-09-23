@@ -197,7 +197,7 @@ async def test_run_extraction_happy_path(monkeypatch):
     """AC1 — POST with transcript returns valid ConversationAnalysis with non-empty follow_up_draft."""
     monkeypatch.setattr(settings, "conversation_base_url", "")
     mock = _mock_client(_good_extraction_json())
-    with patch("app.agents.conversation_extractor.AsyncOpenAI", return_value=mock):
+    with patch("app.agents.conversation_extractor._client", return_value=mock):
         result = await run_extraction(TRANSCRIPT, conversation_id="conv-001")
 
     assert isinstance(result, ConversationAnalysis)
@@ -231,7 +231,7 @@ async def test_run_extraction_retries_once_on_grounding_failure(monkeypatch):
     good_json = _good_extraction_json()
 
     mock = _mock_client_sequence([bad_json, good_json])
-    with patch("app.agents.conversation_extractor.AsyncOpenAI", return_value=mock):
+    with patch("app.agents.conversation_extractor._client", return_value=mock):
         result = await run_extraction(TRANSCRIPT)
 
     assert mock.chat.completions.create.call_count == 2, "Should have retried exactly once"
@@ -251,7 +251,7 @@ async def test_run_extraction_returns_grounded_false_after_retry_exhaustion(monk
     })
 
     mock = _mock_client_sequence([bad_json, bad_json])
-    with patch("app.agents.conversation_extractor.AsyncOpenAI", return_value=mock):
+    with patch("app.agents.conversation_extractor._client", return_value=mock):
         result = await run_extraction(TRANSCRIPT)
 
     assert mock.chat.completions.create.call_count == 2
@@ -319,7 +319,7 @@ def test_endpoint_analyze_conversation_text(monkeypatch):
         patch("app.connectors.conversation.delete_by_source"),
         patch("app.connectors.conversation.update_bm25_corpus"),
         patch(
-            "app.agents.conversation_extractor.AsyncOpenAI",
+            "app.agents.conversation_extractor._client",
             return_value=_mock_client(_good_extraction_json()),
         ),
     ):

@@ -9,6 +9,7 @@ code change.  Model is settings.conversation_model (default: "qwen3:8b").
 
 from __future__ import annotations
 
+import functools
 import re
 import uuid
 
@@ -108,6 +109,15 @@ def _validate_grounding(result: ConversationAnalysis, transcript: str) -> tuple[
     return (not issues, "\n".join(issues))
 
 
+@functools.cache
+def _client() -> AsyncOpenAI:
+    return AsyncOpenAI(
+        api_key=settings.conversation_api_key or settings.groq_api_key or settings.llm_api_key,
+        base_url=settings.conversation_base_url or settings.llm_base_url,
+        max_retries=3,
+    )
+
+
 def _parse_llm_response(raw: str) -> dict:
     return parse_llm_json(raw, default={})
 
@@ -124,10 +134,7 @@ async def run_extraction(
     grounded=False.
     """
     cid = conversation_id or str(uuid.uuid4())
-    base_url = settings.conversation_base_url or settings.llm_base_url
     model = settings.conversation_model
-    api_key = settings.conversation_api_key or settings.groq_api_key or settings.llm_api_key
-    _client = AsyncOpenAI(api_key=api_key, base_url=base_url)
 
     user_message = f"Transcript:\n\n{transcript}"
     best_effort: ConversationAnalysis | None = None
@@ -144,7 +151,7 @@ async def run_extraction(
 
         logger.info(f"Extraction attempt {attempt + 1}/2 for conversation {cid}")
 
-        response = await _client.chat.completions.create(
+        response = await _client().chat.completions.create(
             model=model,
             max_tokens=1000,
             messages=[

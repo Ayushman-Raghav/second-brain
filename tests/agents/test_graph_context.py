@@ -107,7 +107,7 @@ def test_planner_injects_graph_context():
     import asyncio
     from app.agents import planner as planner_mod
 
-    with patch("app.agents.planner.AsyncOpenAI", return_value=fake_client), \
+    with patch("app.agents.planner._client", return_value=fake_client), \
          patch("app.agents.planner._graph_context", return_value=fake_gc), \
          patch("app.agents.planner.settings") as mock_settings, \
          patch("app.agents.planner.read_hot_cache", return_value=""):
