@@ -46,7 +46,9 @@ class ConversationConnector:
 
         for chunk in chunks:
             chunk["file_type"] = "conversation"
-            chunk["source_type"] = "authoritative"
+            chunk["source_type"] = "authoritative"  # conversation chunks are org-wide
+            # TODO: implement conversation_meta RBAC when feature goes live
+            # wire: source_type="conversation" + permissions.py recognition + get_allowed_chunk_ids check
             if self.user_id:
                 chunk["members"] = [self.user_id]
 
