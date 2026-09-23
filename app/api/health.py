@@ -6,6 +6,7 @@ GET /health/ready — readiness probe (checks turbovec, embedder, queue, groq)
 
 from __future__ import annotations
 
+import asyncio
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Request
@@ -43,7 +44,7 @@ async def readiness(request: Request):
 
     # embedder
     try:
-        vectors = embed_texts(["health check"])
+        vectors = await asyncio.to_thread(embed_texts, ["health check"])
         if len(vectors) == 1 and len(vectors[0]) == EMBEDDING_DIMS[settings.embedding_model]:
             checks["embedder"] = "ok"
         else:

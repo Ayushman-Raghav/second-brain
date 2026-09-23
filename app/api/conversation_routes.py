@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
@@ -31,7 +33,7 @@ async def analyze_conversation(body: AnalyzeRequest, request: Request):
     )
 
     try:
-        ingested = connector.ingest()
+        ingested = await asyncio.to_thread(connector.ingest)
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 

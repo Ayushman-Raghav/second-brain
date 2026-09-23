@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 
 from fastapi import APIRouter, UploadFile, File, HTTPException, Query, Request
@@ -152,7 +153,7 @@ async def ingest_uploaded_file(file: UploadFile = File(...)):
         shutil.copyfileobj(file.file, tmp)
         tmp_path = Path(tmp.name)
     try:
-        return _ingest_file(tmp_path, source_name=file.filename)
+        return await asyncio.to_thread(_ingest_file, tmp_path, source_name=file.filename)
     finally:
         tmp_path.unlink(missing_ok=True)
 
@@ -171,7 +172,10 @@ async def ingest_directory(body: IngestDirRequest = IngestDirRequest()):
     if cleaned:
         logger.info(f"Purged stale sources: {cleaned}")
 
-    results = [_ingest_file(path, force=body.force, manifest=manifest) for path in files]
+    results = [
+        await asyncio.to_thread(_ingest_file, path, force=body.force, manifest=manifest)
+        for path in files
+    ]
     save_manifest(manifest)
     return {"ingested": results, "cleaned_up": cleaned}
 

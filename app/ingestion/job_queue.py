@@ -164,10 +164,10 @@ class IngestionWorker:
         self._status_store.upsert(job)
 
         try:
-            # Run the connector synchronously. The worker is single-writer by
-            # design (one asyncio.Queue consumer) so running in the event loop
-            # is fine — and avoids thread-pool warm-up timing issues in tests.
-            chunks_stored = self._run_connector(job)
+            # Off the event loop so embedding doesn't stall every request.
+            # Still single-writer: one consumer awaits one job at a time, and
+            # store_chunks() holds a write lock against other ingest paths.
+            chunks_stored = await asyncio.to_thread(self._run_connector, job)
             job.status = "done"
             job.finished_at = time.time()
             job.chunks_ingested = chunks_stored
