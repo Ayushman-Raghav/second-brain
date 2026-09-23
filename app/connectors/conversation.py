@@ -2,11 +2,8 @@ import uuid
 
 from loguru import logger
 
-from app.db.turbovec_store import delete_by_source, upsert_chunks
 from app.ingestion.chunker import chunk_text
-from app.ingestion.embedder import embed_texts
-from app.ingestion.file_connector import stable_chunk_id
-from app.retrieval.searcher import update_bm25_corpus
+from app.ingestion.store import store_chunks
 
 
 class ConversationConnector:
@@ -47,27 +44,13 @@ class ConversationConnector:
             logger.warning(f"No chunks produced for {source}")
             return {"conversation_id": conversation_id, "transcript": transcript, "chunks_stored": 0}
 
-        vectors = embed_texts([c["text"] for c in chunks])
-
-        for i, chunk in enumerate(chunks):
-            chunk["id"] = stable_chunk_id(source, chunk["chunk_index"])
-            chunk["vector"] = vectors[i]
+        for chunk in chunks:
             chunk["file_type"] = "conversation"
             chunk["source_type"] = "authoritative"
             if self.user_id:
                 chunk["members"] = [self.user_id]
 
-        delete_by_source(source)
-        stored = upsert_chunks(chunks)
-        update_bm25_corpus([
-            {
-                "text": c["text"],
-                "source": source,
-                "chunk_index": c["chunk_index"],
-                "source_type": "authoritative",
-            }
-            for c in chunks
-        ])
+        stored = store_chunks(chunks)
 
         logger.info(f"Conversation ingested: {source} ({stored} chunks)")
         return {"conversation_id": conversation_id, "transcript": transcript, "chunks_stored": stored}

@@ -80,8 +80,8 @@ def test_second_ingest_produces_zero_chunks(isolated_stores, monkeypatch):
     doc = tmp_path / "readme.md"
     doc.write_text("# Title\nSome meaningful content for the ingestion test.")
 
-    import app.api.routes as routes
-    monkeypatch.setattr(routes, "embed_texts", lambda texts: [[0.0] * 384] * len(texts))
+    import app.ingestion.store as store
+    monkeypatch.setattr(store, "embed_texts", lambda texts: [[0.0] * 384] * len(texts))
 
     from app.api.routes import _ingest_file
 
@@ -100,8 +100,8 @@ def test_force_flag_reingests_unchanged_file(isolated_stores, monkeypatch):
     doc = tmp_path / "readme.md"
     doc.write_text("# Title\nSome content.")
 
-    import app.api.routes as routes
-    monkeypatch.setattr(routes, "embed_texts", lambda texts: [[0.0] * 384] * len(texts))
+    import app.ingestion.store as store
+    monkeypatch.setattr(store, "embed_texts", lambda texts: [[0.0] * 384] * len(texts))
 
     from app.api.routes import _ingest_file
 

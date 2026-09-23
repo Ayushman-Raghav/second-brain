@@ -269,10 +269,10 @@ def _write_slack_files(raw_dir: Path) -> list[Path]:
 def ingested_slack(tmp_path, monkeypatch):
     """Write Slack files, ingest them, return (raw_dir, manifest)."""
     import app.ingestion.manifest as mmod
-    import app.api.routes as routes
+    import app.ingestion.store as store
 
     monkeypatch.setattr(mmod.settings, "indices_dir", str(tmp_path))
-    monkeypatch.setattr(routes, "embed_texts", lambda texts: [_vec(i) for i in range(len(texts))])
+    monkeypatch.setattr(store, "embed_texts", lambda texts: [_vec(i) for i in range(len(texts))])
 
     from app.api.routes import _ingest_file
     from app.ingestion.manifest import load_manifest, save_manifest
@@ -328,10 +328,10 @@ def test_slack_source_name_uses_frontmatter(ingested_slack):
 def test_deletion_removes_chunks(tmp_path, monkeypatch):
     """Deleting a raw file + re-running ingest removes its chunks."""
     import app.ingestion.manifest as mmod
-    import app.api.routes as routes
+    import app.ingestion.store as store
 
     monkeypatch.setattr(mmod.settings, "indices_dir", str(tmp_path))
-    monkeypatch.setattr(routes, "embed_texts", lambda texts: [_vec(i) for i in range(len(texts))])
+    monkeypatch.setattr(store, "embed_texts", lambda texts: [_vec(i) for i in range(len(texts))])
 
     from app.api.routes import _ingest_file
     from app.ingestion.manifest import load_manifest, save_manifest, purge_stale_entries
@@ -371,10 +371,10 @@ def test_edit_replaces_chunk_not_duplicates(tmp_path, monkeypatch):
     must produce exactly one chunk for that source after re-ingest, and the
     chunk text must reflect the edit — not the original content."""
     import app.ingestion.manifest as mmod
-    import app.api.routes as routes
+    import app.ingestion.store as store
 
     monkeypatch.setattr(mmod.settings, "indices_dir", str(tmp_path))
-    monkeypatch.setattr(routes, "embed_texts", lambda texts: [_vec(i) for i in range(len(texts))])
+    monkeypatch.setattr(store, "embed_texts", lambda texts: [_vec(i) for i in range(len(texts))])
 
     from app.api.routes import _ingest_file
     from app.ingestion.manifest import load_manifest, save_manifest
@@ -441,10 +441,10 @@ def test_edit_replaces_chunk_not_duplicates(tmp_path, monkeypatch):
 def test_remaining_messages_survive_deletion(tmp_path, monkeypatch):
     """After deleting one file, the other two messages stay searchable."""
     import app.ingestion.manifest as mmod
-    import app.api.routes as routes
+    import app.ingestion.store as store
 
     monkeypatch.setattr(mmod.settings, "indices_dir", str(tmp_path))
-    monkeypatch.setattr(routes, "embed_texts", lambda texts: [_vec(i) for i in range(len(texts))])
+    monkeypatch.setattr(store, "embed_texts", lambda texts: [_vec(i) for i in range(len(texts))])
 
     from app.api.routes import _ingest_file
     from app.ingestion.manifest import load_manifest, save_manifest, purge_stale_entries

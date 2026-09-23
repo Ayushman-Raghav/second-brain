@@ -10,12 +10,12 @@ from loguru import logger
 
 from app.api.limiter import limiter
 from app.config import settings
-from app.db.turbovec_store import upsert_chunks, delete_by_source, get_index
+from app.db.turbovec_store import get_index
 from app.ingestion.file_connector import (
-    extract_text, stable_chunk_id, scan_directory, read_frontmatter,
+    extract_text, scan_directory, read_frontmatter,
 )
 from app.ingestion.chunker import chunk_text
-from app.ingestion.embedder import embed_texts
+from app.ingestion.store import store_chunks
 from app.ingestion.manifest import (
     compute_file_hash,
     is_unchanged,
@@ -24,7 +24,7 @@ from app.ingestion.manifest import (
     record_ingestion,
     purge_stale_entries,
 )
-from app.retrieval.searcher import hybrid_search, update_bm25_corpus, clear_bm25_corpus
+from app.retrieval.searcher import hybrid_search, clear_bm25_corpus
 from app.agents.orchestrator import run_pipeline, run_streaming_pipeline
 
 router = APIRouter()
@@ -88,8 +88,6 @@ def _ingest_file(
     if not chunks:
         return {"source": source, "chunks_stored": 0, "status": "skipped - empty chunks"}
 
-    vectors = embed_texts([c["text"] for c in chunks])
-
     # Derive connector-specific metadata from frontmatter if present
     slack_meta: dict | None = None
     notion_meta: dict | None = None
@@ -125,10 +123,8 @@ def _ingest_file(
     else:
         source_type = "document"
 
-    for i, chunk in enumerate(chunks):
-        chunk["id"] = stable_chunk_id(source, chunk["chunk_index"])
-        chunk["vector"] = vectors[i]
-        chunk["file_type"] = path.suffix.lower().lstrip(".")
+    for chunk in chunks:
+        chunk["file_type"] = path.suffix.lstrip(".")
         chunk["source_type"] = source_type
         if slack_meta:
             chunk["slack_meta"] = slack_meta
@@ -137,17 +133,7 @@ def _ingest_file(
         if bench_meta:
             chunk["bench_meta"] = bench_meta
 
-    delete_by_source(source)
-    stored = upsert_chunks(chunks)
-    update_bm25_corpus([
-        {
-            "text": c["text"],
-            "source": source,
-            "chunk_index": c["chunk_index"],
-            "source_type": source_type,
-        }
-        for c in chunks
-    ])
+    stored = store_chunks(chunks)
 
     if manifest is not None and file_hash is not None:
         chunk_ids = [int(c["id"]) for c in chunks]

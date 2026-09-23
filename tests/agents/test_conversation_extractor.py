@@ -270,10 +270,10 @@ def test_connector_ingests_chunks():
     fake_vectors = [[0.1] * 768]
 
     with (
-        patch("app.connectors.conversation.embed_texts", return_value=fake_vectors * 10),
-        patch("app.connectors.conversation.upsert_chunks", return_value=1) as mock_upsert,
-        patch("app.connectors.conversation.delete_by_source"),
-        patch("app.connectors.conversation.update_bm25_corpus"),
+        patch("app.ingestion.store.embed_texts", return_value=fake_vectors * 10),
+        patch("app.ingestion.store.upsert_chunks", return_value=1) as mock_upsert,
+        patch("app.ingestion.store.delete_by_source"),
+        patch("app.ingestion.store.update_bm25_corpus"),
     ):
         connector = ConversationConnector(transcript=TRANSCRIPT, user_id="u-001")
         result = connector.ingest()
@@ -314,10 +314,10 @@ def test_endpoint_analyze_conversation_text(monkeypatch):
     client = TestClient(app)
 
     with (
-        patch("app.connectors.conversation.embed_texts", return_value=fake_vectors * 10),
-        patch("app.connectors.conversation.upsert_chunks", return_value=2),
-        patch("app.connectors.conversation.delete_by_source"),
-        patch("app.connectors.conversation.update_bm25_corpus"),
+        patch("app.ingestion.store.embed_texts", return_value=fake_vectors * 10),
+        patch("app.ingestion.store.upsert_chunks", return_value=2),
+        patch("app.ingestion.store.delete_by_source"),
+        patch("app.ingestion.store.update_bm25_corpus"),
         patch(
             "app.agents.conversation_extractor._client",
             return_value=_mock_client(_good_extraction_json()),

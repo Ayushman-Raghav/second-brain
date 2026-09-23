@@ -259,10 +259,7 @@ class IngestionWorker:
         _checkpoint() before returning, satisfying CLAUDE.md rule 3.
         """
         from app.ingestion.chunker import chunk_text
-        from app.ingestion.embedder import embed_texts
-        from app.ingestion.file_connector import stable_chunk_id
-        from app.db.turbovec_store import upsert_chunks, delete_by_source
-        from app.retrieval.searcher import update_bm25_corpus
+        from app.ingestion.store import store_chunks
 
         all_sub: list[dict] = []
         for chunk in raw_chunks:
@@ -285,40 +282,14 @@ class IngestionWorker:
         if not all_sub:
             return 0
 
-        vectors = embed_texts([c["text"] for c in all_sub])
-
-        seen_sources: set[str] = set()
-        for i, sc in enumerate(all_sub):
-            if sc["source"] not in seen_sources:
-                delete_by_source(sc["source"])
-                seen_sources.add(sc["source"])
-            sc["id"] = stable_chunk_id(sc["source"], sc["chunk_index"])
-            sc["vector"] = vectors[i]
-
-        # upsert_chunks() calls _checkpoint() internally — atomic write guaranteed.
-        stored = upsert_chunks(all_sub)
-
-        update_bm25_corpus([
-            {
-                "text": c["text"],
-                "source": c["source"],
-                "chunk_index": c["chunk_index"],
-                "source_type": c["source_type"],
-            }
-            for c in all_sub
-        ])
-
-        return stored
+        return store_chunks(all_sub)
 
     def _run_local_ingest(self, job: IngestionJob) -> int:
         """Ingest a local directory into turbovec."""
         from pathlib import Path
         from app.ingestion.file_connector import scan_directory, extract_text
         from app.ingestion.chunker import chunk_text
-        from app.ingestion.embedder import embed_texts
-        from app.ingestion.file_connector import stable_chunk_id
-        from app.db.turbovec_store import upsert_chunks, delete_by_source
-        from app.retrieval.searcher import update_bm25_corpus
+        from app.ingestion.store import store_chunks
 
         directory = job.config.get("directory", settings.data_dir)
         files = scan_directory(directory)
@@ -332,17 +303,8 @@ class IngestionWorker:
             sub_chunks = chunk_text(text, p.name)
             if not sub_chunks:
                 continue
-            vectors = embed_texts([c["text"] for c in sub_chunks])
-            delete_by_source(p.name)
-            for i, sc in enumerate(sub_chunks):
-                sc["id"] = stable_chunk_id(sc["source"], sc["chunk_index"])
-                sc["vector"] = vectors[i]
+            for sc in sub_chunks:
                 sc["file_type"] = p.suffix.lstrip(".")
-            total += upsert_chunks(sub_chunks)
-            update_bm25_corpus([
-                {"text": c["text"], "source": c["source"],
-                 "chunk_index": c["chunk_index"], "source_type": "document"}
-                for c in sub_chunks
-            ])
+            total += store_chunks(sub_chunks)
 
         return total
