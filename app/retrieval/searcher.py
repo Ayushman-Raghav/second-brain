@@ -1,3 +1,6 @@
+import json
+import os
+
 from rank_bm25 import BM25Okapi
 from loguru import logger
 from app.db.turbovec_store import search_vectors
@@ -9,15 +12,45 @@ from app.config import settings
 _bm25_corpus: list[dict] = []
 
 
+def _corpus_path() -> str:
+    # Lives beside the turbovec index it mirrors; read at call time so tests
+    # that point indices_dir at a tmp dir never touch the live file.
+    return os.path.join(settings.indices_dir, "bm25_corpus.json")
+
+
+def _save_bm25_corpus() -> None:
+    # ponytail: rewrites the whole file per update; append-only JSONL if ingest gets slow
+    os.makedirs(settings.indices_dir, exist_ok=True)
+    path = _corpus_path()
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(_bm25_corpus, f)
+    os.replace(path + ".tmp", path)
+
+
+def load_bm25_corpus() -> None:
+    global _bm25_corpus
+    try:
+        with open(_corpus_path(), encoding="utf-8") as f:
+            _bm25_corpus = json.load(f)
+    except FileNotFoundError:
+        _bm25_corpus = []
+    logger.info(f"BM25 corpus loaded: {len(_bm25_corpus)} chunks")
+
+
 def update_bm25_corpus(chunks: list[dict]) -> None:
     global _bm25_corpus
     _bm25_corpus.extend(chunks)
+    _save_bm25_corpus()
     logger.debug(f"BM25 corpus now has {len(_bm25_corpus)} chunks")
 
 
 def clear_bm25_corpus() -> None:
     global _bm25_corpus
     _bm25_corpus = []
+    try:
+        os.remove(_corpus_path())
+    except FileNotFoundError:
+        pass
 
 
 def _bm25_search(

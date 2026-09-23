@@ -27,6 +27,9 @@ async def lifespan(app: FastAPI):
     get_index()
     logger.info("Turbovec index ready")
 
+    from app.retrieval.searcher import load_bm25_corpus
+    load_bm25_corpus()
+
     from app.ingestion.job_queue import IngestionQueue, JobStatusStore, IngestionWorker
     status_store = JobStatusStore()
     queue = IngestionQueue(status_store=status_store)
