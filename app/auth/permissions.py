@@ -41,6 +41,13 @@ _MEMBER_META_KEY: dict[str, str] = {
     "notion": "notion_meta",
     "gdrive": "gdrive_meta",
     "postgres": "postgres_meta",
+    # EnterpriseRAG-Bench external source types
+    "confluence": "bench_meta",
+    "gmail":      "bench_meta",
+    "linear":     "bench_meta",
+    "hubspot":    "bench_meta",
+    "fireflies":  "bench_meta",
+    "jira":       "bench_meta",
 }
 
 # Globally-trusted content: visible to any authenticated user regardless of

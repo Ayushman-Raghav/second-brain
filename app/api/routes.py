@@ -93,6 +93,7 @@ def _ingest_file(
     # Derive connector-specific metadata from frontmatter if present
     slack_meta: dict | None = None
     notion_meta: dict | None = None
+    bench_meta: dict | None = None
     if fm.get("channel_id"):
         source_type = "slack"
         slack_meta = {
@@ -115,6 +116,12 @@ def _ingest_file(
             "author": fm.get("author", ""),
             "members": fm.get("members", []),
         }
+    elif fm.get("source_type") in {
+        "confluence", "gmail", "linear",
+        "hubspot", "fireflies", "jira",
+    }:
+        source_type = fm["source_type"]
+        bench_meta = {"members": fm.get("members", [])}
     else:
         source_type = "document"
 
@@ -127,6 +134,8 @@ def _ingest_file(
             chunk["slack_meta"] = slack_meta
         if notion_meta:
             chunk["notion_meta"] = notion_meta
+        if bench_meta:
+            chunk["bench_meta"] = bench_meta
 
     delete_by_source(source)
     stored = upsert_chunks(chunks)
