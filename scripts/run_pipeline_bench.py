@@ -15,7 +15,7 @@ import pandas as pd
 import requests
 
 PARQUET = r"C:\Users\ragha\.cache\huggingface\hub\datasets--onyx-dot-app--EnterpriseRAG-Bench\snapshots\69916e31c68aa5963c00248fd7f0bc12d04fd235\data\questions\test.parquet"
-TIMEOUT_S = 180
+TIMEOUT_S = 300
 
 
 def ask(server: str, question: str, user_id: str) -> dict:
