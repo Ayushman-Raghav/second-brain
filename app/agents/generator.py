@@ -1,8 +1,9 @@
+import asyncio
 import functools
 import json
 from collections.abc import AsyncGenerator
 from loguru import logger
-from openai import AsyncOpenAI
+from openai import AsyncOpenAI, RateLimitError
 from app.config import settings
 from app.agents.json_utils import parse_llm_json
 
@@ -89,11 +90,14 @@ async def run_generator(query: str, plan: dict, chunks: list[dict], model: str =
             "retrieval_hint": "",
         }
 
-    response = await _client().chat.completions.create(
-        model=model,
-        max_tokens=token_budget,
-        messages=_build_messages(plan, chunks, query),
-    )
+    request = dict(model=model, max_tokens=token_budget, messages=_build_messages(plan, chunks, query))
+    try:
+        response = await _client().chat.completions.create(**request)
+    except RateLimitError as e:
+        logger.warning(f"Generator 429 on {model}: sleeping 60s then retrying. {e}")
+        await asyncio.sleep(60)
+        # a second 429 propagates — /ask turns it into a 503
+        response = await _client().chat.completions.create(**request)
 
     content = response.choices[0].message.content
     if not content:
