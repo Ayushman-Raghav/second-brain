@@ -10,7 +10,7 @@ LARGE = settings.llm_large_model
 # source text.
 ROUTES: dict[str, tuple[str, str]] = {
     "simple": (SMALL, MID),
-    "medium": (MID, MID),
+    "medium": (SMALL, SMALL),  # MID (qwen) max_tokens floor exceeds its 1000 OTPM free-tier cap
     "complex": (LARGE, MID),
 }
 
