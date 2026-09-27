@@ -24,7 +24,7 @@ def ask(server: str, question: str, user_id: str) -> dict:
     try:
         resp = requests.post(
             f"{server}/api/v1/ask",
-            json={"query": question, "user_id": user_id},
+            json={"query": question, "user_id": user_id, "benchmark_mode": True},
             timeout=TIMEOUT_S,
         )
         if resp.status_code != 200:
@@ -33,7 +33,7 @@ def ask(server: str, question: str, user_id: str) -> dict:
         body = resp.json()
         rec["answer"] = body.get("answer", "")
         rec["document_ids"] = [s for s in body.get("source_provenance") or [] if str(s).startswith("dsid_")]
-        rec["passed"] = bool(body.get("passed", False))
+        rec["passed"] = body.get("passed")  # None means evaluator skipped
     except requests.exceptions.Timeout:
         rec["error"] = "timeout"
     except ValueError:  # requests' JSONDecodeError subclasses ValueError
@@ -94,11 +94,12 @@ def main() -> None:
     with out.open(encoding="utf-8") as f:
         recs = [r for r in map(json.loads, filter(str.strip, f)) if r["question_id"] in ids]
     ok = [r for r in recs if r["error"] is None]
-    passed = sum(r["passed"] for r in ok)
+    passed = sum(r["passed"] is True for r in ok)
+    failed = sum(r["passed"] is False for r in ok)
     avg = sum(r["elapsed_s"] for r in recs) / len(recs) if recs else 0.0
     print("=== DONE ===")
     print(f"Total: {len(recs)} | Answered: {len(ok)} | Errors: {len(recs) - len(ok)} | "
-          f"Pass: {passed} | Fail: {len(ok) - passed} | Avg elapsed: {avg:.1f}s")
+          f"Pass: {passed} | Fail: {failed} | Not evaluated: {len(ok) - passed - failed} | Avg elapsed: {avg:.1f}s")
 
 
 if __name__ == "__main__":
