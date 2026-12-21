@@ -233,6 +233,13 @@ async def ask(request: Request, body: AskRequest):
     """
     if not body.query.strip():
         raise HTTPException(status_code=400, detail="Query cannot be empty")
+    # benchmark_mode skips the Evaluator and its retry loop, so outside a
+    # DEMO_MODE benchmark server it would let any caller get unverified answers.
+    if body.benchmark_mode and not settings.demo_mode:
+        raise HTTPException(
+            status_code=403,
+            detail="benchmark_mode is only allowed when DEMO_MODE is enabled",
+        )
     try:
         result = await run_pipeline(
             body.query,
