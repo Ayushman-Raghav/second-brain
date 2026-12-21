@@ -203,8 +203,11 @@ async def ask_stream(
 
     Planner and retrieval run first (non-streaming), then tokens from the
     generator are forwarded as SSE data events.  A METADATA event carries
-    citations/confidence when the stream closes.  The evaluator runs in the
-    background after the final [DONE] event so the client is not blocked.
+    citations/confidence for the streamed answer.  The evaluator then runs
+    before the stream closes and an EVALUATION event reports its verdict.
+    If the streamed answer FAILed, the evaluator loop retries (3-attempt
+    ceiling) and the EVALUATION event carries the replacement answer with
+    ``replaces_stream: true``.  Treat ``passed: false`` as unverified.
 
     Compatible with browser EventSource and curl -N.
     """
