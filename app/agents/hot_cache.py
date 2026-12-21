@@ -1,14 +1,22 @@
+import hashlib
 import os
 from datetime import datetime, timezone
 from loguru import logger
 from app.config import settings
 
 
-def _hot_cache_path() -> str:
-    return os.path.join(settings.indices_dir, "hot.md")
+def _hot_cache_path(user_id: str | None = None) -> str:
+    # One file per user. A shared file would carry one user's answer (built
+    # from chunks only they may see) into the next user's Planner prompt,
+    # bypassing the kernel RBAC allowlist. The id is hashed so it never
+    # becomes part of a filesystem path as-is.
+    if not user_id:
+        return os.path.join(settings.indices_dir, "hot.md")
+    digest = hashlib.sha256(user_id.encode("utf-8")).hexdigest()[:32]
+    return os.path.join(settings.indices_dir, "hot", f"{digest}.md")
 
 
-def write_hot_cache(query: str, result: dict) -> None:
+def write_hot_cache(query: str, result: dict, user_id: str | None = None) -> None:
     answer = result.get("answer", "")
     sources = result.get("source_provenance", [])
     passed = result.get("passed", False)
@@ -39,14 +47,15 @@ def write_hot_cache(query: str, result: dict) -> None:
 ## Open Threads
 {open_thread if open_thread else "(none)"}"""
 
-    os.makedirs(settings.indices_dir, exist_ok=True)
-    with open(_hot_cache_path(), "w", encoding="utf-8") as f:
+    path = _hot_cache_path(user_id)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
         f.write(content)
-    logger.debug(f"Hot cache written to {_hot_cache_path()}")
+    logger.debug(f"Hot cache written to {path}")
 
 
-def read_hot_cache() -> str | None:
-    path = _hot_cache_path()
+def read_hot_cache(user_id: str | None = None) -> str | None:
+    path = _hot_cache_path(user_id)
     if not os.path.exists(path):
         return None
     with open(path, "r", encoding="utf-8") as f:

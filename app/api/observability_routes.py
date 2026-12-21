@@ -1,8 +1,36 @@
-from fastapi import APIRouter, Query
+import secrets
 
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
+
+from app.config import settings
 from app.db import trace_store
 
-router = APIRouter(prefix="/observability", tags=["Observability"])
+
+def require_observability_key(
+    x_observability_key: str | None = Header(default=None),
+) -> None:
+    """Gate trace endpoints: they return every user's queries and answers.
+
+    Fails closed: with no OBSERVABILITY_API_KEY configured the endpoints
+    are disabled rather than open.
+    """
+    expected = settings.observability_api_key
+    if not expected:
+        raise HTTPException(
+            status_code=403,
+            detail="Observability endpoints are disabled: set OBSERVABILITY_API_KEY.",
+        )
+    if not x_observability_key or not secrets.compare_digest(
+        x_observability_key.encode("utf-8"), expected.encode("utf-8")
+    ):
+        raise HTTPException(status_code=401, detail="Invalid or missing X-Observability-Key.")
+
+
+router = APIRouter(
+    prefix="/observability",
+    tags=["Observability"],
+    dependencies=[Depends(require_observability_key)],
+)
 
 
 @router.get("/traces")

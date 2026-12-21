@@ -117,6 +117,8 @@
 <header>
   <h1>Second Brain &mdash; Observability</h1>
   <span id="refresh-badge">Auto-refresh in <span id="countdown">10</span>s</span>
+  <input id="obs-key" type="password" placeholder="Observability key" autocomplete="off"
+         style="margin-left:12px;padding:4px 8px;background:#1a1d27;color:#e2e8f0;border:1px solid #2a2d3a;border-radius:4px;">
 </header>
 
 <div class="cards">
@@ -171,6 +173,18 @@
 
 <script>
   const BASE = '/api/v1/observability';
+
+  // The trace endpoints require X-Observability-Key. The key is kept in
+  // sessionStorage only, so it is gone when the tab closes.
+  const keyInput = document.getElementById('obs-key');
+  keyInput.value = sessionStorage.getItem('obsKey') || '';
+  keyInput.addEventListener('change', function () {
+    sessionStorage.setItem('obsKey', keyInput.value);
+    refresh();
+  });
+  function obsFetch(path) {
+    return fetch(BASE + path, { headers: { 'X-Observability-Key': keyInput.value } });
+  }
   let chart = null;
 
   // ── Chart setup ────────────────────────────────────────────────
@@ -216,7 +230,7 @@
   // ── Fetch + render stats ───────────────────────────────────────
   async function refreshStats() {
     try {
-      const r = await fetch(BASE + '/stats');
+      const r = await obsFetch('/stats');
       if (!r.ok) return;
       const s = await r.json();
 
@@ -236,13 +250,23 @@
   // ── Fetch + render traces ──────────────────────────────────────
   async function refreshTraces() {
     try {
-      const r = await fetch(BASE + '/traces?limit=50');
+      const r = await obsFetch('/traces?limit=50');
+      if (r.status === 401 || r.status === 403) {
+        const empty = document.getElementById('empty-state');
+        empty.textContent = r.status === 403
+          ? 'Observability is disabled on the server: set OBSERVABILITY_API_KEY.'
+          : 'Enter the observability key above to load traces.';
+        empty.style.display = 'block';
+        document.getElementById('trace-table').style.display = 'none';
+        return;
+      }
       if (!r.ok) return;
       const { traces } = await r.json();
 
       const empty = document.getElementById('empty-state');
       const table = document.getElementById('trace-table');
       if (!traces || traces.length === 0) {
+        empty.textContent = 'No traces yet. Send a query to /api/v1/ask to get started.';
         empty.style.display = 'block';
         table.style.display = 'none';
         return;

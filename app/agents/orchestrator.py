@@ -249,7 +249,7 @@ async def run_pipeline(query: str, user_id: str | None = None, benchmark_mode: b
     }
 
     # ── Step 5: Persistence ──────────────────────────────────────
-    write_hot_cache(query, result)
+    write_hot_cache(query, result, user_id=user_id)
 
     if gate_pass and grounding >= settings.eval_grounding_threshold:
         _file_answer(query, result["answer"], source_provenance)
@@ -262,20 +262,17 @@ async def run_pipeline(query: str, user_id: str | None = None, benchmark_mode: b
 
 # ── Streaming pipeline ────────────────────────────────────────────────────────
 
-async def _post_stream_eval(
+async def _post_stream_persist(
     query: str,
     plan: dict,
     chunks: list[dict],
     generated: dict,
-    eval_model: str,
+    evaluation: dict,
     start_time: float,
+    user_id: str | None,
 ) -> None:
-    """Run evaluator, guardrails, benchmarks, and persistence after streaming ends."""
+    """Guardrails, benchmarks, and persistence for an already-evaluated stream."""
     try:
-        evaluation = await run_evaluator(
-            query, plan, chunks, generated, model=eval_model
-        )
-
         passed = evaluation["verdict"] == "PASS"
         failure_flag = not passed
 
@@ -327,18 +324,18 @@ async def _post_stream_eval(
             "chunks_used": len(chunks),
         }
 
-        write_hot_cache(query, result)
+        write_hot_cache(query, result, user_id=user_id)
 
         if gate_pass and grounding >= settings.eval_grounding_threshold:
             _file_answer(query, result["answer"], source_provenance)
 
         trace_store.log_trace(query, result)
         logger.info(
-            f"Post-stream eval complete. passed={passed} "
+            f"Post-stream persistence complete. passed={passed} "
             f"composite={composite_score}"
         )
     except Exception as exc:
-        logger.error(f"Post-stream eval failed: {exc}")
+        logger.error(f"Post-stream persistence failed: {exc}")
 
 
 async def run_streaming_pipeline(
@@ -347,9 +344,21 @@ async def run_streaming_pipeline(
 ) -> AsyncGenerator[str, None]:
     """Streaming variant of run_pipeline.
 
-    Yields raw generator tokens as they arrive, then a METADATA sentinel.
-    Planner, retrieval, evaluator, and persistence run outside the token
-    stream so the client sees output immediately.
+    Yields raw generator tokens as they arrive, then a METADATA sentinel,
+    then an EVALUATION sentinel. The stream does not close until the
+    Evaluator has judged the answer:
+
+    * PASS on the streamed answer → ``EVALUATION: {"verdict": "PASS",
+      "replaces_stream": false, ...}``.
+    * FAIL → the same Generator ↔ Evaluator retry loop as run_pipeline runs
+      (non-streamed, same 3-attempt ceiling). The EVALUATION payload then
+      sets ``replaces_stream: true`` and carries the final ``answer``,
+      ``citations`` and ``confidence``; clients must show that answer in
+      place of the streamed tokens, and must treat ``passed: false`` as an
+      unverified answer.
+    * Evaluator error → ``verdict: "ERROR"``, ``passed: false``.
+
+    Only guardrails, benchmarks and persistence run after the stream closes.
     """
     logger.info(f"Streaming pipeline started. query={query!r} user_id={user_id!r}")
     start_time = time.monotonic()
@@ -382,6 +391,58 @@ async def run_streaming_pipeline(
                 generated = {}
         yield token
 
+    # ── Evaluate before the stream closes ────────────────────────
+    attempt = 1
+    try:
+        evaluation = await run_evaluator(
+            query, plan, chunks, generated, model=eval_model
+        )
+        while evaluation["verdict"] != "PASS" and attempt < MAX_RETRIES + 1:
+            critique = (
+                evaluation.get("critique", "")
+                or evaluation.get("fix_instruction", "Improve the response.")
+            )
+            logger.warning(f"Stream evaluator FAIL on attempt {attempt}. Critique: {critique}")
+            attempt += 1
+            generated = await run_generator(
+                f"{query}\n\n[Previous attempt failed. Critique: {critique}]",
+                plan, chunks, model=gen_model,
+            )
+            evaluation = await run_evaluator(
+                query, plan, chunks, generated, model=eval_model
+            )
+    except Exception as exc:
+        logger.error(f"Stream evaluation failed: {exc}")
+        yield "EVALUATION: " + json.dumps({
+            "verdict": "ERROR",
+            "passed": False,
+            "attempts": attempt,
+            "replaces_stream": False,
+            "scores": {},
+            "critique": "Evaluation could not be completed; answer is unverified.",
+        })
+        return
+
+    passed = evaluation["verdict"] == "PASS"
+    replaced = attempt > 1
+    payload: dict = {
+        "verdict": evaluation["verdict"],
+        "passed": passed,
+        "attempts": attempt,
+        "replaces_stream": replaced,
+        "scores": evaluation.get("scores", {}),
+        "critique": "" if passed else evaluation.get("critique", ""),
+    }
+    if replaced:
+        payload.update({
+            "answer": generated.get("response", ""),
+            "citations": generated.get("citations", []),
+            "confidence": generated.get("confidence", 0),
+        })
+    yield "EVALUATION: " + json.dumps(payload)
+
     asyncio.create_task(
-        _post_stream_eval(query, plan, chunks, generated, eval_model, start_time)
+        _post_stream_persist(
+            query, plan, chunks, generated, evaluation, start_time, user_id
+        )
     )

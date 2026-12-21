@@ -205,8 +205,11 @@ async def ask_stream(
 
     Planner and retrieval run first (non-streaming), then tokens from the
     generator are forwarded as SSE data events.  A METADATA event carries
-    citations/confidence when the stream closes.  The evaluator runs in the
-    background after the final [DONE] event so the client is not blocked.
+    citations/confidence for the streamed answer.  The evaluator then runs
+    before the stream closes and an EVALUATION event reports its verdict.
+    If the streamed answer FAILed, the evaluator loop retries (3-attempt
+    ceiling) and the EVALUATION event carries the replacement answer with
+    ``replaces_stream: true``.  Treat ``passed: false`` as unverified.
 
     Compatible with browser EventSource and curl -N.
     """
@@ -230,6 +233,13 @@ async def ask(request: Request, body: AskRequest):
     """
     if not body.query.strip():
         raise HTTPException(status_code=400, detail="Query cannot be empty")
+    # benchmark_mode skips the Evaluator and its retry loop, so outside a
+    # DEMO_MODE benchmark server it would let any caller get unverified answers.
+    if body.benchmark_mode and not settings.demo_mode:
+        raise HTTPException(
+            status_code=403,
+            detail="benchmark_mode is only allowed when DEMO_MODE is enabled",
+        )
     try:
         result = await run_pipeline(
             body.query,
