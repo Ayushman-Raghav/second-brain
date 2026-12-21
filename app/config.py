@@ -74,6 +74,10 @@ class Settings(BaseSettings):
     # RBAC
     rbac_default_policy: str = "deny"  # "allow" or "deny"
 
+    # Observability endpoints expose every user's queries and answers.
+    # Empty = endpoints disabled (403). Clients send it as X-Observability-Key.
+    observability_api_key: str = ""
+
     # Slack connector
     slack_bot_token: str = ""
     slack_channel_id: str = ""
