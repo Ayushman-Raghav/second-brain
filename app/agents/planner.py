@@ -62,7 +62,7 @@ No explanation. No markdown. Just the JSON object."""
 async def run_planner(query: str, user_id: str | None = None) -> dict:
     logger.info(f"Planner running for query: {query} user_id={user_id!r}")
 
-    hot = read_hot_cache(user_id)
+    hot = None if settings.demo_mode else read_hot_cache(user_id)
     user_content = (
         f"Previous session context:\n{hot}\n\n---\n\nQuery: {query}"
         if hot

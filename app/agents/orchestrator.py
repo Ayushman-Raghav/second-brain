@@ -49,7 +49,7 @@ def _file_answer(query: str, answer: str, source_provenance: list[str]) -> None:
     logger.info(f"Filed answer ingested: {source}")
 
 
-async def run_pipeline(query: str, user_id: str | None = None) -> dict:
+async def run_pipeline(query: str, user_id: str | None = None, benchmark_mode: bool = False) -> dict:
     logger.info(f"Pipeline started for query: {query} user_id={user_id!r}")
     _start = time.monotonic()
     trace: list[dict] = []
@@ -91,6 +91,26 @@ async def run_pipeline(query: str, user_id: str | None = None) -> dict:
     generated = None
     evaluation = None
     critique = ""
+
+    if benchmark_mode:
+        generated = await run_generator(query, plan, chunks, model=gen_model)
+        cited = set(generated.get("citations", []))
+        return {
+            "answer": generated.get("response", ""),
+            "citations": generated.get("citations", []),
+            "confidence": generated.get("confidence", 0),
+            "passed": None,        # None = evaluator did not run (not FAIL)
+            "failure_flag": None,
+            "critique": "",
+            "source_provenance": list(dict.fromkeys(
+                c["source"] for i, c in enumerate(chunks)
+                if f"chunk_{i + 1}" in cited
+            )),
+            "plan": plan,
+            "evaluation": None,    # None = not run (not FAIL verdict)
+            "chunks_used": len(chunks),
+            "trace": trace,
+        }
 
     for attempt in range(1, MAX_RETRIES + 2):  # attempts: 1, 2, 3
         logger.info(f"Generator attempt {attempt}/{MAX_RETRIES + 1}")

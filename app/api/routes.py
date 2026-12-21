@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import tempfile
 from loguru import logger
+from openai import RateLimitError
 
 from app.api.limiter import limiter
 from app.config import settings
@@ -53,6 +54,7 @@ class SearchRequest(BaseModel):
 class AskRequest(BaseModel):
     query: str
     user_id: str | None = None
+    benchmark_mode: bool = False
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -231,7 +233,18 @@ async def ask(request: Request, body: AskRequest):
     """
     if not body.query.strip():
         raise HTTPException(status_code=400, detail="Query cannot be empty")
-    result = await run_pipeline(body.query, user_id=body.user_id)
+    try:
+        result = await run_pipeline(
+            body.query,
+            user_id=body.user_id,
+            benchmark_mode=body.benchmark_mode,
+        )
+    except RateLimitError as e:
+        logger.warning(f"Rate limit on /ask after retry: {e}")
+        raise HTTPException(status_code=503, detail="Rate limit exceeded — retry later")
+    except Exception:
+        logger.exception("Unhandled exception in /ask")
+        raise HTTPException(status_code=500, detail="Internal pipeline error")
     return result
 
 
